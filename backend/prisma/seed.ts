@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { CAREER_MILESTONES } from '../src/constants/enums';
+import { seedCourses } from './seedCourses';
 
 const prisma = new PrismaClient();
 
@@ -319,6 +320,10 @@ async function main() {
     },
   });
   console.log('Settings: default');
+
+  // Full course catalogue (Power BI, Excel, Python, Statistics, Data Science,
+  // Generative AI, AI Agents) with one section per topic.
+  await seedCourses(prisma);
 
   console.log('\nSeed complete!');
 }

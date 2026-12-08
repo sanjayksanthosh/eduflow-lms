@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../core/feedback.dart';
 import '../../core/motion.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/admin_repository.dart';
+import '../../viewmodels/admin_batches_view_model.dart';
 import '../shared/batch_detail_screen.dart';
+import 'admin_course_content_screen.dart';
 
 const _batchStatuses = ['ACTIVE', 'COMPLETED', 'ARCHIVED'];
 const _dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -27,9 +30,7 @@ class AdminBatchesScreen extends StatefulWidget {
 class _AdminBatchesScreenState extends State<AdminBatchesScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
-  Future<List<BatchRow>>? _batches;
-  Future<List<MentorRow>>? _mentors;
-  Future<List<CourseProgress>>? _courses;
+  late final AdminBatchesViewModel _vm;
 
   @override
   void initState() {
@@ -39,53 +40,28 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
       initialIndex: widget.initialTab.clamp(0, 2),
       vsync: this,
     );
-    _reload();
-  }
-
-  void _reload() {
-    setState(() {
-      _batches = widget.repo.batches();
-      _mentors = widget.repo.mentors();
-      _courses = widget.repo.courses();
-    });
+    _vm = AdminBatchesViewModel(widget.repo);
+    _vm.load();
   }
 
   @override
   void dispose() {
     _tabs.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
-  Future<List<MentorRow>> _mentorOptions() async {
-    try {
-      return await _mentors ?? <MentorRow>[];
-    } on Object {
-      return <MentorRow>[];
-    }
-  }
-
-  Future<List<CourseProgress>> _courseOptions() async {
-    try {
-      return await _courses ?? <CourseProgress>[];
-    } on Object {
-      return <CourseProgress>[];
-    }
-  }
-
   Future<void> _showBatchForm({BatchRow? batch}) async {
-    final mentors = await _mentorOptions();
-    final courses = await _courseOptions();
-    if (!mounted) return;
     final saved = await showDialog<bool>(
       context: context,
       builder: (_) => _BatchFormDialog(
         repo: widget.repo,
-        mentors: mentors,
-        courses: courses,
+        mentors: _vm.mentors,
+        courses: _vm.courses,
         batch: batch,
       ),
     );
-    if (saved == true && mounted) _reload();
+    if (saved == true && mounted) _vm.reload();
   }
 
   Future<void> _showBatchDetail(BatchRow batch) async {
@@ -94,17 +70,17 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
         child: BatchDetailScreen(
           batch: batch,
           canManage: true,
-          detail: () => widget.repo.batchDetail(batch.id),
-          onDelete: () => widget.repo.deleteBatch(batch.id),
+          detail: () => _vm.batchDetail(batch.id),
+          onDelete: () => _vm.deleteBatch(batch.id),
           onAssignStudents: (existing) => _assignStudents(batch, existing),
           onRemoveStudent: (student) =>
-              widget.repo.removeStudentFromBatch(batch.id, student.id),
+              _vm.removeStudent(batch.id, student.id),
         ),
       ),
     );
     if (!mounted) return;
     if (result == 'deleted' || result == 'changed') {
-      _reload();
+      _vm.reload();
     } else if (result == 'edit') {
       await _showBatchForm(batch: batch);
     }
@@ -131,7 +107,15 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
       context: context,
       builder: (_) => _MentorFormDialog(repo: widget.repo, mentor: mentor),
     );
-    if (saved == true && mounted) _reload();
+    if (saved == true && mounted) _vm.reload();
+  }
+
+  Future<void> _showCourseForm({CourseProgress? course}) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => _CourseFormDialog(repo: widget.repo, course: course),
+    );
+    if (saved == true && mounted) _vm.reload();
   }
 
   @override
@@ -146,8 +130,16 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
                 animation: _tabs,
                 builder: (context, _) {
                   const titles = [
-                    ('Cohorts', 'Batches', 'Create cohorts and track learners.'),
-                    ('People', 'Mentors', 'Assign mentors to guide each batch.'),
+                    (
+                      'Cohorts',
+                      'Batches',
+                      'Create cohorts and track learners.',
+                    ),
+                    (
+                      'People',
+                      'Mentors',
+                      'Assign mentors to guide each batch.',
+                    ),
                     (
                       'Curriculum',
                       'Courses',
@@ -194,22 +186,34 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
             controller: _tabs,
             children: [
               _BatchList(
-                future: _batches,
-                onReload: _reload,
+                vm: _vm,
                 onCreate: () => _showBatchForm(),
                 onOpen: _showBatchDetail,
               ),
               _MentorList(
-                future: _mentors,
-                onReload: _reload,
+                vm: _vm,
                 onCreate: () => _showMentorForm(),
                 onOpen: (mentor) => _showMentorForm(mentor: mentor),
               ),
-              _ListFuture(
-                _courses,
-                (item) => _CourseTile(item),
-                'No courses yet.',
-                _reload,
+              _CourseList(
+                vm: _vm,
+                onCreate: () => _showCourseForm(),
+                onOpen: (course) {
+                  Navigator.of(context)
+                      .push(
+                        MaterialPageRoute(
+                          builder: (_) => AdminCourseContentScreen(
+                            repo: widget.repo,
+                            courseId: course.courseId,
+                            courseTitle: course.title,
+                          ),
+                        ),
+                      )
+                      .then((_) {
+                        if (mounted) _vm.reload();
+                      });
+                },
+                onEdit: (course) => _showCourseForm(course: course),
               ),
             ],
           ),
@@ -219,68 +223,32 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
   }
 }
 
-class _ListFuture<T> extends StatelessWidget {
-  const _ListFuture(this.future, this.tile, this.empty, this.onRetry);
-
-  final Future<List<T>>? future;
-  final Widget Function(T item) tile;
-  final String empty;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<List<T>>(
-    future: future,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const LoadingView();
-      }
-      if (snapshot.hasError) {
-        return ErrorView('${snapshot.error}', onRetry: onRetry);
-      }
-      if (snapshot.data!.isEmpty) return EmptyView(empty);
-      return RefreshIndicator(
-        color: AppColors.accent,
-        backgroundColor: AppColors.surface,
-        onRefresh: () async => onRetry(),
-        child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
-          itemCount: snapshot.data!.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (context, index) => tile(snapshot.data![index]),
-        ),
-      );
-    },
-  );
-}
-
 class _BatchList extends StatelessWidget {
   const _BatchList({
-    required this.future,
-    required this.onReload,
+    required this.vm,
     required this.onCreate,
     required this.onOpen,
   });
 
-  final Future<List<BatchRow>>? future;
-  final VoidCallback onReload;
+  final AdminBatchesViewModel vm;
   final VoidCallback onCreate;
   final Future<void> Function(BatchRow batch) onOpen;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<BatchRow>>(
-    future: future,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: vm,
+    builder: (context, _) {
+      if (vm.batchesLoading) {
         return const LoadingView();
       }
-      if (snapshot.hasError) {
-        return ErrorView('${snapshot.error}', onRetry: onReload);
+      if (vm.batchesError != null) {
+        return ErrorView(vm.batchesError, onRetry: vm.loadBatches);
       }
-      final batches = snapshot.data!;
+      final batches = vm.batches;
       return RefreshIndicator(
         color: AppColors.accent,
         backgroundColor: AppColors.surface,
-        onRefresh: () async => onReload(),
+        onRefresh: vm.loadBatches,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
           children: [
@@ -440,10 +408,7 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: AppColors.muted),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(fontSize: 10),
-          ),
+          Text(label, style: AppTextStyles.caption.copyWith(fontSize: 10)),
         ],
       ),
     );
@@ -452,32 +417,30 @@ class _MetaChip extends StatelessWidget {
 
 class _MentorList extends StatelessWidget {
   const _MentorList({
-    required this.future,
-    required this.onReload,
+    required this.vm,
     required this.onCreate,
     required this.onOpen,
   });
 
-  final Future<List<MentorRow>>? future;
-  final VoidCallback onReload;
+  final AdminBatchesViewModel vm;
   final VoidCallback onCreate;
   final void Function(MentorRow mentor) onOpen;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<MentorRow>>(
-    future: future,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: vm,
+    builder: (context, _) {
+      if (vm.mentorsLoading) {
         return const LoadingView();
       }
-      if (snapshot.hasError) {
-        return ErrorView('${snapshot.error}', onRetry: onReload);
+      if (vm.mentorsError != null) {
+        return ErrorView(vm.mentorsError, onRetry: vm.loadMentors);
       }
-      final mentors = snapshot.data!;
+      final mentors = vm.mentors;
       return RefreshIndicator(
         color: AppColors.accent,
         backgroundColor: AppColors.surface,
-        onRefresh: () async => onReload(),
+        onRefresh: vm.loadMentors,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
           children: [
@@ -560,15 +523,97 @@ class _MentorTile extends StatelessWidget {
   );
 }
 
+class _CourseList extends StatelessWidget {
+  const _CourseList({
+    required this.vm,
+    required this.onCreate,
+    required this.onOpen,
+    required this.onEdit,
+  });
+
+  final AdminBatchesViewModel vm;
+  final VoidCallback onCreate;
+  final void Function(CourseProgress course) onOpen;
+  final void Function(CourseProgress course) onEdit;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: vm,
+    builder: (context, _) {
+      if (vm.coursesLoading) {
+        return const LoadingView();
+      }
+      if (vm.coursesError != null) {
+        return ErrorView(vm.coursesError, onRetry: vm.loadCourses);
+      }
+      final courses = vm.courses;
+      return RefreshIndicator(
+        color: AppColors.accent,
+        backgroundColor: AppColors.surface,
+        onRefresh: vm.loadCourses,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.icon(
+                onPressed: onCreate,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('New course'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (courses.isEmpty)
+              const EmptyView(
+                'No courses yet.',
+                message: 'Add a course to use it in batches.',
+                icon: Icons.menu_book_outlined,
+              )
+            else
+              for (var i = 0; i < courses.length; i++)
+                Column(
+                  children: [
+                    if (i > 0) const SizedBox(height: 10),
+                    _CourseTile(
+                      courses[i],
+                      () => onOpen(courses[i]),
+                      onEdit: () => onEdit(courses[i]),
+                    ),
+                  ],
+                ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 class _CourseTile extends StatelessWidget {
-  const _CourseTile(this.course);
+  const _CourseTile(this.course, this.onTap, {required this.onEdit});
 
   final CourseProgress course;
+  final VoidCallback onTap;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
+    final details = <String>[];
+    if (course.code != null && course.code!.isNotEmpty) {
+      details.add(course.code!);
+    }
+    if (course.duration != null && course.duration!.isNotEmpty) {
+      details.add(course.duration!);
+    }
+    if (course.fees != null) {
+      details.add('₹${course.fees!.toStringAsFixed(0)}');
+    }
     return SoftCard(
       padding: const EdgeInsets.all(14),
+      onTap: onTap,
       child: Row(
         children: [
           IconBadge(
@@ -590,19 +635,20 @@ class _CourseTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Course in the catalog',
+                  details.isEmpty ? 'Course in the catalog' : details.join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption.copyWith(fontSize: 11.5),
                 ),
               ],
             ),
           ),
-          Text(
-            '${course.percent}%',
-            style: AppTextStyles.bodyStrong.copyWith(
-              fontSize: 12,
-              color: AppColors.accent,
-            ),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined, size: 20, color: AppColors.muted),
+            onPressed: onEdit,
+            tooltip: 'Edit course',
           ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
         ],
       ),
     );
@@ -643,12 +689,12 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
   String? _mentorId;
   String _status = 'ACTIVE';
   List<int> _classDays = <int>[];
-  bool _saving = false;
-  String? _error;
+  late final BatchFormViewModel _vm;
 
   @override
   void initState() {
     super.initState();
+    _vm = BatchFormViewModel(repo: widget.repo, batchId: widget.batch?.id);
     final batch = widget.batch;
     if (batch != null) {
       _name.text = batch.name;
@@ -678,6 +724,7 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
     _classTime.dispose();
     _capacity.dispose();
     _description.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
@@ -709,10 +756,6 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
     final payload = <String, dynamic>{
       'name': _name.text.trim(),
       if (_code.text.trim().isNotEmpty) 'code': _code.text.trim(),
@@ -730,18 +773,9 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
           ? null
           : _classTime.text.trim(),
     };
-    try {
-      if (widget.batch == null) {
-        await widget.repo.createBatch(payload);
-      } else {
-        await widget.repo.updateBatch(widget.batch!.id, payload);
-      }
-      if (mounted) Navigator.pop(context, true);
-    } on Object catch (error) {
-      if (mounted) setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final ok = await _vm.save(payload);
+    if (!mounted) return;
+    if (ok) Navigator.pop(context, true);
   }
 
   Widget _dateField(String label, TextEditingController controller) =>
@@ -763,8 +797,12 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
       );
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_saving,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _vm,
+    builder: (context, _) {
+      final saving = _vm.saving;
+      return PopScope(
+    canPop: !saving,
     child: Dialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620, maxHeight: 720),
@@ -826,7 +864,7 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                               ),
                             )
                             .toList(),
-                        onChanged: _saving
+                        onChanged: saving
                             ? null
                             : (value) => setState(() => _courseId = value),
                         validator: (value) => value == null || value.isEmpty
@@ -849,7 +887,7 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                             ),
                           ),
                         ],
-                        onChanged: _saving
+                        onChanged: saving
                             ? null
                             : (value) => setState(() => _mentorId = value),
                       ),
@@ -887,7 +925,7 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                             FilterChip(
                               label: Text(_dayLabels[day]),
                               selected: _classDays.contains(day),
-                              onSelected: _saving
+                              onSelected: saving
                                   ? null
                                   : (selected) {
                                       setState(() {
@@ -940,7 +978,7 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                                     ),
                                   )
                                   .toList(),
-                              onChanged: _saving
+                              onChanged: saving
                                   ? null
                                   : (value) => setState(
                                       () => _status = value ?? 'ACTIVE',
@@ -957,10 +995,10 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                           labelText: 'Description',
                         ),
                       ),
-                      if (_error != null) ...[
+                      if (_vm.error != null) ...[
                         const SizedBox(height: 12),
                         Text(
-                          _error!,
+                          _vm.error!,
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.danger,
                           ),
@@ -978,7 +1016,7 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: _saving ? null : () => Navigator.pop(context),
+                    onPressed: saving ? null : () => Navigator.pop(context),
                     child: const Text('Cancel'),
                   ),
                   const SizedBox(width: 8),
@@ -986,8 +1024,8 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                     label: widget.batch == null
                         ? 'Create batch'
                         : 'Save changes',
-                    busy: _saving,
-                    onPressed: _saving ? null : _save,
+                    busy: saving,
+                    onPressed: saving ? null : _save,
                   ),
                 ],
               ),
@@ -996,6 +1034,8 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
         ),
       ),
     ),
+      );
+    },
   );
 }
 
@@ -1018,164 +1058,140 @@ class _AssignStudentsDialog extends StatefulWidget {
 
 class _AssignStudentsDialogState extends State<_AssignStudentsDialog> {
   final _search = TextEditingController();
-  final Set<String> _selected = <String>{};
-  late final Future<Paged<StudentRow>> _studentsFuture;
-  bool _saving = false;
-  String? _error;
+  late final AssignStudentsViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _studentsFuture = widget.repo.allStudents();
+    _vm = AssignStudentsViewModel(
+      repo: widget.repo,
+      batchId: widget.batchId,
+      existingIds: widget.existingIds,
+    );
+    _vm.load();
   }
 
   @override
   void dispose() {
     _search.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    if (_selected.isEmpty || _saving) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.repo.assignStudents(widget.batchId, _selected.toList());
-      if (mounted) Navigator.pop(context, true);
-    } on Object catch (error) {
-      if (mounted) setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final ok = await _vm.save();
+    if (!mounted) return;
+    if (ok) Navigator.pop(context, true);
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 12, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Assign to ${widget.batchName}',
-                    style: AppTextStyles.section.copyWith(fontSize: 18),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _vm,
+    builder: (context, _) {
+      final saving = _vm.saving;
+      final students = _vm.visibleStudents;
+      return Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Assign to ${widget.batchName}',
+                        style: AppTextStyles.section.copyWith(fontSize: 18),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: saving
+                          ? null
+                          : () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: TextField(
+                  controller: _search,
+                  onChanged: _vm.setQuery,
+                  decoration: const InputDecoration(
+                    hintText: 'Search students',
+                    prefixIcon: Icon(Icons.search),
+                    isDense: true,
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: _saving ? null : () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: TextField(
-              controller: _search,
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                hintText: 'Search students',
-                prefixIcon: Icon(Icons.search),
-                isDense: true,
               ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: FutureBuilder<Paged<StudentRow>>(
-              future: _studentsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const LoadingView();
-                }
-                if (snapshot.hasError) {
-                  return ErrorView(
-                    '${snapshot.error}',
-                    onRetry: () {
-                      setState(() {
-                        _studentsFuture = widget.repo.allStudents();
-                      });
-                    },
-                  );
-                }
-                final query = _search.text.trim().toLowerCase();
-                final students = snapshot.data!.items.where((student) {
-                  if (widget.existingIds.contains(student.id)) return false;
-                  return query.isEmpty ||
-                      student.name.toLowerCase().contains(query) ||
-                      student.email.toLowerCase().contains(query) ||
-                      student.admissionNumber.toLowerCase().contains(query);
-                }).toList();
-                if (students.isEmpty) {
-                  return const EmptyView('No available students');
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: students.length,
-                  itemBuilder: (context, index) {
-                    final student = students[index];
-                    return CheckboxListTile(
-                      value: _selected.contains(student.id),
-                      onChanged: _saving
-                          ? null
-                          : (checked) {
-                              setState(() {
-                                if (checked == true) {
-                                  _selected.add(student.id);
-                                } else {
-                                  _selected.remove(student.id);
-                                }
-                              });
-                            },
-                      title: Text(student.name),
-                      subtitle: Text(
-                        '${student.admissionNumber} · ${student.email}',
-                        style: AppTextStyles.caption,
+              const SizedBox(height: 8),
+              Expanded(
+                child: _vm.loading
+                    ? const LoadingView()
+                    : _vm.hasError
+                    ? ErrorView(_vm.error, onRetry: _vm.load)
+                    : students.isEmpty
+                    ? const EmptyView('No available students')
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        itemCount: students.length,
+                        itemBuilder: (context, index) {
+                          final student = students[index];
+                          return CheckboxListTile(
+                            value: _vm.selected.contains(student.id),
+                            onChanged: saving
+                                ? null
+                                : (checked) =>
+                                      _vm.toggle(student.id, checked == true),
+                            title: Text(student.name),
+                            subtitle: Text(
+                              '${student.admissionNumber} · ${student.email}',
+                              style: AppTextStyles.caption,
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                _error!,
-                style: AppTextStyles.caption.copyWith(color: AppColors.danger),
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: _saving ? null : () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+              if (_vm.error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    _vm.error!,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.danger,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 8),
-                PrimaryButton(
-                  label: _selected.isEmpty
-                      ? 'Assign students'
-                      : 'Assign (${_selected.length})',
-                  busy: _saving,
-                  onPressed: _selected.isEmpty ? null : _save,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: saving
+                          ? null
+                          : () => Navigator.pop(context),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: 8),
+                    PrimaryButton(
+                      label: _vm.selected.isEmpty
+                          ? 'Assign students'
+                          : 'Assign (${_vm.selected.length})',
+                      busy: saving,
+                      onPressed: _vm.canSave ? _save : null,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }
 
@@ -1196,17 +1212,21 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
   final _password = TextEditingController();
   final _phone = TextEditingController();
   final _department = TextEditingController();
-  bool _saving = false;
-  String? _error;
+  String _status = 'ACTIVE';
+  late final MentorFormViewModel _vm;
 
   @override
   void initState() {
     super.initState();
+    _vm = MentorFormViewModel(repo: widget.repo, mentorId: widget.mentor?.id);
     final mentor = widget.mentor;
     if (mentor != null) {
       _name.text = mentor.name;
       _email.text = mentor.email;
       _department.text = mentor.department ?? '';
+      if (mentor.status != null && mentor.status!.isNotEmpty) {
+        _status = mentor.status!;
+      }
     }
   }
 
@@ -1217,50 +1237,45 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
     _password.dispose();
     _phone.dispose();
     _department.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      if (widget.mentor == null) {
-        await widget.repo.createMentor({
+    final bool ok;
+    if (widget.mentor == null) {
+      ok = await _vm.create({
+        'fullName': _name.text.trim(),
+        'email': _email.text.trim(),
+        'password': _password.text,
+        if (_phone.text.trim().isNotEmpty) 'phone': _phone.text.trim(),
+        if (_department.text.trim().isNotEmpty)
+          'department': _department.text.trim(),
+      });
+    } else {
+      ok = await _vm.update(
+        {
           'fullName': _name.text.trim(),
-          'email': _email.text.trim(),
-          'password': _password.text,
+          'status': _status,
           if (_phone.text.trim().isNotEmpty) 'phone': _phone.text.trim(),
           if (_department.text.trim().isNotEmpty)
             'department': _department.text.trim(),
-        });
-      } else {
-        await widget.repo.updateMentor(widget.mentor!.id, {
-          'fullName': _name.text.trim(),
-          if (_phone.text.trim().isNotEmpty) 'phone': _phone.text.trim(),
-          if (_department.text.trim().isNotEmpty)
-            'department': _department.text.trim(),
-        });
-        if (_password.text.isNotEmpty) {
-          await widget.repo.resetMentorPassword(
-            widget.mentor!.id,
-            _password.text,
-          );
-        }
-      }
-      if (mounted) Navigator.pop(context, true);
-    } on Object catch (error) {
-      if (mounted) setState(() => _error = '$error');
-    } finally {
-      if (mounted) setState(() => _saving = false);
+        },
+        newPassword: _password.text,
+      );
     }
+    if (!mounted) return;
+    if (ok) Navigator.pop(context, true);
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_saving,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _vm,
+    builder: (context, _) {
+      final saving = _vm.saving;
+      return PopScope(
+    canPop: !saving,
     child: Dialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
@@ -1331,6 +1346,17 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
                         ),
                       ),
                       const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        value: _status,
+                        decoration: const InputDecoration(labelText: 'Status'),
+                        items: const [
+                          DropdownMenuItem(value: 'ACTIVE', child: Text('Active')),
+                          DropdownMenuItem(value: 'SUSPENDED', child: Text('Suspended')),
+                          DropdownMenuItem(value: 'INACTIVE', child: Text('Inactive')),
+                        ],
+                        onChanged: saving ? null : (v) => setState(() => _status = v ?? 'ACTIVE'),
+                      ),
+                      const SizedBox(height: 12),
                       TextFormField(
                         controller: _password,
                         obscureText: true,
@@ -1347,10 +1373,10 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
                           return null;
                         },
                       ),
-                      if (_error != null) ...[
+                      if (_vm.error != null) ...[
                         const SizedBox(height: 12),
                         Text(
-                          _error!,
+                          _vm.error!,
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.danger,
                           ),
@@ -1368,7 +1394,7 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: _saving ? null : () => Navigator.pop(context),
+                    onPressed: saving ? null : () => Navigator.pop(context),
                     child: const Text('Cancel'),
                   ),
                   const SizedBox(width: 8),
@@ -1376,8 +1402,8 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
                     label: widget.mentor == null
                         ? 'Create mentor'
                         : 'Save changes',
-                    busy: _saving,
-                    onPressed: _saving ? null : _save,
+                    busy: saving,
+                    onPressed: saving ? null : _save,
                   ),
                 ],
               ),
@@ -1386,5 +1412,260 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
         ),
       ),
     ),
+      );
+    },
+  );
+}
+
+class _CourseFormDialog extends StatefulWidget {
+  const _CourseFormDialog({required this.repo, this.course});
+
+  final AdminRepository repo;
+  final CourseProgress? course;
+
+  @override
+  State<_CourseFormDialog> createState() => _CourseFormDialogState();
+}
+
+class _CourseFormDialogState extends State<_CourseFormDialog> {
+  final _form = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _code = TextEditingController();
+  final _description = TextEditingController();
+  final _fees = TextEditingController();
+  final _duration = TextEditingController();
+  final _color = TextEditingController(text: '#6366f1');
+  late final CourseFormViewModel _vm;
+
+  @override
+  void initState() {
+    super.initState();
+    _vm = CourseFormViewModel(
+      repo: widget.repo,
+      courseId: widget.course?.courseId,
+    );
+    final course = widget.course;
+    if (course != null) {
+      _title.text = course.title;
+      _code.text = course.code ?? '';
+      _description.text = course.description ?? '';
+      _fees.text = course.fees?.toStringAsFixed(0) ?? '';
+      _duration.text = course.duration ?? '';
+      _color.text = course.color ?? '#6366f1';
+    }
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _code.dispose();
+    _description.dispose();
+    _fees.dispose();
+    _duration.dispose();
+    _color.dispose();
+    _vm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate() || _vm.saving) return;
+    final payload = <String, dynamic>{
+      'title': _title.text.trim(),
+      'code': _code.text.trim(),
+      'description': _description.text.trim().isEmpty
+          ? null
+          : _description.text.trim(),
+      'color': _color.text.trim().isEmpty ? '#6366f1' : _color.text.trim(),
+      'fees': _fees.text.trim().isEmpty
+          ? null
+          : double.tryParse(_fees.text.trim()),
+      'duration': _duration.text.trim().isEmpty
+          ? null
+          : _duration.text.trim(),
+    };
+    final ok = await _vm.save(payload);
+    if (!mounted) return;
+    if (!ok) {
+      AppFeedback.error(context, _vm.error);
+      return;
+    }
+    Navigator.pop(context, true);
+    AppFeedback.success(
+      context,
+      widget.course == null ? 'Course created.' : 'Course updated.',
+    );
+  }
+
+  Future<void> _delete() async {
+    if (widget.course == null || _vm.saving) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Delete course?'),
+        content: const Text(
+          'This will remove the course if no batches are attached.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    final ok = await _vm.delete();
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context, true);
+      AppFeedback.success(context, 'Course deleted.');
+    } else {
+      AppFeedback.error(context, _vm.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _vm,
+    builder: (context, _) {
+      final saving = _vm.saving;
+      return Dialog.fullscreen(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.course == null
+                            ? 'Create course'
+                            : 'Edit course',
+                        style: AppTextStyles.section.copyWith(fontSize: 18),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: saving
+                          ? null
+                          : () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Form(
+                  key: _form,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: _title,
+                          decoration: const InputDecoration(
+                            labelText: 'Course title',
+                          ),
+                          validator: (v) =>
+                              v == null || v.trim().isEmpty
+                              ? 'Title is required'
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _code,
+                          decoration: const InputDecoration(
+                            labelText: 'Course code',
+                          ),
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Code is required'
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _description,
+                          maxLines: 3,
+                          decoration: const InputDecoration(
+                            labelText: 'Description',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _fees,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Fees (optional)',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _duration,
+                          decoration: const InputDecoration(
+                            labelText: 'Duration (e.g. 6 weeks)',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _color,
+                          decoration: const InputDecoration(
+                            labelText: 'Color (hex)',
+                          ),
+                        ),
+                        if (_vm.error != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            _vm.error!,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Row(
+                  children: [
+                    if (widget.course != null)
+                      TextButton(
+                        onPressed: saving ? null : _delete,
+                        child: const Text(
+                          'Delete',
+                          style: TextStyle(color: AppColors.danger),
+                        ),
+                      ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: saving
+                          ? null
+                          : () => Navigator.pop(context),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: 8),
+                    PrimaryButton(
+                      label: widget.course == null
+                          ? 'Create course'
+                          : 'Save changes',
+                      busy: saving,
+                      onPressed: saving ? null : _save,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

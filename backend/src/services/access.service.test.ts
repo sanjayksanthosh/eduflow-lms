@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     student: { findUnique: vi.fn() },
-    moduleAccessOverride: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
+    moduleAccessOverride: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      deleteMany: vi.fn(),
+    },
   },
 }));
 
@@ -59,7 +65,10 @@ describe('access.service', () => {
   });
 
   it('lets an explicit denial lock a module even when fees are clear', async () => {
-    prismaMock.student.findUnique.mockResolvedValue({ ...feeRecord, feePayments: [{ amount: 1000, paidAt: new Date() }] });
+    prismaMock.student.findUnique.mockResolvedValue({
+      ...feeRecord,
+      feePayments: [{ amount: 1000, paidAt: new Date() }],
+    });
     prismaMock.moduleAccessOverride.findMany.mockResolvedValue([
       { moduleId: 'module-1', allowed: false, reason: 'Content under review' },
     ]);
@@ -80,7 +89,10 @@ describe('access.service', () => {
   });
 
   it('normalises Drive links for unlocked lessons', async () => {
-    prismaMock.student.findUnique.mockResolvedValue({ ...feeRecord, feePayments: [{ amount: 1000, paidAt: new Date() }] });
+    prismaMock.student.findUnique.mockResolvedValue({
+      ...feeRecord,
+      feePayments: [{ amount: 1000, paidAt: new Date() }],
+    });
     const [decorated] = await decorateStudentCourses('student-1', [course], []);
     expect(decorated.modules[0].lessons[0]).toMatchObject({
       locked: false,

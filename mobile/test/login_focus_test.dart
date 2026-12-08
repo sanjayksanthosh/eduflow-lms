@@ -3,18 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:eduflow_mobile/core/api_client.dart';
-import 'package:eduflow_mobile/core/session.dart';
 import 'package:eduflow_mobile/core/theme.dart';
 import 'package:eduflow_mobile/screens/login_screen.dart';
+import 'package:eduflow_mobile/viewmodels/auth_view_model.dart';
 
 void main() {
   testWidgets('password field receives focus while email is focused', (
     tester,
   ) async {
-    final session = Session(ApiClient());
+    final authViewModel = AuthViewModel(ApiClient());
     await tester.pumpWidget(
-      ChangeNotifierProvider<Session>.value(
-        value: session,
+      ChangeNotifierProvider<AuthViewModel>.value(
+        value: authViewModel,
         child: MaterialApp(theme: AppTheme.light, home: const LoginScreen()),
       ),
     );

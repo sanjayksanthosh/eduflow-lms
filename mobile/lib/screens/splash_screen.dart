@@ -28,29 +28,7 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const EduFlowMark(size: 68),
-              const SizedBox(height: 20),
-              const Text(
-                'EduFlow',
-                style: TextStyle(
-                  fontFamily: AppFonts.display,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                  color: AppColors.ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Academy OS',
-                style: TextStyle(
-                  fontFamily: AppFonts.body,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.4,
-                  color: AppColors.muted,
-                ),
-              ),
+              const EduFlowMark(size: 120),
               const SizedBox(height: 32),
               SizedBox(
                 width: 150,

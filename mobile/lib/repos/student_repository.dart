@@ -77,6 +77,19 @@ class StudentRepository implements NotificationsRepository {
   Future<void> markAllNotificationsRead() =>
       _api.patch('/student/notifications/read-all');
 
+  Future<List<ChatMessage>> messages() async {
+    final result = await _api.get('/student/messages');
+    return asMaps(result.data).map(ChatMessage.fromJson).toList();
+  }
+
+  Future<ChatMessage> sendMessage({required String content, String? attachmentUrl}) async {
+    final result = await _api.post('/student/messages', {
+      'content': content,
+      if (attachmentUrl != null && attachmentUrl.isNotEmpty) 'attachmentUrl': attachmentUrl,
+    });
+    return ChatMessage.fromJson(asMap(result.data));
+  }
+
   Future<FeeSummary?> myFees() async {
     final result = await _api.get('/student/fees');
     return FeeSummary.fromJson(asMap(result.data));
@@ -85,6 +98,11 @@ class StudentRepository implements NotificationsRepository {
   Future<List<FeePayment>> myPayments() async {
     final result = await _api.get('/student/fees/payments', {'limit': 50});
     return asMaps(result.data).map(FeePayment.fromJson).toList();
+  }
+
+  Future<Map<String, dynamic>> myBatch() async {
+    final result = await _api.get('/student/batch');
+    return asMap(result.data);
   }
 
   Future<Map<String, dynamic>> profile() async {

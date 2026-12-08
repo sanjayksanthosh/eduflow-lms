@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
+import '../../viewmodels/mentor_student_detail_view_model.dart';
 
 /// Mentor-side learner detail. Heavy profile, attendance and lesson data is
 /// fetched only when the mentor opens that tab.
@@ -29,10 +30,7 @@ class MentorStudentDetailScreen extends StatefulWidget {
 class _MentorStudentDetailScreenState extends State<MentorStudentDetailScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
-  Future<StudentDetail>? _profile;
-  Future<AttendanceHistory>? _attendance;
-  Future<MentorStudentLessons>? _lessons;
-  final Set<String> _busyLessonIds = <String>{};
+  late final MentorStudentDetailViewModel _vm;
 
   @override
   void initState() {
@@ -42,253 +40,271 @@ class _MentorStudentDetailScreenState extends State<MentorStudentDetailScreen>
       vsync: this,
       initialIndex: widget.initialTab.clamp(0, 3),
     );
-    _loadFor(_tabs.index);
+    _vm = MentorStudentDetailViewModel(
+      repo: widget.repo,
+      student: widget.student,
+    );
+    _vm.loadFor(_tabs.index);
     _tabs.addListener(() {
-      if (!_tabs.indexIsChanging) _loadFor(_tabs.index);
+      if (!_tabs.indexIsChanging) _vm.loadFor(_tabs.index);
     });
-  }
-
-  void _loadFor(int index) {
-    switch (index) {
-      case 1:
-        _profile ??= widget.repo.student(widget.student.id);
-        break;
-      case 2:
-        _attendance ??= widget.repo.studentAttendance(widget.student.id);
-        break;
-      case 3:
-        _loadLessons();
-        break;
-    }
-  }
-
-  void _loadLessons() {
-    final batchId = widget.student.batchId;
-    if (batchId == null) return;
-    setState(() {
-      _lessons = widget.repo.studentLessons(batchId, widget.student.id);
-    });
-  }
-
-  void _reloadLessons() {
-    if (mounted) setState(() => _lessons = null);
-    _loadLessons();
-  }
-
-  Future<void> _toggleLesson(MentorLesson lesson) async {
-    final batchId = widget.student.batchId;
-    if (batchId == null || _busyLessonIds.contains(lesson.id)) return;
-    setState(() => _busyLessonIds.add(lesson.id));
-    try {
-      await widget.repo.setStudentLesson(
-        batchId,
-        widget.student.id,
-        lesson.id,
-        completed: !lesson.completed,
-      );
-      if (mounted) {
-        _reloadLessons();
-        AppFeedback.success(context, 'Lesson completion updated.');
-      }
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } finally {
-      if (mounted) setState(() => _busyLessonIds.remove(lesson.id));
-    }
   }
 
   @override
   void dispose() {
     _tabs.dispose();
+    _vm.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleLesson(MentorLesson lesson) async {
+    final ok = await _vm.toggleLesson(lesson);
+    if (!mounted) return;
+    if (ok) {
+      AppFeedback.success(context, 'Lesson completion updated.');
+    } else {
+      AppFeedback.error(context, 'Could not update lesson completion.');
+    }
+  }
+
+  Future<void> _setAllLessonsCompleted(bool completed) async {
+    if (_vm.student.batchId == null) return;
+    final result = await _vm.setAllLessonsCompleted(completed);
+    if (!mounted) return;
+    if (result.noTargets) {
+      AppFeedback.info(
+        context,
+        completed
+            ? 'All lessons are already marked done.'
+            : 'No completed lessons to clear.',
+      );
+    } else if (result.success) {
+      AppFeedback.success(
+        context,
+        completed
+            ? 'All lessons marked as done.'
+            : 'Progress cleared for all lessons.',
+      );
+    } else {
+      AppFeedback.error(
+        context,
+        'Updated ${result.total - result.failed} lesson(s), '
+        '${result.failed} failed.',
+      );
+    }
+  }
+
+  Future<void> _markUpToLesson(int index, bool completed) async {
+    if (_vm.student.batchId == null) return;
+    final result = await _vm.markUpToLesson(index, completed);
+    if (!mounted) return;
+    if (result.noTargets) {
+      AppFeedback.info(context, 'Those lessons are already up to date.');
+    } else if (result.success) {
+      AppFeedback.success(
+        context,
+        completed
+            ? 'Marked lessons up to here as done.'
+            : 'Cleared progress up to here.',
+      );
+    } else {
+      AppFeedback.error(
+        context,
+        'Updated ${result.total - result.failed} lesson(s), '
+        '${result.failed} failed.',
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final stats = widget.student.stats;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.student.name)),
-      body: Column(
-        children: [
-          ScreenPadding(
-            child: PageHero(
-              eyebrow: widget.student.admissionNumber,
-              title: widget.student.name,
-              subtitle:
-                  '${widget.student.batchName ?? 'No batch'} · '
-                  '${widget.student.email}',
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _Metric('${stats.courseProgress}%', 'progress'),
-                _Metric('${stats.attendancePercent}%', 'attendance'),
-                _Metric('${stats.averageMarks}', 'avg marks'),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TabBar(
-            controller: _tabs,
-            labelColor: AppColors.accent,
-            unselectedLabelColor: AppColors.muted,
-            indicatorColor: AppColors.accent,
-            isScrollable: true,
-            tabs: const [
-              Tab(text: 'Overview'),
-              Tab(text: 'Profile'),
-              Tab(text: 'Attendance'),
-              Tab(text: 'Lessons'),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              children: [
-                _Overview(student: widget.student),
-                FutureBuilder<StudentDetail>(
-                  future: _profile,
-                  builder: (context, snapshot) {
-                    if (_profile == null ||
-                        snapshot.connectionState == ConnectionState.waiting) {
-                      return const InlineLoader(message: 'Opening profile…');
-                    }
-                    if (snapshot.hasError) {
-                      return ErrorView(
-                        snapshot.error,
-                        onRetry: () {
-                          setState(() => _profile = null);
-                          _loadFor(1);
-                        },
-                      );
-                    }
-                    final detail = snapshot.data!;
-                    return ScreenPadding(
-                      child: ListView(
-                        children: [
-                          InfoRow('Course', detail.courseTitle),
-                          InfoRow('Phone', detail.phone),
-                          InfoRow('Parent', detail.parentName),
-                          InfoRow('Parent phone', detail.parentPhone),
-                          InfoRow('Emergency', detail.emergencyContact),
-                          InfoRow(
-                            'Submissions',
-                            '${detail.stats.assignmentsSubmitted} submitted',
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          SectionHeader(
-                            'Recent submissions',
-                            subtitle: '${detail.submissions.length} total',
-                          ),
-                          if (detail.submissions.isEmpty)
-                            const EmptyView(
-                              'No submissions yet',
-                              icon: Icons.inbox_outlined,
-                              compact: true,
-                            )
-                          else
-                            Card(
-                              child: Column(
-                                children: [
-                                  for (final submission
-                                      in detail.submissions.take(5)) ...[
-                                    ListTile(
-                                      dense: true,
-                                      title: Text(
-                                        submission.assignmentTitle ??
-                                            'Assignment',
-                                        style: AppTextStyles.body.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      subtitle: Text(
-                                        Fmt.date(submission.submittedAt),
-                                      ),
-                                      trailing: Text(
-                                        submission.marks == null
-                                            ? 'Not graded'
-                                            : '${submission.marks}/${submission.maxMarks ?? 100}',
-                                        style: AppTextStyles.caption,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final student = _vm.student;
+        final stats = student.stats;
+        return Scaffold(
+          appBar: AppBar(title: Text(student.name)),
+          body: Column(
+            children: [
+              ScreenPadding(
+                child: PageHero(
+                  eyebrow: student.admissionNumber,
+                  title: student.name,
+                  subtitle:
+                      '${student.batchName ?? 'No batch'} · '
+                      '${student.email}',
                 ),
-                FutureBuilder<AttendanceHistory>(
-                  future: _attendance,
-                  builder: (context, snapshot) {
-                    if (_attendance == null ||
-                        snapshot.connectionState == ConnectionState.waiting) {
-                      return const InlineLoader(message: 'Opening attendance…');
-                    }
-                    if (snapshot.hasError) {
-                      return ErrorView(
-                        snapshot.error,
-                        onRetry: () {
-                          setState(() => _attendance = null);
-                          _loadFor(2);
-                        },
-                      );
-                    }
-                    final history = snapshot.data!;
-                    return ScreenPadding(
-                      child: ListView(
-                        children: [
-                          PageHero(
-                            title: '${history.percent}%',
-                            subtitle: '${history.total} classes recorded',
-                          ),
-                          Card(
-                            child: history.records.isEmpty
-                                ? const EmptyView(
-                                    'No attendance records',
-                                    icon: Icons.calendar_month_outlined,
-                                    compact: true,
-                                  )
-                                : Column(
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    _Metric('${stats.courseProgress}%', 'progress'),
+                    _Metric('${stats.attendancePercent}%', 'attendance'),
+                    _Metric('${stats.averageMarks}', 'avg marks'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TabBar(
+                controller: _tabs,
+                labelColor: AppColors.accent,
+                unselectedLabelColor: AppColors.muted,
+                indicatorColor: AppColors.accent,
+                isScrollable: true,
+                tabs: const [
+                  Tab(text: 'Overview'),
+                  Tab(text: 'Profile'),
+                  Tab(text: 'Attendance'),
+                  Tab(text: 'Lessons'),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabs,
+                  children: [
+                    _Overview(student: student),
+                    if (_vm.profileLoading)
+                      const InlineLoader(message: 'Opening profile…')
+                    else if (_vm.profileError != null)
+                      ErrorView(_vm.profileError, onRetry: _vm.loadProfile)
+                    else if (_vm.profile == null)
+                      const InlineLoader(message: 'Opening profile…')
+                    else
+                      Builder(
+                        builder: (context) {
+                          final detail = _vm.profile!;
+                          return ScreenPadding(
+                          child: ListView(
+                            children: [
+                              InfoRow('Course', detail.courseTitle),
+                              InfoRow('Phone', detail.phone),
+                              InfoRow('Parent', detail.parentName),
+                              InfoRow('Parent phone', detail.parentPhone),
+                              InfoRow('Emergency', detail.emergencyContact),
+                              InfoRow(
+                                'Submissions',
+                                '${detail.stats.assignmentsSubmitted} submitted',
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              SectionHeader(
+                                'Recent submissions',
+                                subtitle: '${detail.submissions.length} total',
+                              ),
+                              if (detail.submissions.isEmpty)
+                                const EmptyView(
+                                  'No submissions yet',
+                                  icon: Icons.inbox_outlined,
+                                  compact: true,
+                                )
+                              else
+                                Card(
+                                  child: Column(
                                     children: [
-                                      for (final record in history.records.take(
-                                        8,
-                                      )) ...[
+                                      for (final submission
+                                          in detail.submissions.take(5)) ...[
                                         ListTile(
                                           dense: true,
-                                          title: Text(Fmt.date(record.date)),
-                                          subtitle: record.remarks == null
-                                              ? null
-                                              : Text(record.remarks!),
-                                          trailing: StatusChip.status(
-                                            record.status,
+                                          title: Text(
+                                            submission.assignmentTitle ??
+                                                'Assignment',
+                                            style: AppTextStyles.body.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          subtitle: Text(
+                                            Fmt.date(submission.submittedAt),
+                                          ),
+                                          trailing: Text(
+                                            submission.marks == null
+                                                ? 'Not graded'
+                                                : '${submission.marks}/${submission.maxMarks ?? 100}',
+                                            style: AppTextStyles.caption,
                                           ),
                                         ),
                                       ],
                                     ],
                                   ),
+                                ),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  },
+                        );
+                      },
+                    ),
+                    if (_vm.attendanceLoading)
+                      const InlineLoader(message: 'Opening attendance…')
+                    else if (_vm.attendanceError != null)
+                      ErrorView(
+                        _vm.attendanceError,
+                        onRetry: _vm.loadAttendance,
+                      )
+                    else if (_vm.attendance == null)
+                      const InlineLoader(message: 'Opening attendance…')
+                    else
+                      Builder(
+                        builder: (context) {
+                          final history = _vm.attendance!;
+                          return ScreenPadding(
+                          child: ListView(
+                            children: [
+                              PageHero(
+                                title: '${history.percent}%',
+                                subtitle:
+                                    '${history.total} classes recorded',
+                              ),
+                              Card(
+                                child: history.records.isEmpty
+                                    ? const EmptyView(
+                                        'No attendance records',
+                                        icon: Icons.calendar_month_outlined,
+                                        compact: true,
+                                      )
+                                    : Column(
+                                        children: [
+                                          for (final record
+                                              in history.records.take(8)) ...[
+                                            ListTile(
+                                              dense: true,
+                                              title: Text(
+                                                Fmt.date(record.date),
+                                              ),
+                                              subtitle: record.remarks == null
+                                                  ? null
+                                                  : Text(record.remarks!),
+                                              trailing: StatusChip.status(
+                                                record.status,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    _LessonsTab(
+                      lessons: _vm.lessons,
+                      loading: _vm.lessonsLoading,
+                      error: _vm.lessonsError,
+                      batchId: student.batchId,
+                      busyIds: _vm.busyLessonIds,
+                      onToggle: _toggleLesson,
+                      onRetry: _vm.reloadLessons,
+                      onMarkAll: (completed) =>
+                          _setAllLessonsCompleted(completed),
+                      onMarkUpTo: (index, completed) =>
+                          _markUpToLesson(index, completed),
+                    ),
+                  ],
                 ),
-                _LessonsTab(
-                  future: _lessons,
-                  batchId: widget.student.batchId,
-                  busyIds: _busyLessonIds,
-                  onToggle: _toggleLesson,
-                  onRetry: _reloadLessons,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -335,18 +351,26 @@ class _Overview extends StatelessWidget {
 
 class _LessonsTab extends StatelessWidget {
   const _LessonsTab({
-    required this.future,
+    required this.lessons,
+    required this.loading,
+    required this.error,
     required this.batchId,
     required this.busyIds,
     required this.onToggle,
     required this.onRetry,
+    required this.onMarkAll,
+    required this.onMarkUpTo,
   });
 
-  final Future<MentorStudentLessons>? future;
+  final MentorStudentLessons? lessons;
+  final bool loading;
+  final String? error;
   final String? batchId;
   final Set<String> busyIds;
   final void Function(MentorLesson lesson) onToggle;
   final VoidCallback onRetry;
+  final void Function(bool completed) onMarkAll;
+  final void Function(int index, bool completed) onMarkUpTo;
 
   @override
   Widget build(BuildContext context) {
@@ -357,64 +381,109 @@ class _LessonsTab extends StatelessWidget {
         icon: Icons.groups_outlined,
       );
     }
-    return FutureBuilder<MentorStudentLessons>(
-      future: future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting ||
-            future == null) {
-          return const InlineLoader(message: 'Opening lessons…');
-        }
-        if (snapshot.hasError) {
-          return ErrorView(snapshot.error, onRetry: onRetry);
-        }
-        final lessons = snapshot.data!.lessons;
-        if (lessons.isEmpty) {
+    if (loading) {
+      return const InlineLoader(message: 'Opening lessons…');
+    }
+    if (error != null) {
+      return ErrorView(error, onRetry: onRetry);
+    }
+    final lessons = this.lessons?.lessons ?? const <MentorLesson>[];
+    if (lessons.isEmpty) {
           return const EmptyView(
             'No lessons published',
             message: 'Lessons in this batch course will appear here.',
             icon: Icons.playlist_play_outlined,
           );
         }
+        final anyBusy = busyIds.isNotEmpty;
+        final allDone =
+            lessons.isNotEmpty && lessons.every((lesson) => lesson.completed);
         return ScreenPadding(
-          child: ListView.separated(
-            itemCount: lessons.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final lesson = lessons[index];
-              final busy = busyIds.contains(lesson.id);
-              return Card(
-                child: CheckboxListTile(
-                  value: lesson.completed,
-                  onChanged: busy ? null : (_) => onToggle(lesson),
-                  title: Text(
-                    lesson.title,
-                    style: AppTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      decoration: lesson.completed
-                          ? TextDecoration.lineThrough
-                          : null,
+          child: ListView(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: anyBusy || allDone
+                          ? null
+                          : () => onMarkAll(true),
+                      icon: const Icon(Icons.done_all_rounded, size: 18),
+                      label: const Text('Mark all done'),
                     ),
                   ),
-                  subtitle: Text(
-                    lesson.markedByMentor
-                        ? '${lesson.moduleTitle} · marked by you'
-                        : lesson.moduleTitle,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: anyBusy || lessons.every((l) => !l.completed)
+                          ? null
+                          : () => onMarkAll(false),
+                      icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                      label: const Text('Clear all'),
+                    ),
                   ),
-                  secondary: busy
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : null,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Quickly set this student\'s lesson progress for this course.',
+                style: AppTextStyles.caption,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              for (var i = 0; i < lessons.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                Card(
+                  child: CheckboxListTile(
+                    value: lessonCompleted(lessons[i]),
+                    onChanged: busyIds.contains(lessons[i].id)
+                        ? null
+                        : (_) => onToggle(lessons[i]),
+                    title: Text(
+                      lessons[i].title,
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        decoration: lessons[i].completed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    subtitle: Text(
+                      lessons[i].markedByMentor
+                          ? '${lessons[i].moduleTitle} · marked by you'
+                          : lessons[i].moduleTitle,
+                    ),
+                    secondary: busyIds.contains(lessons[i].id)
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : PopupMenuButton<String>(
+                            tooltip: 'Quick actions',
+                            onSelected: (v) {
+                              if (v == 'up_to_done') onMarkUpTo(i, true);
+                              if (v == 'up_to_clear') onMarkUpTo(i, false);
+                            },
+                            itemBuilder: (context) => const [
+                              PopupMenuItem(
+                                value: 'up_to_done',
+                                child: Text('Mark up to here (done)'),
+                              ),
+                              PopupMenuItem(
+                                value: 'up_to_clear',
+                                child: Text('Clear up to here'),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
-              );
-            },
+              ],
+            ],
           ),
         );
-      },
-    );
   }
+
+  bool lessonCompleted(MentorLesson lesson) => lesson.completed;
 }
 
 class _Metric extends StatelessWidget {

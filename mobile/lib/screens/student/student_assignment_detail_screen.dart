@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api_client.dart';
 import '../../core/feedback.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/student_repository.dart';
+import '../../viewmodels/student_assignment_view_model.dart';
 
 /// Full-screen submission view. Students can submit here, but never mark
 /// lessons or grades themselves.
@@ -26,195 +26,220 @@ class StudentAssignmentScreen extends StatefulWidget {
 }
 
 class _StudentAssignmentScreenState extends State<StudentAssignmentScreen> {
-  late final TextEditingController _note;
-  bool _saving = false;
+  late final StudentAssignmentViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _note = TextEditingController(
-      text: widget.assignment.mySubmission?.feedback ?? '',
+    _vm = StudentAssignmentViewModel(
+      repo: widget.repo,
+      assignment: widget.assignment,
     );
   }
 
   @override
   void dispose() {
-    _note.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_saving) return;
-    setState(() => _saving = true);
-    try {
-      await widget.repo.submitAssignment(
-        widget.assignment.id,
-        _note.text.trim(),
-      );
-      if (!mounted) return;
+    final ok = await _vm.submit();
+    if (!mounted) return;
+    if (ok) {
       AppFeedback.success(context, 'Assignment submitted.');
       Navigator.pop(context, true);
-    } on ApiException catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } finally {
-      if (mounted) setState(() => _saving = false);
+    } else if (_vm.hasError) {
+      AppFeedback.error(context, _vm.error);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final assignment = widget.assignment;
-    final submission = assignment.mySubmission;
-    final graded = submission?.marks != null;
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final vm = _vm;
+        final assignment = vm.currentAssignment;
+        final submission = assignment.mySubmission;
+        final graded = submission?.marks != null;
 
-    return Scaffold(
-      body: BlushBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 14, 2),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Back',
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.arrow_back_rounded),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Assignment',
-                        style: AppTextStyles.section.copyWith(fontSize: 16),
-                      ),
-                    ),
-                    StatusChip.status(submission?.status ?? 'PENDING'),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ScreenPadding(
-                  child: ListView(
-                    children: [
-                      _AssignmentHero(
-                        assignment: assignment,
-                        submission: submission,
-                      ),
-                      if (assignment.description != null &&
-                          assignment.description!.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        SectionHeader('Overview'),
-                        SoftCard(
-                          padding: const EdgeInsets.all(18),
+        return Scaffold(
+          body: BlushBackground(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 14, 2),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'Back',
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                        ),
+                        Expanded(
                           child: Text(
-                            assignment.description!,
-                            style: AppTextStyles.body.copyWith(fontSize: 13.5),
+                            'Assignment',
+                            style: AppTextStyles.section.copyWith(fontSize: 16),
                           ),
                         ),
+                        StatusChip.status(submission?.status ?? 'PENDING'),
                       ],
-                      if (assignment.instructions != null &&
-                          assignment.instructions!.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        SectionHeader('Instructions'),
-                        SoftCard(
-                          padding: const EdgeInsets.all(18),
-                          child: Text(
-                            assignment.instructions!,
-                            style: AppTextStyles.body.copyWith(fontSize: 13.5),
+                    ),
+                  ),
+                  Expanded(
+                    child: ScreenPadding(
+                      child: ListView(
+                        children: [
+                          _AssignmentHero(
+                            assignment: assignment,
+                            submission: submission,
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.lg),
-                      SectionHeader(
-                        'Your submission',
-                        subtitle: graded
-                            ? 'Graded submissions are read-only'
-                            : 'Add a note or a link to your work',
-                      ),
-                      SoftCard(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TextField(
-                              controller: _note,
-                              readOnly: graded,
-                              maxLines: 5,
-                              decoration: const InputDecoration(
-                                labelText: 'Note or link',
-                                hintText:
-                                    'Add a short note or a link to your work',
+                          if (assignment.description != null &&
+                              assignment.description!.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.lg),
+                            SectionHeader('Overview'),
+                            SoftCard(
+                              padding: const EdgeInsets.all(18),
+                              child: Text(
+                                assignment.description!,
+                                style: AppTextStyles.body.copyWith(
+                                  fontSize: 13.5,
+                                ),
                               ),
                             ),
-                            if (graded) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: AppColors.positiveSoft,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.md,
+                          ],
+                          if (assignment.instructions != null &&
+                              assignment.instructions!.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.lg),
+                            SectionHeader('Instructions'),
+                            SoftCard(
+                              padding: const EdgeInsets.all(18),
+                              child: Text(
+                                assignment.instructions!,
+                                style: AppTextStyles.body.copyWith(
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: AppSpacing.lg),
+                          SectionHeader(
+                            'Your submission',
+                            subtitle: graded
+                                ? 'Graded submissions are read-only'
+                                : 'Add a note or a link to your work',
+                          ),
+                          SoftCard(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TextField(
+                                  controller: vm.noteController,
+                                  readOnly: graded,
+                                  maxLines: 5,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Note or link',
+                                    hintText:
+                                        'Add a short note or a link to your work',
                                   ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
+                                if (graded) ...[
+                                  const SizedBox(height: AppSpacing.md),
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.positiveSoft,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.md,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        const IconBadge(
-                                          icon: Icons.grade_outlined,
-                                          color: AppColors.positive,
-                                          tint: AppColors.surface,
-                                          size: 34,
+                                        Row(
+                                          children: [
+                                            const IconBadge(
+                                              icon: Icons.grade_outlined,
+                                              color: AppColors.positive,
+                                              tint: AppColors.surface,
+                                              size: 34,
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Text(
+                                              'Grade: ${submission!.marks}/'
+                                              '${assignment.maxMarks}',
+                                              style: AppTextStyles.bodyStrong
+                                                  .copyWith(
+                                                    fontSize: 14,
+                                                    color: AppColors.positive,
+                                                  ),
+                                            ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 10),
-                                        Text(
-                                          'Grade: ${submission!.marks}/'
-                                          '${assignment.maxMarks}',
-                                          style: AppTextStyles.bodyStrong
-                                              .copyWith(
-                                                fontSize: 14,
-                                                color: AppColors.positive,
-                                              ),
-                                        ),
+                                        if (submission.feedback != null &&
+                                            submission
+                                                .feedback!
+                                                .isNotEmpty) ...[
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            submission.feedback!,
+                                            style: AppTextStyles.caption
+                                                .copyWith(fontSize: 12),
+                                          ),
+                                        ],
                                       ],
                                     ),
-                                    if (submission.feedback != null &&
-                                        submission.feedback!.isNotEmpty) ...[
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        submission.feedback!,
-                                        style: AppTextStyles.caption.copyWith(
-                                          fontSize: 12,
+                                  ),
+                                ],
+                                if (submission?.fileUrl != null) ...[
+                                  const SizedBox(height: AppSpacing.md),
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.attach_file_outlined,
+                                        size: 14,
+                                        color: AppColors.muted,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          submission!.fileName ?? 'Attachment',
+                                          style: AppTextStyles.caption.copyWith(
+                                            fontSize: 12,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                     ],
-                                  ],
+                                  ),
+                                ],
+                                const SizedBox(height: AppSpacing.lg),
+                                PrimaryButton(
+                                  label: graded
+                                      ? 'Submissions closed'
+                                      : submission != null
+                                      ? 'Update submission'
+                                      : 'Submit assignment',
+                                  busy: vm.saving,
+                                  onPressed: graded ? null : _submit,
                                 ),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpacing.lg),
-                            PrimaryButton(
-                              label: graded
-                                  ? 'Submissions closed'
-                                  : submission != null
-                                  ? 'Update submission'
-                                  : 'Submit assignment',
-                              busy: _saving,
-                              onPressed: graded ? null : _submit,
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

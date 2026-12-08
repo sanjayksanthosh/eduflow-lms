@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
 import 'core/motion.dart';
-import 'core/session.dart';
 import 'core/theme.dart';
 import 'repos/admin_repository.dart';
 import 'repos/mentor_repository.dart';
@@ -13,6 +12,7 @@ import 'repos/student_repository.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell.dart';
 import 'screens/splash_screen.dart';
+import 'viewmodels/auth_view_model.dart';
 
 class EduFlowApp extends StatelessWidget {
   const EduFlowApp({super.key});
@@ -21,10 +21,10 @@ class EduFlowApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => Session(ApiClient())),
+        ChangeNotifierProvider(create: (_) => AuthViewModel(ApiClient())),
         Provider(
           create: (context) {
-            final api = context.read<Session>().api;
+            final api = context.read<AuthViewModel>().api;
             return RepositoriesBundle(
               admin: AdminRepository(api),
               mentor: MentorRepository(api),
@@ -35,7 +35,7 @@ class EduFlowApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'EduFlow LMS',
+        title: 'Portal',
         theme: AppTheme.light,
         home: const AuthGate(),
       ),
@@ -57,7 +57,7 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
-    context.read<Session>().restore();
+    context.read<AuthViewModel>().restore();
     _minimumHold = Timer(const Duration(milliseconds: 700), () {
       if (!mounted) return;
       setState(() => _holdComplete = true);
@@ -72,20 +72,20 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    final session = context.watch<Session>();
-    final showSplash = session.restoring || !_holdComplete;
+    final auth = context.watch<AuthViewModel>();
+    final showSplash = auth.restoring || !_holdComplete;
 
     if (showSplash) {
       return const AppStateSwitcher(stateKey: 'splash', child: SplashScreen());
     }
-    if (!session.isSignedIn) {
+    if (!auth.isSignedIn) {
       return const AppStateSwitcher(stateKey: 'login', child: LoginScreen());
     }
     return AppStateSwitcher(
-      stateKey: 'shell-${session.user!.id}',
+      stateKey: 'shell-${auth.user!.id}',
       child: AppShell(
-        key: ValueKey('shell-${session.user!.id}'),
-        user: session.user!,
+        key: ValueKey('shell-${auth.user!.id}'),
+        user: auth.user!,
       ),
     );
   }

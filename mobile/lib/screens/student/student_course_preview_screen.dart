@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/feedback.dart';
-import '../../core/motion.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/student_repository.dart';
-import 'student_course_detail_screen.dart';
+import '../../viewmodels/student_course_preview_view_model.dart';
 
 /// Catalogue-style preview for courses the student is not enrolled in yet.
 /// Lesson media is intentionally hidden; the student can explore the outline
@@ -28,48 +27,38 @@ class StudentCoursePreviewScreen extends StatefulWidget {
       _StudentCoursePreviewScreenState();
 }
 
-class _StudentCoursePreviewScreenState extends State<StudentCoursePreviewScreen> {
-  Future<Course>? _future;
-  bool _sending = false;
-  bool _interestSent = false;
+class _StudentCoursePreviewScreenState
+    extends State<StudentCoursePreviewScreen> {
+  late final StudentCoursePreviewViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _reload();
+    _vm = StudentCoursePreviewViewModel(
+      repo: widget.repo,
+      courseId: widget.courseId,
+      initialCourse: widget.initialCourse,
+    );
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.coursePreview(widget.courseId);
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
-  Future<void> _expressInterest(Course course) async {
-    if (_sending || _interestSent) return;
-    setState(() => _sending = true);
-    try {
-      final result = await widget.repo.expressCourseInterest(course.id);
-      if (!mounted) return;
-      setState(() => _interestSent = true);
+  Future<void> _expressInterest() async {
+    final message = await _vm.expressInterest();
+    if (!mounted) return;
+    if (_vm.hasError) {
+      AppFeedback.error(context, _vm.error);
+    } else {
       AppFeedback.success(
         context,
-        result.message ?? 'Your interest has been sent to the admin.',
+        message ?? 'Your interest has been sent to the admin.',
       );
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } finally {
-      if (mounted) setState(() => _sending = false);
     }
-  }
-
-  Future<void> _continueLearning() async {
-    await Navigator.of(context).push(
-      AppPageRoute(
-        child: StudentCourseDetailScreen(
-          repo: widget.repo,
-          courseId: widget.courseId,
-        ),
-      ),
-    );
   }
 
   @override
@@ -77,23 +66,27 @@ class _StudentCoursePreviewScreenState extends State<StudentCoursePreviewScreen>
     return Scaffold(
       body: BlushBackground(
         child: SafeArea(
-          child: FutureBuilder<Course>(
-            future: _future,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+          child: ListenableBuilder(
+            listenable: _vm,
+            builder: (context, _) {
+              final vm = _vm;
+              if (vm.loading) {
                 return const LoadingView(message: 'Loading course preview…');
               }
-              if (snapshot.hasError) {
-                return ErrorView(snapshot.error, onRetry: _reload);
+              if (vm.hasError) {
+                return ErrorView(vm.error, onRetry: _vm.load);
               }
-              final course = snapshot.data!;
+              final course = vm.course;
+              if (course == null) {
+                return const LoadingView(message: 'Loading course preview…');
+              }
               final accent = _courseColor(course.color);
 
               return Column(
                 children: [
                   _PreviewBar(
                     onBack: () => Navigator.of(context).maybePop(),
-                    onRefresh: _reload,
+                    onRefresh: _vm.load,
                   ),
                   Expanded(
                     child: ScreenPadding(
@@ -147,7 +140,8 @@ class _StudentCoursePreviewScreenState extends State<StudentCoursePreviewScreen>
                           if (course.modules.isEmpty)
                             const EmptyView(
                               'No lessons published yet',
-                              message: 'The admin will publish the outline soon.',
+                              message:
+                                  'The admin will publish the outline soon.',
                               icon: Icons.playlist_play_outlined,
                             )
                           else
@@ -162,7 +156,11 @@ class _StudentCoursePreviewScreenState extends State<StudentCoursePreviewScreen>
                                 ),
                                 child: Column(
                                   children: [
-                                    for (var i = 0; i < module.lessons.length; i++) ...[
+                                    for (
+                                      var i = 0;
+                                      i < module.lessons.length;
+                                      i++
+                                    ) ...[
                                       if (i > 0) const Divider(height: 1),
                                       _PreviewLessonRow(
                                         lesson: module.lessons[i],
@@ -176,26 +174,17 @@ class _StudentCoursePreviewScreenState extends State<StudentCoursePreviewScreen>
                               const SizedBox(height: AppSpacing.md),
                             ],
                           const SizedBox(height: AppSpacing.sm),
-                          if (course.isEnrolled)
-                            _CtaButton(
-                              label: 'Continue learning',
-                              icon: Icons.arrow_forward_rounded,
-                              color: accent,
-                              onTap: _continueLearning,
-                            )
-                          else if (_interestSent)
+                          if (vm.interestSent)
                             _InterestSentCard(accent: accent)
                           else
                             _CtaButton(
-                              label: _sending ? 'Sending…' : "I'm interested",
+                              label: vm.sending ? 'Sending…' : "I'm interested",
                               icon: Icons.favorite_border_rounded,
                               color: accent,
-                              busy: _sending,
-                              onTap: _sending
-                                  ? null
-                                  : () => _expressInterest(course),
+                              busy: vm.sending,
+                              onTap: vm.sending ? null : _expressInterest,
                             ),
-                          if (!course.isEnrolled && !_interestSent) ...[
+                          if (!vm.interestSent) ...[
                             const SizedBox(height: 8),
                             Text(
                               'This sends a notification to the admin so they '
@@ -341,11 +330,7 @@ class _PreviewHero extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  size: 34,
-                  color: accent,
-                ),
+                child: Icon(Icons.play_arrow_rounded, size: 34, color: accent),
               ),
             ),
             Positioned(
@@ -612,4 +597,5 @@ Color _courseColor(String? hex) {
   return parsed == null ? AppColors.accent : Color(parsed);
 }
 
-Color _tint(Color color) => Color.lerp(color, Colors.white, 0.86) ?? AppColors.accentSoft;
+Color _tint(Color color) =>
+    Color.lerp(color, Colors.white, 0.86) ?? AppColors.accentSoft;

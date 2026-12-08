@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api_client.dart';
 import '../../core/feedback.dart';
 import '../../core/format.dart';
 import '../../core/motion.dart';
@@ -8,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
+import '../../viewmodels/mentor_tasks_view_model.dart';
 import 'assignment_detail_screen.dart';
 import 'assignment_editor_screen.dart';
 
@@ -28,33 +28,26 @@ class MentorTasksScreen extends StatefulWidget {
 class _MentorTasksScreenState extends State<MentorTasksScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
-  Future<List<Assignment>>? _assignments;
-  Future<List<Notice>>? _announcements;
+  late final MentorTasksViewModel _vm;
 
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
-    _reload();
-  }
-
-  void _reload() {
-    if (!mounted) return;
-    setState(() {
-      _assignments = widget.repo.assignments();
-      _announcements = widget.repo.announcements();
-    });
+    _vm = MentorTasksViewModel(widget.repo);
+    _vm.load();
   }
 
   @override
   void didUpdateWidget(MentorTasksScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshToken != widget.refreshToken) _reload();
+    if (oldWidget.refreshToken != widget.refreshToken) _vm.reload();
   }
 
   @override
   void dispose() {
     _tabs.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
@@ -103,18 +96,19 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
             children: [
               Stack(
                 children: [
-                  FutureBuilder<List<Assignment>>(
-                    future: _assignments,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
+                  ListenableBuilder(
+                    listenable: _vm,
+                    builder: (context, _) {
+                      final vm = _vm;
+                      if (vm.loading) {
                         return const LoadingView(
                           message: 'Loading assignments…',
                         );
                       }
-                      if (snapshot.hasError) {
-                        return ErrorView(snapshot.error, onRetry: _reload);
+                      if (vm.hasError) {
+                        return ErrorView(vm.error, onRetry: _vm.load);
                       }
-                      final assignments = snapshot.data ?? const <Assignment>[];
+                      final assignments = vm.assignments;
                       if (assignments.isEmpty) {
                         return EmptyView(
                           'No assignments yet',
@@ -133,7 +127,7 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
                       return RefreshIndicator(
                         color: AppColors.accent,
                         backgroundColor: AppColors.surface,
-                        onRefresh: () async => _reload(),
+                        onRefresh: () async => _vm.reload(),
                         child: ListView.separated(
                           padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
                           itemCount: assignments.length,
@@ -171,8 +165,9 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
                                           'due ${Fmt.date(assignment.dueDate)}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: AppTextStyles.caption
-                                              .copyWith(fontSize: 11.5),
+                                          style: AppTextStyles.caption.copyWith(
+                                            fontSize: 11.5,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -202,16 +197,18 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
               ),
               Stack(
                 children: [
-                  FutureBuilder<List<Notice>>(
-                    future: _announcements,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
+                  ListenableBuilder(
+                    listenable: _vm,
+                    builder: (context, _) {
+                      final vm = _vm;
+                      if (vm.loading) {
                         return const LoadingView();
                       }
-                      if (snapshot.hasError) {
-                        return ErrorView(snapshot.error, onRetry: _reload);
+                      if (vm.hasError) {
+                        return ErrorView(vm.error, onRetry: _vm.load);
                       }
-                      if (snapshot.data!.isEmpty) {
+                      final notices = vm.announcements;
+                      if (notices.isEmpty) {
                         return const EmptyView(
                           'No announcements yet',
                           message: 'Publish one for your batches.',
@@ -220,11 +217,10 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
                       }
                       return ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
-                        itemCount: snapshot.data!.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: 10),
+                        itemCount: notices.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
-                          final notice = snapshot.data![index];
+                          final notice = notices[index];
                           return SoftCard(
                             padding: const EdgeInsets.all(16),
                             child: Column(
@@ -316,14 +312,14 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
         ),
       ),
     );
-    if (mounted) _reload();
+    if (mounted) _vm.reload();
   }
 
   Future<void> _newAssignment() async {
     final saved = await Navigator.of(context).push<bool>(
       AppPageRoute(child: AssignmentEditorScreen(repo: widget.repo)),
     );
-    if (saved == true && mounted) _reload();
+    if (saved == true && mounted) _vm.reload();
   }
 
   Future<void> _newAnnouncement() async {
@@ -376,23 +372,25 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
                     : () async {
                         if (!form.currentState!.validate()) return;
                         setDialogState(() => busy = true);
-                        try {
-                          await widget.repo.createAnnouncement(
-                            title.text.trim(),
-                            content.text.trim(),
-                            'ALL',
-                          );
-                          popped = true;
-                          if (context.mounted) Navigator.pop(context, true);
-                        } on ApiException catch (error) {
+                        final ok = await _vm.createAnnouncement(
+                          title.text.trim(),
+                          content.text.trim(),
+                        );
+                        if (!ok) {
                           if (context.mounted) {
-                            AppFeedback.error(context, error);
+                            AppFeedback.error(
+                              context,
+                              _vm.announcementError ??
+                                  'Could not publish the announcement.',
+                            );
                           }
-                        } finally {
                           if (!popped && context.mounted) {
                             setDialogState(() => busy = false);
                           }
+                          return;
                         }
+                        popped = true;
+                        if (context.mounted) Navigator.pop(context, true);
                       },
                 child: busy ? _busyIndicator() : const Text('Publish'),
               ),
@@ -405,7 +403,6 @@ class _MentorTasksScreenState extends State<MentorTasksScreen>
       content.dispose();
     }
     if (saved != true || !mounted) return;
-    _reload();
     AppFeedback.success(context, 'Announcement published.');
   }
 }

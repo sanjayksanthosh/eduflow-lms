@@ -113,7 +113,10 @@ export const recordPaymentSchema = z.object({
     .default(PAYMENT_METHODS.CASH),
   reference: z.string().trim().optional(),
   note: z.string().trim().optional(),
-  paidAt: z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'Enter a valid date').optional(),
+  paidAt: z
+    .string()
+    .refine((value) => !Number.isNaN(Date.parse(value)), 'Enter a valid date')
+    .optional(),
 });
 
 export const moduleAccessSchema = z.object({
@@ -155,6 +158,7 @@ export const updateMentorSchema = z.object({
   department: z.string().optional(),
   qualification: z.string().optional(),
   subjects: z.array(z.string()).optional(),
+  status: z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']).optional(),
 });
 
 // ---------------- Batch ----------------
@@ -221,6 +225,8 @@ export const createCourseSchema = z.object({
   code: z.string().trim().min(1, 'Course code is required'),
   description: z.string().optional(),
   color: z.string().optional(),
+  fees: z.coerce.number().min(0).optional().nullable(),
+  duration: z.string().trim().optional().nullable(),
 });
 
 export const updateCourseSchema = createCourseSchema.partial();

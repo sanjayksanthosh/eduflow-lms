@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 import '../core/brand.dart';
 import '../core/feedback.dart';
 import '../core/lucide.dart';
-import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../viewmodels/auth_view_model.dart';
 
 const demos = [
   ('Admin', 'admin@eduflow.app', 'Admin@123'),
@@ -40,14 +40,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    final session = context.read<Session>();
+    final auth = context.read<AuthViewModel>();
     if (_identifier.text.trim().isEmpty || _password.text.isEmpty) {
       AppFeedback.info(context, 'Enter your email or phone and password.');
       return;
     }
-    final ok = await session.signIn(_identifier.text, _password.text);
+    final ok = await auth.signIn(_identifier.text, _password.text);
     if (!ok && mounted) {
-      AppFeedback.error(context, session.error ?? 'Sign in failed.');
+      AppFeedback.error(context, auth.error ?? 'Sign in failed.');
     }
   }
 
@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final busy = context.watch<Session>().busy;
+    final busy = context.watch<AuthViewModel>().busy;
     return Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(
@@ -102,21 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Row(
-          children: [
-            EduFlowLockup(markSize: 44),
-            Spacer(),
-            PillTag(
-              'Academy OS',
-              iconWidget: AppAnimatedIcon(
-                AppIcons.sparkles,
-                size: 13,
-                color: AppColors.accent,
-                trigger: AnimationTrigger.loop,
-              ),
-            ),
-          ],
-        ),
+        const EduFlowMark(size: 56),
         const SizedBox(height: 36),
         Text(
           'Welcome\nback.',
@@ -217,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 18),
           Center(
             child: Text(
-              'EduFlow · A Square Technologies',
+              'A Square Technologies',
               style: AppTextStyles.caption.copyWith(fontSize: 10.5),
             ),
           ),

@@ -69,12 +69,10 @@ describe('fee.service', () => {
   });
 
   it('records a payment and returns the refreshed balance', async () => {
-    prismaMock.student.findUnique
-      .mockResolvedValueOnce(student)
-      .mockResolvedValueOnce({
-        ...student,
-        feePayments: [...student.feePayments, { amount: 500, paidAt: new Date() }],
-      });
+    prismaMock.student.findUnique.mockResolvedValueOnce(student).mockResolvedValueOnce({
+      ...student,
+      feePayments: [...student.feePayments, { amount: 500, paidAt: new Date() }],
+    });
     prismaMock.feePayment.create.mockResolvedValue({
       id: 'payment-1',
       amount: 500,

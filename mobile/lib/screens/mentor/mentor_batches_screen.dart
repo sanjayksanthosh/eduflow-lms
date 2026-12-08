@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
+import '../../viewmodels/mentor_batches_view_model.dart';
 import '../shared/batch_detail_screen.dart';
 
 /// A dedicated batch destination for mentors. Tapping a batch now opens the
@@ -24,12 +25,13 @@ class MentorBatchesScreen extends StatefulWidget {
 }
 
 class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
-  Future<List<BatchRow>>? _future;
+  late final MentorBatchesViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.repo.batches();
+    _vm = MentorBatchesViewModel(widget.repo);
+    _vm.load();
     if (widget.initialBatchId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _openBatchById(widget.initialBatchId!);
@@ -37,9 +39,11 @@ class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
     }
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.batches();
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   Future<void> _openBatch(BatchRow batch) async {
     final changed = await Navigator.of(context).push<bool>(
@@ -47,7 +51,7 @@ class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
         child: BatchDetailScreen(
           batch: batch,
           detail: () async {
-            final detail = await widget.repo.batchDetail(batch.id);
+            final detail = await _vm.batchDetail(batch.id);
             return detail.copyWith(
               mentorName: detail.mentorName ?? batch.mentorName,
             );
@@ -55,13 +59,12 @@ class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
         ),
       ),
     );
-    if (changed == true && mounted) _reload();
+    if (changed == true && mounted) _vm.reload();
   }
 
   Future<void> _openBatchById(String id) async {
-    final batches = await _future;
-    if (!mounted || batches == null) return;
-    final matches = batches.where((batch) => batch.id == id).toList();
+    if (!mounted) return;
+    final matches = _vm.batches.where((batch) => batch.id == id).toList();
     if (matches.isNotEmpty) await _openBatch(matches.first);
   }
 
@@ -69,16 +72,17 @@ class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Batches')),
-      body: FutureBuilder<List<BatchRow>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: ListenableBuilder(
+        listenable: _vm,
+        builder: (context, _) {
+          final vm = _vm;
+          if (vm.loading) {
             return const LoadingView(message: 'Loading batches…');
           }
-          if (snapshot.hasError) {
-            return ErrorView(snapshot.error, onRetry: _reload);
+          if (vm.hasError) {
+            return ErrorView(vm.error, onRetry: _vm.load);
           }
-          final batches = snapshot.data ?? const <BatchRow>[];
+          final batches = vm.batches;
           if (batches.isEmpty) {
             return const EmptyView(
               'No batches assigned',
@@ -87,7 +91,7 @@ class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
             );
           }
           return RefreshIndicator(
-            onRefresh: () async => _reload(),
+            onRefresh: () async => _vm.reload(),
             child: ScreenPadding(
               child: ListView.separated(
                 itemCount: batches.length,

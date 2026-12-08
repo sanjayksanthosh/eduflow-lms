@@ -294,7 +294,11 @@ router.get('/students/:id/payments', admin.listPayments);
  *         $ref: '#/components/responses/Forbidden'
  */
 router.get('/students/:id/modules/access', admin.listStudentModuleAccess);
-router.put('/students/:id/modules/access', validate(bulkModuleAccessSchema), admin.bulkSetStudentModuleAccess);
+router.put(
+  '/students/:id/modules/access',
+  validate(bulkModuleAccessSchema),
+  admin.bulkSetStudentModuleAccess
+);
 router.put(
   '/students/:id/modules/:moduleId/access',
   validate(moduleAccessSchema),

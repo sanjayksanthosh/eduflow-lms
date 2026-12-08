@@ -484,7 +484,8 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   const batch = await assertBatchAssigned(mentorId, req.params.batchId);
   const content = (req.body.content as string | undefined)?.trim() || '';
   const attachmentUrl = (req.body.attachmentUrl as string | undefined)?.trim() || null;
-  if (!content && !attachmentUrl) throw ApiError.badRequest('Message content or attachment is required.');
+  if (!content && !attachmentUrl)
+    throw ApiError.badRequest('Message content or attachment is required.');
 
   const message = await prisma.message.create({
     data: {

@@ -256,6 +256,26 @@ class Notice {
       type: json['type'] as String?,
     );
   }
+
+  Notice copyWith({
+    String? id,
+    String? title,
+    String? content,
+    String? createdAt,
+    String? author,
+    bool? isRead,
+    String? type,
+  }) {
+    return Notice(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      createdAt: createdAt ?? this.createdAt,
+      author: author ?? this.author,
+      isRead: isRead ?? this.isRead,
+      type: type ?? this.type,
+    );
+  }
 }
 
 class StudentRow {
@@ -467,6 +487,11 @@ class Submission {
     this.studentEmail,
     this.assignmentTitle,
     this.maxMarks,
+    this.content,
+    this.fileUrl,
+    this.fileName,
+    this.fileSize,
+    this.isLate,
   });
 
   final String id;
@@ -479,6 +504,11 @@ class Submission {
   final String? studentEmail;
   final String? assignmentTitle;
   final int? maxMarks;
+  final String? content;
+  final String? fileUrl;
+  final String? fileName;
+  final int? fileSize;
+  final bool? isLate;
 
   factory Submission.fromJson(Map<String, dynamic> json) {
     final student = asMap(json['student']);
@@ -499,6 +529,11 @@ class Submission {
       maxMarks: assignment['maxMarks'] is num
           ? asInt(assignment['maxMarks'])
           : null,
+      content: json['content'] as String?,
+      fileUrl: json['fileUrl'] as String?,
+      fileName: json['fileName'] as String?,
+      fileSize: json['fileSize'] is num ? asInt(json['fileSize']) : null,
+      isLate: json['isLate'] == null ? null : asBool(json['isLate']),
     );
   }
 }
@@ -562,12 +597,20 @@ class CourseProgress {
     required this.title,
     required this.percent,
     this.color,
+    this.code,
+    this.description,
+    this.fees,
+    this.duration,
   });
 
   final String courseId;
   final String title;
   final int percent;
   final String? color;
+  final String? code;
+  final String? description;
+  final double? fees;
+  final String? duration;
 }
 
 class Course {
@@ -651,7 +694,9 @@ class Course {
         json['enrolledStudents'],
         asInt(asMap(json['_count'])['enrollments']),
       ),
-      isEnrolled: asBool(json['isEnrolled']),
+      isEnrolled: json.containsKey('isEnrolled')
+          ? asBool(json['isEnrolled'])
+          : true, // treat as enrolled when coming from enrolled detail endpoint
     );
   }
 }
@@ -1036,6 +1081,7 @@ class MentorRow {
     required this.email,
     this.department,
     this.batchCount,
+    this.status,
   });
 
   final String id;
@@ -1043,6 +1089,7 @@ class MentorRow {
   final String email;
   final String? department;
   final int? batchCount;
+  final String? status;
 
   factory MentorRow.fromJson(Map<String, dynamic> json) {
     final user = asMap(json['user']);
@@ -1054,6 +1101,7 @@ class MentorRow {
       batchCount: json['batches'] is List
           ? asMaps(json['batches']).length
           : null,
+      status: (user['status'] ?? json['status']) as String?,
     );
   }
 }
@@ -1262,6 +1310,43 @@ class AttendanceSheetStudent {
       admissionNumber: asString(json['admissionNumber']),
       email: asString(json['email']),
       status: attendance['status'] as String?,
+    );
+  }
+}
+
+class ChatMessage {
+  const ChatMessage({
+    required this.id,
+    required this.content,
+    required this.createdAt,
+    this.senderId,
+    this.senderName,
+    this.senderRole,
+    this.senderImage,
+    this.attachmentUrl,
+  });
+
+  final String id;
+  final String content;
+  final String createdAt;
+  final String? senderId;
+  final String? senderName;
+  final String? senderRole;
+  final String? senderImage;
+  final String? attachmentUrl;
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) {
+    final sender = asMap(json['sender']);
+    final name = '${sender['firstName'] ?? ''} ${sender['lastName'] ?? ''}'.trim();
+    return ChatMessage(
+      id: asString(json['id']),
+      content: asString(json['content']),
+      createdAt: asString(json['createdAt']),
+      senderId: sender['id'] == null ? null : asString(sender['id']),
+      senderName: name.isEmpty ? null : name,
+      senderRole: sender['role'] as String?,
+      senderImage: sender['profileImage'] as String?,
+      attachmentUrl: json['attachmentUrl'] as String?,
     );
   }
 }

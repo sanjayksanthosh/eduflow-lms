@@ -184,6 +184,7 @@ function AssignmentDialog({
   }
 
   const canSubmit = assignment?.status === "PUBLISHED"
+  const showSubmit = canSubmit && (!assignment.mySubmission || assignment.mySubmission.status === "SUBMITTED")
 
   return (
     <Dialog open={Boolean(assignmentId)} onOpenChange={(open) => { if (!open) onClose() }}>
@@ -265,7 +266,7 @@ function AssignmentDialog({
               </div>
             ) : null}
 
-            {canSubmit && !assignment.mySubmission ? (
+            {showSubmit && canSubmit ? (
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="submit-content">Your answer</Label>
@@ -291,7 +292,7 @@ function AssignmentDialog({
                   </Button>
                 </div>
                 <Button className="w-full" disabled={saving} onClick={submit}>
-                  {saving ? "Submitting…" : "Submit assignment"}
+                  {saving ? "Submitting…" : assignment.mySubmission ? "Update submission" : "Submit assignment"}
                 </Button>
               </div>
             ) : null}
