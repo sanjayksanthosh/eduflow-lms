@@ -6,6 +6,8 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/notifications_repository.dart';
+import '../../viewmodels/notifications_view_model.dart';
+import 'notification_detail_screen.dart';
 
 /// A bottom sheet rather than a full page: notifications are a quick check,
 /// not a destination. Available wherever the signed-in user is in the app.
@@ -37,48 +39,41 @@ class _NotificationsSheet extends StatefulWidget {
 }
 
 class _NotificationsSheetState extends State<_NotificationsSheet> {
-  Future<List<Notice>>? _future;
-  final Set<String> _busy = <String>{};
-  bool _markingAll = false;
+  late final NotificationsViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _reload();
+    _vm = NotificationsViewModel(widget.repo);
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.notifications();
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   Future<void> _markRead(Notice notice) async {
-    if (notice.isRead || _busy.contains(notice.id)) return;
-    setState(() => _busy.add(notice.id));
-    try {
-      await widget.repo.markNotificationRead(notice.id);
-      if (!mounted) return;
+    if (notice.isRead || _vm.markingIds.contains(notice.id)) return;
+    await _vm.markRead(notice.id);
+    if (!mounted) return;
+    if (_vm.hasError) {
+      AppFeedback.error(context, _vm.error);
+    } else {
       widget.onChanged();
-      _reload();
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } finally {
-      if (mounted) setState(() => _busy.remove(notice.id));
     }
   }
 
   Future<void> _markAll() async {
-    if (_markingAll) return;
-    setState(() => _markingAll = true);
-    try {
-      await widget.repo.markAllNotificationsRead();
-      if (!mounted) return;
+    if (_vm.markingAll) return;
+    await _vm.markAllRead();
+    if (!mounted) return;
+    if (_vm.hasError) {
+      AppFeedback.error(context, _vm.error);
+    } else {
       widget.onChanged();
-      _reload();
       AppFeedback.success(context, 'All notifications marked as read.');
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } finally {
-      if (mounted) setState(() => _markingAll = false);
     }
   }
 
@@ -99,9 +94,14 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                   const Expanded(
                     child: Text('Notifications', style: AppTextStyles.heading),
                   ),
-                  TextButton(
-                    onPressed: _markingAll ? null : _markAll,
-                    child: Text(_markingAll ? 'Marking…' : 'Mark all read'),
+                  ListenableBuilder(
+                    listenable: _vm,
+                    builder: (context, _) => TextButton(
+                      onPressed: _vm.markingAll ? null : _markAll,
+                      child: Text(
+                        _vm.markingAll ? 'Marking…' : 'Mark all read',
+                      ),
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Close notifications',
@@ -113,18 +113,19 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
             ),
             const Divider(height: 1),
             Expanded(
-              child: FutureBuilder<List<Notice>>(
-                future: _future,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              child: ListenableBuilder(
+                listenable: _vm,
+                builder: (context, _) {
+                  final vm = _vm;
+                  if (vm.loading) {
                     return const InlineLoader(
                       message: 'Checking notifications…',
                     );
                   }
-                  if (snapshot.hasError) {
-                    return ErrorView(snapshot.error, onRetry: _reload);
+                  if (vm.hasError) {
+                    return ErrorView(vm.error, onRetry: _vm.load);
                   }
-                  final notices = snapshot.data ?? const <Notice>[];
+                  final notices = vm.notices;
                   if (notices.isEmpty) {
                     return const EmptyView(
                       'You are all caught up',
@@ -138,7 +139,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final notice = notices[index];
-                      final busy = _busy.contains(notice.id);
+                      final busy = vm.markingIds.contains(notice.id);
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(
@@ -177,9 +178,21 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                                 size: 8,
                                 color: AppColors.accent,
                               ),
-                        onTap: notice.isRead || busy
+                        onTap: busy
                             ? null
-                            : () => _markRead(notice),
+                            : () async {
+                                if (!notice.isRead) {
+                                  await _markRead(notice);
+                                }
+                                if (!context.mounted) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => NotificationDetailScreen(
+                                      notice: notice,
+                                    ),
+                                  ),
+                                );
+                              },
                       );
                     },
                   );

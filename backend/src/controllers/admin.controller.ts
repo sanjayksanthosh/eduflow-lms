@@ -175,6 +175,15 @@ export const updateMentor = asyncHandler(async (req: Request, res: Response) => 
   res.json({ success: true, message: 'Mentor updated.', data: mentor });
 });
 
+export const setMentorStatus = asyncHandler(async (req: Request, res: Response) => {
+  const result = await mentorService.updateMentorStatus(req.params.id, req.body.status);
+  res.json({
+    success: true,
+    message: `Mentor marked ${(USER_STATUS_LABELS[result.status] ?? result.status).toLowerCase()}.`,
+    data: result,
+  });
+});
+
 export const deleteMentor = asyncHandler(async (req: Request, res: Response) => {
   res.json({ success: true, data: await mentorService.deleteMentor(req.params.id, req) });
 });
@@ -608,7 +617,8 @@ export const sendBatchMessage = asyncHandler(async (req: Request, res: Response)
   if (!batch) throw ApiError.notFound('Batch not found.');
   const content = (req.body.content as string | undefined)?.trim();
   const attachmentUrl = (req.body.attachmentUrl as string | undefined)?.trim() || null;
-  if (!content && !attachmentUrl) throw ApiError.badRequest('Message content or attachment is required.');
+  if (!content && !attachmentUrl)
+    throw ApiError.badRequest('Message content or attachment is required.');
 
   const message = await prisma.message.create({
     data: {

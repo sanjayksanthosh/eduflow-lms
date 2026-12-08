@@ -6,6 +6,8 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/student_repository.dart';
+import '../../viewmodels/student_course_detail_view_model.dart';
+import 'lesson_player_screen.dart';
 
 /// Read-only course detail. Lesson completion is owned by the mentor, so this
 /// page never exposes a completion toggle to students.
@@ -14,10 +16,12 @@ class StudentCourseDetailScreen extends StatefulWidget {
     super.key,
     required this.repo,
     required this.courseId,
+    this.isEnrolledHint,
   });
 
   final StudentRepository repo;
   final String courseId;
+  final bool? isEnrolledHint;
 
   @override
   State<StudentCourseDetailScreen> createState() =>
@@ -25,20 +29,40 @@ class StudentCourseDetailScreen extends StatefulWidget {
 }
 
 class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
-  Future<Course>? _future;
+  late final StudentCourseDetailViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _reload();
+    _vm = StudentCourseDetailViewModel(
+      repo: widget.repo,
+      courseId: widget.courseId,
+    );
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.course(widget.courseId);
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _expressInterest() async {
+    final message = await _vm.expressInterest();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _vm.hasError
+              ? 'Could not send interest. Please try again.'
+              : message ?? 'Interest sent to the admin.',
+        ),
+      ),
+    );
+  }
 
   Future<void> _openLink(String url) async {
-    final absolute = widget.repo.mediaUrl(url);
+    final absolute = _vm.mediaUrl(url);
     final uri = Uri.tryParse(absolute);
     if (uri == null) return;
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -46,6 +70,20 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Could not open $absolute')));
     }
+  }
+
+  Future<void> _playLesson(Lesson lesson) async {
+    final url = lesson.videoUrl;
+    if (url == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LessonPlayerScreen(
+          title: lesson.title,
+          url: _vm.mediaUrl(url),
+          provider: lesson.videoProvider,
+        ),
+      ),
+    );
   }
 
   Future<void> _openLesson(Lesson lesson) async {
@@ -97,14 +135,14 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                 title: const Text('Watch lesson video'),
                 subtitle: Text(
                   lesson.videoProvider == 'GOOGLE_DRIVE'
-                      ? 'Opens the Google Drive player'
+                      ? 'Plays inside the app · Google Drive video'
                       : lesson.videoProvider == 'YOUTUBE'
-                      ? 'Opens YouTube'
-                      : 'Opens the video',
+                      ? 'Plays inside the app · YouTube video'
+                      : 'Plays inside the app',
                 ),
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _openLink(lesson.videoUrl!);
+                  _playLesson(lesson);
                 },
               ),
             if (lesson.attachmentUrl != null)
@@ -134,29 +172,49 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
     return Scaffold(
       body: BlushBackground(
         child: SafeArea(
-          child: FutureBuilder<Course>(
-            future: _future,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+          child: ListenableBuilder(
+            listenable: _vm,
+            builder: (context, _) {
+              final vm = _vm;
+              if (vm.loading) {
                 return const LoadingView(message: 'Opening course…');
               }
-              if (snapshot.hasError) {
-                return ErrorView(snapshot.error, onRetry: _reload);
+              if (vm.hasError) {
+                return ErrorView(vm.error, onRetry: _vm.load);
               }
-              final course = snapshot.data!;
+              final course = vm.course;
+              if (course == null) {
+                return const LoadingView(message: 'Opening course…');
+              }
+              final isEnrolled = widget.isEnrolledHint ?? course.isEnrolled;
               return Column(
                 children: [
                   _DetailBar(
                     title: 'Course',
                     onBack: () => Navigator.of(context).maybePop(),
-                    onRefresh: _reload,
+                    onRefresh: _vm.load,
                   ),
                   Expanded(
                     child: ScreenPadding(
                       child: ListView(
                         children: [
                           _CourseHero(course: course),
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: AppSpacing.sm),
+                          if (!isEnrolled) ...[
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: PrimaryButton(
+                                label: vm.expressingInterest
+                                    ? 'Sending…'
+                                    : "I'm interested",
+                                icon: Icons.favorite_border_rounded,
+                                onPressed: vm.expressingInterest
+                                    ? null
+                                    : _expressInterest,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                           if (course.modules.isEmpty)
                             const EmptyView(
                               'No lessons published yet',
@@ -182,7 +240,8 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                                       i < course.modules[m].lessons.length;
                                       i++
                                     ) ...[
-                                      if (i > 0) const Divider(height: 1),
+                                      if (i > 0)
+                                        const SizedBox(height: AppSpacing.sm),
                                       _LessonRow(
                                         lesson: course.modules[m].lessons[i],
                                         onTap: () => _openLesson(
@@ -352,6 +411,41 @@ class _LessonRow extends StatelessWidget {
   final Lesson lesson;
   final VoidCallback onTap;
 
+  static String? _thumbnailUrl(Lesson lesson) {
+    final url = lesson.videoUrl;
+    if (url == null) return null;
+    final provider = (lesson.videoProvider ?? '').toUpperCase();
+    if (provider == 'YOUTUBE' ||
+        url.contains('youtube.com') ||
+        url.contains('youtu.be')) {
+      final uri = Uri.tryParse(url);
+      String? id;
+      if (uri != null && uri.host.contains('youtube.com')) {
+        id = uri.queryParameters['v'];
+        if (id == null) {
+          const markers = {'embed', 'shorts', 'live'};
+          final index = uri.pathSegments.indexWhere(markers.contains);
+          if (index >= 0 && index + 1 < uri.pathSegments.length) {
+            id = uri.pathSegments[index + 1];
+          }
+        }
+      } else if (uri != null &&
+          uri.host == 'youtu.be' &&
+          uri.pathSegments.isNotEmpty) {
+        id = uri.pathSegments.first;
+      }
+      return id == null ? null : 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+    }
+    if (!url.contains('drive.google.com')) return null;
+    final match =
+        RegExp(r'/file/d/([A-Za-z0-9_-]+)').firstMatch(url) ??
+        RegExp(r'[?&]id=([A-Za-z0-9_-]+)').firstMatch(url);
+    final id = match?.group(1);
+    return id == null
+        ? null
+        : 'https://drive.google.com/thumbnail?id=$id&sz=w320';
+  }
+
   @override
   Widget build(BuildContext context) {
     final playable =
@@ -380,51 +474,160 @@ class _LessonRow extends StatelessWidget {
       trigger: AnimationTrigger.manual,
     );
 
-    return ListTile(
-      onTap: lesson.locked ? null : onTap,
-      leading: IconBadge(
-        iconWidget: iconWidget,
-        color: color,
-        tint: tint,
-        size: 36,
-      ),
-      title: Text(
-        lesson.title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.bodyStrong.copyWith(
-          fontSize: 13,
-          color: lesson.locked ? AppColors.muted : AppColors.ink,
-          decoration: lesson.completed ? TextDecoration.lineThrough : null,
-        ),
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text(
-          lesson.locked
-              ? 'Locked — clear outstanding fees or ask your administrator.'
-              : [
-                  lesson.completed
-                      ? 'Marked complete by your mentor'
-                      : 'Not completed yet',
-                  if (lesson.duration > 0) '${lesson.duration} min',
-                  if (lesson.videoUrl != null) 'video lesson',
-                  if (lesson.attachmentUrl != null) 'file attached',
-                ].join(' · '),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.caption.copyWith(fontSize: 11),
-        ),
-      ),
-      trailing: lesson.locked
-          ? null
-          : AppAnimatedIcon(
-              lesson.completed ? AppIcons.check : AppIcons.chevronRight,
-              size: 18,
-              color: color,
-              trigger: AnimationTrigger.manual,
+    return Semantics(
+      button: !lesson.locked,
+      child: Material(
+        color: lesson.locked ? AppColors.neutralSoft : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: lesson.locked ? null : onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                _LessonThumb(
+                  imageUrl: _thumbnailUrl(lesson),
+                  locked: lesson.locked,
+                  completed: lesson.completed,
+                  tint: tint,
+                  fallback: IconBadge(
+                    iconWidget: iconWidget,
+                    color: color,
+                    tint: tint,
+                    size: 36,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        lesson.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyStrong.copyWith(
+                          fontSize: 13,
+                          color: lesson.locked
+                              ? AppColors.muted
+                              : AppColors.ink,
+                          decoration: lesson.completed
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        lesson.locked
+                            ? 'Locked — clear outstanding fees or ask your administrator.'
+                            : [
+                                lesson.completed
+                                    ? 'Marked complete by your mentor'
+                                    : 'Not completed yet',
+                                if (lesson.duration > 0)
+                                  '${lesson.duration} min',
+                                if (lesson.videoUrl != null) 'video lesson',
+                                if (lesson.attachmentUrl != null)
+                                  'file attached',
+                              ].join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption.copyWith(fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!lesson.locked)
+                  AppAnimatedIcon(
+                    lesson.completed ? AppIcons.check : AppIcons.chevronRight,
+                    size: 18,
+                    color: color,
+                    trigger: AnimationTrigger.manual,
+                  ),
+              ],
             ),
-      dense: true,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Video still shown on a lesson title card. Falls back to the existing icon
+/// badge when a lesson has no video, or when the still cannot be loaded
+/// (for example a Drive file that has not been shared yet).
+class _LessonThumb extends StatelessWidget {
+  const _LessonThumb({
+    required this.imageUrl,
+    required this.locked,
+    required this.completed,
+    required this.tint,
+    required this.fallback,
+  });
+
+  final String? imageUrl;
+  final bool locked;
+  final bool completed;
+  final Color tint;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = imageUrl;
+    if (url == null) return fallback;
+
+    return SizedBox(
+      width: 92,
+      height: 56,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              url,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => Container(
+                color: tint,
+                alignment: Alignment.center,
+                child: fallback,
+              ),
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : Container(color: tint),
+            ),
+            if (locked)
+              Container(
+                color: Colors.black.withValues(alpha: 0.45),
+                child: const Center(
+                  child: Icon(
+                    Icons.lock_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              )
+            else
+              Positioned(
+                right: 4,
+                bottom: 4,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    completed ? Icons.check_rounded : Icons.play_arrow_rounded,
+                    size: 12,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

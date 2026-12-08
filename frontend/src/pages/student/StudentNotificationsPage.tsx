@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Bell, CheckCheck } from "lucide-react"
 import { toast } from "sonner"
 import { api, getErrorMessage } from "@/lib/api"
@@ -30,6 +31,7 @@ interface NotificationsMeta {
 }
 
 export function StudentNotificationsPage() {
+  const navigate = useNavigate()
   const [notifications, setNotifications] = useState<StudentNotification[] | null>(null)
   const [meta, setMeta] = useState<NotificationsMeta | null>(null)
   const [loading, setLoading] = useState(true)
@@ -54,6 +56,18 @@ export function StudentNotificationsPage() {
   useEffect(() => {
     void load(page)
   }, [page])
+
+  const openNotification = (notification: StudentNotification) => {
+    if (!notification.isRead) {
+      void markRead(notification.id)
+    }
+    if (notification.link) {
+      navigate(notification.link)
+      return
+    }
+    // No link: show details via alert for now (simple view)
+    window.alert(`${notification.title}\n\n${notification.body}`)
+  }
 
   const markRead = async (id: string) => {
     setBusyId(id)
@@ -117,8 +131,8 @@ export function StudentNotificationsPage() {
             <button
               key={notification.id}
               type="button"
-              disabled={busyId === notification.id || notification.isRead}
-              onClick={() => markRead(notification.id)}
+              disabled={busyId === notification.id}
+              onClick={() => openNotification(notification)}
               className={cn(
                 "block w-full rounded-lg border bg-card p-4 text-left transition-colors",
                 !notification.isRead && "border-primary/30 hover:border-primary/50",

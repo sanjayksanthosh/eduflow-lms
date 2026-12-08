@@ -7,6 +7,7 @@ import {
   createStudentSchema,
   updateStudentSchema,
   studentStatusSchema,
+  mentorStatusSchema,
   assignBatchSchema,
   resetPasswordSchema,
   createMentorSchema,
@@ -294,7 +295,11 @@ router.get('/students/:id/payments', admin.listPayments);
  *         $ref: '#/components/responses/Forbidden'
  */
 router.get('/students/:id/modules/access', admin.listStudentModuleAccess);
-router.put('/students/:id/modules/access', validate(bulkModuleAccessSchema), admin.bulkSetStudentModuleAccess);
+router.put(
+  '/students/:id/modules/access',
+  validate(bulkModuleAccessSchema),
+  admin.bulkSetStudentModuleAccess
+);
 router.put(
   '/students/:id/modules/:moduleId/access',
   validate(moduleAccessSchema),
@@ -378,6 +383,7 @@ router.post('/mentors', validate(createMentorSchema), admin.createMentor);
  */
 router.get('/mentors/:id', admin.getMentor);
 router.patch('/mentors/:id', validate(updateMentorSchema), admin.updateMentor);
+router.patch('/mentors/:id/status', validate(mentorStatusSchema), admin.setMentorStatus);
 router.delete('/mentors/:id', admin.deleteMentor);
 router.post(
   '/mentors/:id/reset-password',

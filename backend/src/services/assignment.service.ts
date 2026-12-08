@@ -1,7 +1,7 @@
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
 import { getPagination } from '../utils/pagination';
-import { createNotification } from './notification.service';
+import { createNotification, notifyMany } from './notification.service';
 import { logActivity } from './activity.service';
 import { ACTIVITY_TYPE } from '../constants/enums';
 
@@ -52,7 +52,10 @@ export const assignmentList = async (query: Record<string, unknown>) => {
 export const createAssignment = async (input: Record<string, unknown>, mentorId: string) => {
   const batch = await prisma.batch.findUnique({
     where: { id: input.batchId as string },
-    include: { students: { select: { userId: true } } },
+    include: {
+      students: { select: { userId: true, user: { select: { firstName: true, lastName: true } } } },
+      mentor: { select: { userId: true } },
+    },
   });
   if (!batch) throw ApiError.notFound('Batch not found.');
 
@@ -73,17 +76,24 @@ export const createAssignment = async (input: Record<string, unknown>, mentorId:
     },
   });
 
-  await Promise.all(
-    batch.students.map((s) =>
-      createNotification({
-        userId: s.userId,
-        title: 'New assignment available',
-        body: `"${assignment.title}" was published to ${batch.name}. Due ${assignment.dueDate.toLocaleDateString()}.`,
-        type: 'ASSIGNMENT_REMINDER',
-        link: '/assignments',
-      })
-    )
-  );
+  // Notify the mentor and every enrolled student about the new assignment.
+  // Links are stored without a leading slash and get the recipient's role
+  // prefix applied when the notification is created (e.g. /student/assignments).
+  const recipients: string[] = [];
+  for (const student of batch.students) {
+    recipients.push(student.userId);
+  }
+  if (batch.mentor?.userId) {
+    recipients.push(batch.mentor.userId);
+  }
+
+  await notifyMany(recipients, {
+    title: 'New assignment',
+    body: `"${assignment.title}" was published in ${batch.name}. Due ${assignment.dueDate.toLocaleDateString()}.`,
+    type: 'ASSIGNMENT',
+    link: '/assignments',
+    sendMail: true,
+  });
 
   await logActivity({
     userId: undefined,
@@ -196,7 +206,7 @@ export const submitAssignment = async (
 ) => {
   const assignment = await prisma.assignment.findUnique({
     where: { id: assignmentId },
-    include: { batch: { select: { students: { select: { id: true } } } } },
+    include: { batch: { select: { students: { select: { id: true, userId: true } } } } },
   });
   if (!assignment) throw ApiError.notFound('Assignment not found.');
 
@@ -230,22 +240,33 @@ export const submitAssignment = async (
     isLate,
   };
 
-  if (existing) {
-    return prisma.assignmentSubmission.update({
-      where: { id: existing.id },
-      data,
+  const submission = existing
+    ? await prisma.assignmentSubmission.update({
+        where: { id: existing.id },
+        data,
+      })
+    : await prisma.assignmentSubmission.create({
+        data: { ...data, assignmentId, studentId },
+      });
+
+  // Notify the mentor when a student submits (or re-submits) work.
+  await notifyMany([assignment.mentorId], {
+    title: 'New submission',
+    body: `"${assignment.title}" was submitted${isLate ? ' late' : ''}.`,
+    type: 'SUBMISSION',
+    link: '/assignments',
+    sendMail: true,
+  });
+
+  if (!existing) {
+    await logActivity({
+      userId: undefined,
+      type: ACTIVITY_TYPE.SUBMIT_ASSIGNMENT,
+      action: `Submitted assignment "${assignment.title}"`,
     });
   }
 
-  await logActivity({
-    userId: undefined,
-    type: ACTIVITY_TYPE.SUBMIT_ASSIGNMENT,
-    action: `Submitted assignment "${assignment.title}"`,
-  });
-
-  return prisma.assignmentSubmission.create({
-    data: { ...data, assignmentId, studentId },
-  });
+  return submission;
 };
 
 export const studentAssignments = async (studentId: string) => {

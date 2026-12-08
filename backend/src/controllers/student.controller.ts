@@ -275,7 +275,8 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   if (!student?.batchId) throw ApiError.forbidden('No batch assigned.');
   const content = (req.body.content as string | undefined)?.trim() || '';
   const attachmentUrl = (req.body.attachmentUrl as string | undefined)?.trim() || null;
-  if (!content && !attachmentUrl) throw ApiError.badRequest('Message content or attachment is required.');
+  if (!content && !attachmentUrl)
+    throw ApiError.badRequest('Message content or attachment is required.');
 
   const message = await prisma.message.create({
     data: {
@@ -312,8 +313,24 @@ export const getMyBatch = asyncHandler(async (req: Request, res: Response) => {
     where: { id: student.batchId },
     include: {
       course: true,
-      mentor: { include: { user: { select: { firstName: true, lastName: true, email: true, profileImage: true } } } },
-      students: { include: { user: { select: { firstName: true, lastName: true, email: true, profileImage: true, status: true } } } },
+      mentor: {
+        include: {
+          user: { select: { firstName: true, lastName: true, email: true, profileImage: true } },
+        },
+      },
+      students: {
+        include: {
+          user: {
+            select: {
+              firstName: true,
+              lastName: true,
+              email: true,
+              profileImage: true,
+              status: true,
+            },
+          },
+        },
+      },
     },
   });
   if (!batch) throw ApiError.notFound('Batch not found.');

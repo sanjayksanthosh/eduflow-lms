@@ -95,7 +95,9 @@ export const ANNOUNCEMENT_TARGET = {
 export type AnnouncementTarget = (typeof ANNOUNCEMENT_TARGET)[keyof typeof ANNOUNCEMENT_TARGET];
 
 export const NOTIFICATION_TYPE = {
+  ASSIGNMENT: 'ASSIGNMENT',
   ASSIGNMENT_REMINDER: 'ASSIGNMENT_REMINDER',
+  SUBMISSION: 'SUBMISSION',
   ATTENDANCE_ALERT: 'ATTENDANCE_ALERT',
   ANNOUNCEMENT: 'ANNOUNCEMENT',
   MESSAGE: 'MESSAGE',
@@ -174,19 +176,16 @@ export const CAREER_MILESTONES: {
   {
     kind: MODULE_KIND.MOCK_INTERVIEW,
     title: 'Mock Interview',
-    description:
-      'Practise technical and HR interviews with structured feedback from your mentor.',
+    description: 'Practise technical and HR interviews with structured feedback from your mentor.',
   },
   {
     kind: MODULE_KIND.CAREER_EVALUATION,
     title: 'Career Evaluation Program',
-    description:
-      'A guided assessment of your strengths, goals and readiness for the job market.',
+    description: 'A guided assessment of your strengths, goals and readiness for the job market.',
   },
   {
     kind: MODULE_KIND.INTERNSHIP,
     title: 'Internship',
-    description:
-      'Apply your skills in a real workplace and log your internship deliverables here.',
+    description: 'Apply your skills in a real workplace and log your internship deliverables here.',
   },
 ];

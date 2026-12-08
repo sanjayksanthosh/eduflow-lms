@@ -164,6 +164,7 @@ export const updateMentor = async (mentorId: string, input: Record<string, unkno
       firstName: (nameData.firstName ?? input.firstName) as string | undefined,
       lastName: ('lastName' in nameData ? nameData.lastName : input.lastName) as string | undefined,
       phone: input.phone as string | undefined,
+      status: input.status as string | undefined,
     },
   });
 
@@ -176,6 +177,18 @@ export const updateMentor = async (mentorId: string, input: Record<string, unkno
     },
     include: { user: true, batches: true },
   });
+};
+
+export const updateMentorStatus = async (mentorId: string, status: string) => {
+  const mentor = await prisma.mentor.findUnique({ where: { id: mentorId } });
+  if (!mentor) throw ApiError.notFound('Mentor not found.');
+
+  const user = await prisma.user.update({
+    where: { id: mentor.userId },
+    data: { status },
+  });
+
+  return { id: mentor.id, status: user.status };
 };
 
 export const resetMentorPassword = async (mentorId: string, newPassword: string) => {

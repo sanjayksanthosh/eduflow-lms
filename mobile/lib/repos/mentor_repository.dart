@@ -1,7 +1,8 @@
 import '../core/api_client.dart';
 import '../models/models.dart';
+import 'notifications_repository.dart';
 
-class MentorRepository {
+class MentorRepository implements NotificationsRepository {
   MentorRepository(this._api);
 
   final ApiClient _api;
@@ -124,6 +125,20 @@ class MentorRepository {
         .toList();
   }
 
+  @override
+  Future<List<Notice>> notifications() async {
+    final result = await _api.get('/mentor/notifications', {'limit': 20});
+    return asMaps(result.data).map(Notice.fromJson).toList();
+  }
+
+  @override
+  Future<void> markNotificationRead(String id) =>
+      _api.patch('/mentor/notifications/$id/read');
+
+  @override
+  Future<void> markAllNotificationsRead() =>
+      _api.patch('/mentor/notifications/read-all');
+
   Future<void> createAnnouncement(
     String title,
     String content,
@@ -134,5 +149,19 @@ class MentorRepository {
       'content': content,
       'target': target,
     });
+  }
+
+
+  Future<List<ChatMessage>> messages(String batchId) async {
+    final result = await _api.get('/mentor/batches/$batchId/messages');
+    return asMaps(result.data).map(ChatMessage.fromJson).toList();
+  }
+
+  Future<ChatMessage> sendMessage(String batchId, {required String content, String? attachmentUrl}) async {
+    final result = await _api.post('/mentor/batches/$batchId/messages', {
+      'content': content,
+      if (attachmentUrl != null && attachmentUrl.isNotEmpty) 'attachmentUrl': attachmentUrl,
+    });
+    return ChatMessage.fromJson(asMap(result.data));
   }
 }

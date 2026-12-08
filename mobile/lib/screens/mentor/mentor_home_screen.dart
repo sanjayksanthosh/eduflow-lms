@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
+import '../../viewmodels/mentor_home_view_model.dart';
 
 class MentorHomeScreen extends StatefulWidget {
   const MentorHomeScreen({
@@ -33,46 +34,42 @@ class MentorHomeScreen extends StatefulWidget {
 }
 
 class _MentorHomeScreenState extends State<MentorHomeScreen> {
-  Future<MentorDashboard>? _future;
+  late final MentorHomeViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.repo.dashboard();
+    _vm = MentorHomeViewModel(widget.repo);
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.dashboard();
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   void _go(AppSection section) => widget.onNavigate?.call(section);
 
   Future<void> _refresh() async {
-    final future = widget.repo.dashboard();
-    setState(() {
-      _future = future;
-    });
-    try {
-      await future;
-    } on Object {
-      // FutureBuilder renders the error; the refresh gesture is complete.
-    }
+    await _vm.reload();
   }
 
   void _openBatch(String batchId) => widget.onOpenBatch?.call(batchId);
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<MentorDashboard>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final vm = _vm;
+        if (vm.loading) {
           return const LoadingView(message: 'Preparing your hub…');
         }
-        if (snapshot.hasError) {
-          return ErrorView(snapshot.error, onRetry: _reload);
+        if (vm.hasError) {
+          return ErrorView(vm.error, onRetry: _vm.load);
         }
-        final data = snapshot.data!;
+        final data = vm.dashboard!;
         final assignments = data.assignments.take(3).toList();
         final announcements = data.announcements.take(2).toList();
         final sessions = [
@@ -767,66 +764,69 @@ class _SessionRow extends StatelessWidget {
         ? ''
         : Fmt.date(parsed, pattern: 'MMM').toUpperCase();
 
-    return ListTile(
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      leading: Container(
-        width: 50,
-        height: 52,
-        decoration: BoxDecoration(
-          color: AppColors.accentSoft,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              day,
-              style: AppTextStyles.bodyStrong.copyWith(
-                fontSize: 17,
-                color: AppColors.accentDark,
-                height: 1.05,
-              ),
-            ),
-            if (month.isNotEmpty)
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: Container(
+          width: 50,
+          height: 52,
+          decoration: BoxDecoration(
+            color: AppColors.accentSoft,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
               Text(
-                month,
-                style: AppTextStyles.micro.copyWith(
-                  fontSize: 9,
-                  color: AppColors.accent,
+                day,
+                style: AppTextStyles.bodyStrong.copyWith(
+                  fontSize: 17,
+                  color: AppColors.accentDark,
+                  height: 1.05,
                 ),
               ),
-          ],
+              if (month.isNotEmpty)
+                Text(
+                  month,
+                  style: AppTextStyles.micro.copyWith(
+                    fontSize: 9,
+                    color: AppColors.accent,
+                  ),
+                ),
+            ],
+          ),
         ),
-      ),
-      title: Text(
-        slot.courseTitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.bodyStrong.copyWith(fontSize: 13.5),
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text(
-          '${slot.batchName} · ${slot.displayTime}',
+        title: Text(
+          slot.courseTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.caption.copyWith(fontSize: 11.5),
+          style: AppTextStyles.bodyStrong.copyWith(fontSize: 13.5),
         ),
-      ),
-      trailing: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-        decoration: BoxDecoration(
-          color: AppColors.accent,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            '${slot.batchName} · ${slot.displayTime}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(fontSize: 11.5),
+          ),
         ),
-        child: const Text(
-          'View',
-          style: TextStyle(
-            fontFamily: AppFonts.display,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppColors.accent,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: const Text(
+            'View',
+            style: TextStyle(
+              fontFamily: AppFonts.display,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
         ),
       ),

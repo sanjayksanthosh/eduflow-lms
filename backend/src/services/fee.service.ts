@@ -43,8 +43,7 @@ const buildSummary = (
     totalFee,
     totalPaid,
     remaining,
-    status:
-      remaining === 0 ? 'PAID' : totalPaid === 0 ? 'UNPAID' : 'PARTIAL',
+    status: remaining === 0 ? 'PAID' : totalPaid === 0 ? 'UNPAID' : 'PARTIAL',
     paymentCount: payments.length,
     lastPaymentAt,
   };
@@ -171,7 +170,10 @@ export const recordStudentPayment = async (
 
 export const paymentHistory = async (studentId: string, query: Record<string, unknown>) => {
   const { page, limit, skip, sortOrder } = getPagination(query);
-  const student = await prisma.student.findUnique({ where: { id: studentId }, select: { id: true } });
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { id: true },
+  });
   if (!student) throw ApiError.notFound('Student not found.');
 
   const [total, payments] = await Promise.all([

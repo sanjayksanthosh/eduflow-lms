@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
-import '../../models/models.dart';
 import '../../repos/student_repository.dart';
+import '../../viewmodels/student_attendance_view_model.dart';
 
 class StudentAttendanceScreen extends StatefulWidget {
   const StudentAttendanceScreen({super.key, required this.repo});
@@ -17,34 +17,38 @@ class StudentAttendanceScreen extends StatefulWidget {
 }
 
 class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
-  static const _pageSize = 6;
-  Future<AttendanceHistory>? _future;
-  int _visible = _pageSize;
+  late final StudentAttendanceViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _reload();
+    _vm = StudentAttendanceViewModel(widget.repo);
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.attendance();
-    _visible = _pageSize;
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<AttendanceHistory>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final vm = _vm;
+        if (vm.loading) {
           return const LoadingView(message: 'Loading attendance…');
         }
-        if (snapshot.hasError) {
-          return ErrorView(snapshot.error, onRetry: _reload);
+        if (vm.hasError) {
+          return ErrorView(vm.error, onRetry: _vm.load);
         }
-        final history = snapshot.data!;
-        final records = history.records.take(_visible).toList();
+        final history = vm.history;
+        if (history == null) {
+          return const LoadingView(message: 'Loading attendance…');
+        }
+        final records = vm.records;
         final present = history.summary['PRESENT'] ?? 0;
         final late = history.summary['LATE'] ?? 0;
         final absent = history.summary['ABSENT'] ?? 0;
@@ -53,7 +57,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
           child: RefreshIndicator(
             color: AppColors.accent,
             backgroundColor: AppColors.surface,
-            onRefresh: () async => _reload(),
+            onRefresh: () async => _vm.reload(),
             child: ListView(
               children: [
                 Entrance(
@@ -171,27 +175,18 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
                           ],
                         ),
                 ),
-                if (history.records.length > _pageSize)
+                if (vm.canExpand)
                   Align(
                     alignment: Alignment.center,
                     child: TextButton.icon(
-                      onPressed: () => setState(() {
-                        _visible = _visible >= history.records.length
-                            ? _pageSize
-                            : (_visible + _pageSize).clamp(
-                                _pageSize,
-                                history.records.length,
-                              );
-                      }),
+                      onPressed: _vm.toggleVisible,
                       icon: Icon(
-                        _visible >= history.records.length
+                        vm.showingAll
                             ? Icons.expand_less
                             : Icons.expand_more,
                       ),
                       label: Text(
-                        _visible >= history.records.length
-                            ? 'Show less'
-                            : 'View more',
+                        vm.showingAll ? 'Show less' : 'View more',
                       ),
                     ),
                   ),
@@ -271,10 +266,7 @@ class _Count extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(fontSize: 10.5),
-          ),
+          Text(label, style: AppTextStyles.caption.copyWith(fontSize: 10.5)),
         ],
       ),
     ),

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api_client.dart';
 import '../../core/feedback.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
+import '../../viewmodels/mentor_assignment_detail_view_model.dart';
 
 /// Full-page assignment review with grading. Kept as a pushed route so back
 /// behaves like an app instead of closing a floating dialog.
@@ -25,18 +25,23 @@ class AssignmentDetailScreen extends StatefulWidget {
 }
 
 class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
-  Future<Assignment>? _future;
+  late final MentorAssignmentDetailViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.repo.assignment(widget.assignment.id);
+    _vm = MentorAssignmentDetailViewModel(
+      repo: widget.repo,
+      assignment: widget.assignment,
+    );
+    _vm.load();
   }
 
-  void _reload() =>
-      setState(() {
-        _future = widget.repo.assignment(widget.assignment.id);
-      });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   Future<void> _grade(Submission submission, int maxMarks) async {
     final marks = TextEditingController(
@@ -80,33 +85,27 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
                 onPressed: busy
                     ? null
                     : () async {
-                        final value = int.tryParse(marks.text.trim());
-                        if (value == null || value < 0 || value > maxMarks) {
-                          AppFeedback.info(
-                            context,
-                            'Enter marks between 0 and $maxMarks.',
-                          );
-                          return;
-                        }
                         setDialogState(() => busy = true);
-                        try {
-                          await widget.repo.grade(
-                            widget.assignment.id,
-                            submission.id,
-                            value,
-                            feedback.text.trim(),
-                          );
+                        final ok = await _vm.grade(
+                          submission: submission,
+                          maxMarks: maxMarks,
+                          marksText: marks.text,
+                          feedbackText: feedback.text,
+                        );
+                        if (!ok) {
                           if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext, true);
+                            AppFeedback.error(
+                              dialogContext,
+                              _vm.error ?? 'Could not save the grade.',
+                            );
                           }
-                        } on ApiException catch (error) {
-                          if (dialogContext.mounted) {
-                            AppFeedback.error(dialogContext, error);
-                          }
-                        } finally {
                           if (dialogContext.mounted) {
                             setDialogState(() => busy = false);
                           }
+                          return;
+                        }
+                        if (dialogContext.mounted) {
+                          Navigator.pop(dialogContext, true);
                         }
                       },
                 child: busy
@@ -126,8 +125,8 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
       feedback.dispose();
     }
     if (saved != true || !mounted) return;
-    _reload();
-    AppFeedback.success(context, 'Grade saved.');
+    await _vm.reload();
+    if (mounted) AppFeedback.success(context, 'Grade saved.');
   }
 
   @override
@@ -138,21 +137,25 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
         actions: [
           IconButton(
             tooltip: 'Refresh',
-            onPressed: _reload,
+            onPressed: _vm.load,
             icon: const Icon(Icons.refresh_outlined),
           ),
         ],
       ),
-      body: FutureBuilder<Assignment>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: ListenableBuilder(
+        listenable: _vm,
+        builder: (context, _) {
+          final vm = _vm;
+          if (vm.loading) {
             return const LoadingView(message: 'Opening assignment…');
           }
-          if (snapshot.hasError) {
-            return ErrorView(snapshot.error, onRetry: _reload);
+          if (vm.hasError) {
+            return ErrorView(vm.error, onRetry: _vm.load);
           }
-          final assignment = snapshot.data!;
+          final assignment = vm.currentAssignment;
+          if (assignment == null) {
+            return const LoadingView(message: 'Opening assignment…');
+          }
           final submissions = assignment.submissions ?? const <Submission>[];
           return ScreenPadding(
             child: ListView(
@@ -226,7 +229,8 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
                                 ),
                                 subtitle: Text(
                                   '${Fmt.date(submissions[i].submittedAt)} · '
-                                  '${submissions[i].status.toLowerCase()}',
+                                  '${submissions[i].status.toLowerCase()}'
+                                  '${submissions[i].fileName != null ? ' · ${submissions[i].fileName}' : ''}',
                                 ),
                                 trailing: FilledButton.tonal(
                                   style: FilledButton.styleFrom(
