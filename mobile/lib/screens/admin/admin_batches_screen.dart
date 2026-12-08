@@ -105,8 +105,8 @@ class _AdminBatchesScreenState extends State<AdminBatchesScreen>
       ),
     );
     if (confirmed != true) return;
-    await widget.repo.deleteBatch(batch.id);
-    if (mounted) _reload();
+    await _vm.deleteBatch(batch.id);
+    if (mounted) _vm.reload();
   }
 
   Future<bool> _assignStudents(
