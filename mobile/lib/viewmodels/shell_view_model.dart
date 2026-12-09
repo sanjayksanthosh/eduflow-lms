@@ -38,7 +38,7 @@ class ShellViewModel extends BaseViewModel {
       default:
         return const [
           AppSection.overview,
-          AppSection.courses,
+          AppSection.batches,
           AppSection.tasks,
           AppSection.attendance,
           AppSection.fees,
