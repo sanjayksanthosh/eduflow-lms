@@ -305,6 +305,15 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   res.status(201).json({ success: true, data: message });
 });
 
+export const uploadChatAttachment = asyncHandler(async (req: Request, res: Response) => {
+  const studentId = requireStudentId(req);
+  const student = await prisma.student.findUnique({ where: { id: studentId } });
+  if (!student?.batchId) throw ApiError.forbidden('No batch assigned.');
+  if (!req.file) throw ApiError.badRequest('No file provided.');
+  const file = await storeUpload(req.file, 'chat-files');
+  res.json({ success: true, data: file });
+});
+
 export const getMyBatch = asyncHandler(async (req: Request, res: Response) => {
   const studentId = requireStudentId(req);
   const student = await prisma.student.findUnique({ where: { id: studentId } });

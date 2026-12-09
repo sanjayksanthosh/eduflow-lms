@@ -188,7 +188,8 @@ const classTimeField = z.preprocess(
 const batchFields = z.object({
   name: z.string().trim().min(1, 'Batch name is required'),
   code: z.string().trim().optional(),
-  courseId: z.string().min(1, 'Course is required'),
+  courseId: z.string().min(1, 'Course is required').optional(),
+  courseIds: z.array(z.string().min(1)).min(1, 'Select at least one course').optional(),
   startDate: dateField,
   endDate: dateField,
   capacity: z.coerce.number().int().min(1).max(500).default(30),

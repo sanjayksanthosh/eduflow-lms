@@ -167,20 +167,21 @@ export const mentorDashboard = async (mentorId: string) => {
   // Course progress across assigned batches.
   const progressData = await Promise.all(
     batches.map(async (b) => {
+      const batchCourseIds = [...new Set([b.courseId, ...(((b as any).courseIds as string[]) ?? [])].filter(Boolean))];
       const totalLessons = await prisma.lesson.count({
-        where: { module: { courseId: b.courseId } },
+        where: { module: { courseId: { in: batchCourseIds } } },
       });
       const studentIds = await prisma.student.findMany({
         where: { batchId: b.id },
         select: { id: true },
       });
       const completed = await prisma.lessonProgress.count({
-        where: { studentId: { in: studentIds.map((s) => s.id) }, completed: true },
+        where: { studentId: { in: studentIds.map((s) => s.id) }, completed: true, lesson: { module: { courseId: { in: batchCourseIds } } } },
       });
       const totalProgressPoints = totalLessons * Math.max(studentIds.length, 1);
       return {
         batch: b.name,
-        course: b.course.title,
+        course: b.course.title + (batchCourseIds.length > 1 ? ` (+${batchCourseIds.length - 1})` : ''),
         color: b.course.color,
         progressPercent:
           totalProgressPoints === 0 ? 0 : Math.round((completed / totalProgressPoints) * 100),

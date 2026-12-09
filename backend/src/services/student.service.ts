@@ -186,9 +186,10 @@ export const createStudent = async (input: CreateStudentInput) => {
   if (input.batchId) {
     const student = await prisma.student.findUniqueOrThrow({ where: { userId: user.id } });
     const batch = await prisma.batch.findUniqueOrThrow({ where: { id: input.batchId } });
-    await prisma.courseEnrollment.create({
-      data: { studentId: student.id, courseId: batch.courseId, batchId: batch.id },
-    });
+    const courseIds = [...new Set([batch.courseId, ...(((batch as any).courseIds as string[]) ?? [])].filter(Boolean))];
+    for (const courseId of courseIds) {
+      await prisma.courseEnrollment.create({ data: { studentId: student.id, courseId, batchId: batch.id } }).catch(() => undefined);
+    }
   }
 
   await sendEmail({
@@ -393,24 +394,24 @@ export const assignStudentBatch = async (studentId: string, batchId: string | nu
     }
   }
 
-  // Keep course access aligned with the assigned batch.
-  const existingEnrollment = await prisma.courseEnrollment.findFirst({ where: { studentId } });
+  // Keep course access aligned with the assigned batch (supports multiple courses).
   if (batch) {
-    if (existingEnrollment) {
-      await prisma.courseEnrollment.update({
-        where: { id: existingEnrollment.id },
-        data: { courseId: batch.courseId, batchId: batch.id },
-      });
-    } else {
-      await prisma.courseEnrollment.create({
-        data: { studentId, courseId: batch.courseId, batchId: batch.id },
-      });
-    }
-  } else if (existingEnrollment) {
-    await prisma.courseEnrollment.update({
-      where: { id: existingEnrollment.id },
-      data: { batchId: null },
+    const courseIds = [...new Set([batch.courseId, ...(((batch as any).courseIds as string[]) ?? [])].filter(Boolean))];
+    const existing = await prisma.courseEnrollment.findMany({
+      where: { studentId, batchId: batch.id },
+      select: { id: true, courseId: true },
     });
+    const keep = new Set(courseIds);
+    const toDelete = existing.filter((e) => !keep.has(e.courseId)).map((e) => e.id);
+    if (toDelete.length > 0) await prisma.courseEnrollment.deleteMany({ where: { id: { in: toDelete } } });
+    for (const courseId of courseIds) {
+      const match = existing.find((e) => e.courseId === courseId);
+      if (!match) {
+        await prisma.courseEnrollment.create({ data: { studentId, courseId, batchId: batch.id } }).catch(() => undefined);
+      }
+    }
+  } else if (student.batchId) {
+    await prisma.courseEnrollment.updateMany({ where: { studentId, batchId: student.batchId }, data: { batchId: null } });
   }
 
   return prisma.student.update({

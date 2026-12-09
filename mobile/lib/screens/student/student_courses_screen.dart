@@ -38,6 +38,50 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
     super.dispose();
   }
 
+  void _openAllCourses(List<Course> courses) {
+    if (courses.isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.9,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (ctx, controller) => Column(
+          children: [
+            const SizedBox(height: 8),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(4))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Row(children: [Text('All courses', style: AppTextStyles.section), const Spacer(), Text('${courses.length} courses', style: AppTextStyles.caption)]),
+            ),
+            Expanded(
+              child: ListView.separated(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                itemCount: courses.length,
+                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+                itemBuilder: (ctx, i) {
+                  final course = courses[i];
+                  return CourseShowcaseCard(
+                    course: course,
+                    interestSent: _vm.interestedCourses.contains(course.id),
+                    onTap: () { Navigator.pop(ctx); _openCourse(course); },
+                    onInterest: () => _expressInterest(course),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _openCourse(Course course) async {
     if (course.isEnrolled) {
       await Navigator.of(context).push(
@@ -206,8 +250,8 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
                   subtitle: courses.isEmpty
                       ? 'The catalogue is being prepared'
                       : 'Other courses available to explore',
-                  onTap: enrolled.isEmpty ? _vm.reload : null,
-                  actionLabel: 'Refresh',
+                  onTap: () => _openAllCourses(courses.where((c) => !c.isEnrolled).toList()),
+                  actionLabel: 'View more',
                 ),
                 if (courses.where((c) => !c.isEnrolled).isEmpty &&
                     enrolled.isEmpty)
