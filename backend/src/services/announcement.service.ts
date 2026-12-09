@@ -21,6 +21,7 @@ export const announcementList = async (
   } else if (role === 'MENTOR') {
     // Mentors see ALL and announcements authored by themselves.
     visibility.push({ OR: [{ target: 'ALL' }, { authorId: userId }] });
+    if (target) visibility.push({ target });
   } else if (role === 'STUDENT') {
     // Students see ALL and announcements for their batch.
     const student = await prisma.student.findUnique({ where: { userId } });

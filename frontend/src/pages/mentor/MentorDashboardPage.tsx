@@ -1,16 +1,18 @@
-import { CalendarCheck, ClipboardCheck, Users, BookOpen, Plus, Clock, CalendarDays } from "lucide-react"
+import { CalendarCheck, ClipboardCheck, Users, BookOpen, Plus, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
+import { useState } from "react"
+import type { CSSProperties } from "react"
 import { Link } from "react-router-dom"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { StatCard } from "@/components/shared/StatCard"
 import { PageLoader } from "@/components/shared/PageLoader"
 import { ErrorState } from "@/components/shared/ErrorState"
-import { ClassSlotCard } from "@/components/shared/ClassSlotCard"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useApi } from "@/hooks/useApi"
 import { formatDate, timeAgo } from "@/lib/format"
 import type { Announcement, ClassSlot } from "@/lib/types"
+import "@/pages/mentor/mentor-dashboard.css"
 
 interface MentorBatchRow {
   id: string
@@ -18,6 +20,8 @@ interface MentorBatchRow {
   code: string
   classDays?: number[]
   classTime?: string | null
+  startDate?: string | null
+  endDate?: string | null
   course: { id: string; title: string; color: string | null }
   _count: { students: number }
 }
@@ -25,6 +29,7 @@ interface MentorBatchRow {
 interface UpcomingAssignment {
   id: string
   title: string
+  description?: string | null
   dueDate: string | null
   batch: { name: string; code: string }
   _count: { submissions: number }
@@ -95,33 +100,18 @@ const slotFromBatch = (batch: MentorBatchRow, day: Date): ClassSlot => {
   }
 }
 
-/** Fallback for older dashboard payloads without schedule fields. */
-const buildSchedule = (batches: MentorBatchRow[]) => {
-  const now = new Date()
-  const todayClasses = batches
-    .filter((batch) => (batch.classDays ?? []).includes(now.getDay()))
-    .map((batch) => slotFromBatch(batch, now))
-    .sort((a, b) => a.occursAt.localeCompare(b.occursAt))
-
-  let nextBatch: ClassSlot | null = null
-  for (let offset = 0; offset <= 60; offset += 1) {
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
-    const candidates = batches
-      .filter((batch) => (batch.classDays ?? []).includes(day.getDay()))
-      .map((batch) => slotFromBatch(batch, day))
-      .filter((slot) => offset > 0 || new Date(slot.occursAt) > now)
-      .sort((a, b) => a.occursAt.localeCompare(b.occursAt))
-    if (candidates.length > 0) {
-      nextBatch = candidates[0]
-      break
-    }
-  }
-
-  return { todayClasses, currentBatch: todayClasses[0] ?? null, nextBatch }
-}
-
 export function MentorDashboardPage() {
   const { data, loading, error, refetch } = useApi<MentorDashboardData>("/mentor/dashboard")
+  const [selectedDate, setSelectedDate] = useState(() => new Date())
+
+  const weekStart = new Date(selectedDate)
+  weekStart.setDate(selectedDate.getDate() - selectedDate.getDay())
+  weekStart.setHours(0, 0, 0, 0)
+  const weekDates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart)
+    date.setDate(weekStart.getDate() + index)
+    return date
+  })
 
   if (loading) return <PageLoader />
   if (error || !data) {
@@ -139,21 +129,30 @@ export function MentorDashboardPage() {
     assignments,
     announcements,
     progressData,
-    todayClasses: backendTodayClasses,
-    currentBatch: backendCurrentBatch,
-    nextBatch: backendNextBatch,
   } = data
 
-  const fallback = buildSchedule(batches)
-  const todayClasses = backendTodayClasses?.length ? backendTodayClasses : fallback.todayClasses
-  const currentBatch =
-    backendCurrentBatch !== undefined ? backendCurrentBatch : fallback.currentBatch
-  const nextBatch = backendNextBatch !== undefined ? backendNextBatch : fallback.nextBatch
-  const dayLabel = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  })
+  const selectedDateKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
+  const selectedClasses = batches
+    .filter((batch) => {
+      if (!(batch.classDays ?? []).includes(selectedDate.getDay())) return false
+      const startsBefore = !batch.startDate || batch.startDate.slice(0, 10) <= selectedDateKey
+      const endsAfter = !batch.endDate || batch.endDate.slice(0, 10) >= selectedDateKey
+      return startsBefore && endsAfter
+    })
+    .map((batch) => slotFromBatch(batch, selectedDate))
+    .sort((a, b) => a.time.localeCompare(b.time))
+
+  const scheduleStartHour = 7
+  const lastClassHour = selectedClasses.reduce((latest, slot) => {
+    const hour = Number(slot.time.split(":")[0])
+    return Number.isFinite(hour) ? Math.max(latest, hour) : latest
+  }, 15)
+  const scheduleEndHour = Math.min(24, Math.max(16, lastClassHour + 2))
+  const timelineHours = Array.from(
+    { length: scheduleEndHour - scheduleStartHour + 1 },
+    (_, index) => scheduleStartHour + index
+  )
+  const monthLabel = selectedDate.toLocaleDateString(undefined, { month: "long", year: "numeric" })
 
   return (
     <div className="space-y-6">
@@ -169,63 +168,112 @@ export function MentorDashboardPage() {
         }
       />
 
-      <Card className="overflow-hidden border-border">
-        <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 pb-3">
-          <CardTitle className="flex items-center gap-2">
+      <div className="mentor-dashboard-overview-grid">
+      <Card className="mentor-dashboard-classes">
+        <CardHeader className="mentor-dashboard-classes-header">
+          <div className="flex items-center gap-2">
             <CalendarDays className="size-4 text-primary" />
-            Classes
-          </CardTitle>
-          <Badge variant="secondary">{dayLabel}</Badge>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            <ClassSlotCard
-              label="Current class"
-              slot={currentBatch}
-              empty="No class running today."
-            />
-            <ClassSlotCard
-              label="Next class"
-              slot={nextBatch}
-              empty="No upcoming class scheduled."
-            />
+            <CardTitle>Classes</CardTitle>
           </div>
-          {todayClasses.length > 0 ? (
-            <div className="space-y-2">
-              <p className="label-micro text-muted-foreground">Today&apos;s schedule</p>
-              <ul className="space-y-2">
-                {todayClasses.map((slot) => (
-                  <li key={slot.batchId}>
-                    <Link
-                      to="/mentor/batches"
-                      className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2.5 transition-colors hover:border-primary/40"
-                    >
-                      <span className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm font-semibold">
-                        <Clock className="size-3.5" />
-                        {slot.timeLabel}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">
-                          {slot.batchName}{" "}
-                          <span className="text-xs font-normal text-muted-foreground">
-                            ({slot.batchCode})
-                          </span>
-                        </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {slot.courseTitle}
-                        </span>
-                      </span>
-                      <Badge variant="outline" className="shrink-0 rounded-full">
-                        {slot.studentCount} student{slot.studentCount === 1 ? "" : "s"}
-                      </Badge>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-muted-foreground">{monthLabel}</span>
+            <div className="flex gap-1">
+              <Button aria-label="Previous week" variant="outline" size="icon" className="size-8 rounded-full" onClick={() => setSelectedDate((date) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7))}>
+                <ChevronLeft className="size-4" />
+              </Button>
+              <Button aria-label="Next week" variant="outline" size="icon" className="size-8 rounded-full" onClick={() => setSelectedDate((date) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7))}>
+                <ChevronRight className="size-4" />
+              </Button>
             </div>
-          ) : null}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="mentor-dashboard-week">
+            {weekDates.map((date) => {
+              const count = batches.filter((batch) => (batch.classDays ?? []).includes(date.getDay())).length
+              const active = date.toDateString() === selectedDate.toDateString()
+              return (
+                <button key={date.toISOString()} type="button" aria-pressed={active} className={`mentor-dashboard-day${active ? " is-selected" : ""}`} onClick={() => setSelectedDate(date)}>
+                  <span className="mentor-dashboard-day-number">{date.getDate()}</span>
+                  <span className="mentor-dashboard-day-name">{date.toLocaleDateString(undefined, { weekday: "short" })}</span>
+                  <span className="mentor-dashboard-day-count">{count} {count === 1 ? "class" : "classes"}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="mentor-dashboard-timeline-scroll">
+            <div className="mentor-dashboard-timeline" style={{ "--timeline-hours": timelineHours.length } as CSSProperties}>
+              <div className="mentor-dashboard-timeline-grid" aria-hidden="true">
+                {timelineHours.map((hour) => <span key={hour}>{String(hour).padStart(2, "0")}:00</span>)}
+              </div>
+              <div className="mentor-dashboard-timeline-track">
+                {selectedClasses.map((slot, index) => {
+                  const [hour, minute] = slot.time.split(":").map(Number)
+                  const startMinutes = hour * 60 + minute
+                  const left = Math.max(0, Math.min(100, ((startMinutes - scheduleStartHour * 60) / ((scheduleEndHour - scheduleStartHour) * 60)) * 100))
+                  const width = Math.max(10, (90 / ((scheduleEndHour - scheduleStartHour) * 60)) * 100)
+                  const colors = ["blue", "orange", "teal", "purple", "green"]
+                  return (
+                    <Link key={`${slot.batchId}-${index}`} to="/mentor/batches" className={`mentor-dashboard-timeline-class color-${colors[index % colors.length]}`} style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%` }}>
+                      <strong>{slot.batchName}</strong>
+                      <span>{slot.courseTitle}</span>
+                      <small>{slot.timeLabel}</small>
+                    </Link>
+                  )
+                })}
+                {selectedClasses.length === 0 ? <p className="mentor-dashboard-timeline-empty">No classes scheduled for this day.</p> : null}
+              </div>
+              <div className="mentor-dashboard-timeline-hours" aria-hidden="true">
+                {timelineHours.map((hour) => <span key={hour} />)}
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
+
+      <Card className="mentor-dashboard-assignment-panel">
+        <CardHeader className="mentor-dashboard-panel-header">
+          <CardTitle className="flex items-center gap-2"><ClipboardCheck className="size-4 text-primary" />Student&apos;s Assignments</CardTitle>
+          <Link to="/mentor/assignments" className="mentor-dashboard-view-all">View all</Link>
+        </CardHeader>
+        <CardContent>
+          {assignments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No upcoming assignments.</p>
+          ) : (
+            <ul className="mentor-dashboard-assignment-list">
+              {assignments.map((assignment) => {
+                const totalStudents = batches.find((batch) => batch.code === assignment.batch.code)?._count.students ?? 0
+                const completed = Math.min(assignment._count.submissions, totalStudents)
+                const progress = totalStudents > 0 ? Math.round((completed / totalStudents) * 100) : 0
+                return (
+                  <li key={assignment.id} className="mentor-dashboard-assignment">
+                    <div className="mentor-dashboard-assignment-meta">
+                      <span>{assignment.dueDate ? `Due ${formatDate(assignment.dueDate)}` : assignment.batch.name}</span>
+                      <Badge variant={progress === 100 && totalStudents > 0 ? "secondary" : "outline"}>
+                        {progress === 100 && totalStudents > 0 ? "Completed" : "In progress"}
+                      </Badge>
+                    </div>
+                    <h3>{assignment.title}</h3>
+                    <p className="mentor-dashboard-assignment-description">
+                      {assignment.description?.trim() || "No description provided."}
+                    </p>
+                    <p className="mentor-dashboard-assignment-batch">{assignment.batch.name}</p>
+                    <div className="mentor-dashboard-assignment-progress-label">
+                      <span>Student progress</span>
+                      <strong>{totalStudents > 0 ? `${completed}/${totalStudents}` : `${assignment._count.submissions} submitted`}</strong>
+                    </div>
+                    <div className="mentor-dashboard-assignment-progress" role="progressbar" aria-label={`${assignment.title} completion`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                      <span style={{ width: `${progress}%` }} />
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      </div>
 
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard title="My Batches" value={stats.batches} icon={BookOpen} tone="neutral" hint="Assigned cohorts" to="/mentor/batches" compact />
@@ -251,114 +299,84 @@ export function MentorDashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Link to="/mentor/batches" className="group">
-          <Card className="transition-colors hover:border-primary/40">
-            <CardHeader>
-              <CardTitle>My Batches</CardTitle>
-            </CardHeader>
+        <Card className="mentor-dashboard-panel">
+          <CardHeader className="mentor-dashboard-panel-header">
+            <CardTitle>My Batches</CardTitle>
+            <Link to="/mentor/batches" className="mentor-dashboard-view-all">View all</Link>
+          </CardHeader>
           <CardContent>
             {batches.length === 0 ? (
               <p className="text-sm text-muted-foreground">No batches assigned yet.</p>
             ) : (
-              <ul className="space-y-4">
-                {batches.map((batch) => {
+              <ul className="mentor-dashboard-batch-list">
+                {batches.slice(0, 2).map((batch) => {
                   const progress =
                     progressData.find((p) => p.batch === batch.name)?.progressPercent ?? 0
                   return (
-                    <li key={batch.id} className="space-y-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">
-                            <span
-                              className="mr-2 inline-block size-2.5 rounded-full"
-                              style={{ background: batch.course.color ?? "var(--color-info)" }}
-                            />
-                            {batch.name}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {batch.course.title} · {batch.code}
-                          </p>
+                    <li key={batch.id}>
+                      <Link to="/mentor/batches" className="mentor-dashboard-batch">
+                        <div
+                          className="mentor-dashboard-batch-cover"
+                          style={{ backgroundColor: batch.course.color ?? "var(--ef-signal)" }}
+                        >
+                          <span className="mentor-dashboard-batch-code">{batch.code}</span>
+                          <BookOpen aria-hidden="true" />
+                          <span className="mentor-dashboard-batch-cover-title">{batch.course.title}</span>
                         </div>
-                        <Badge variant="outline">
-                          {batch._count.students} student{batch._count.students === 1 ? "" : "s"}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                          <div className="h-full rounded-full bg-info" style={{ width: `${progress}%` }} />
+                        <div className="mentor-dashboard-batch-details">
+                          <div className="mentor-dashboard-batch-heading">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold">{batch.name}</p>
+                              <p className="truncate text-xs text-muted-foreground">{batch.course.title}</p>
+                            </div>
+                            <span className="mentor-dashboard-student-count">
+                              {batch._count.students} students
+                            </span>
+                          </div>
+                          <div className="mentor-dashboard-progress">
+                            <div><span style={{ width: `${progress}%` }} /></div>
+                            <span>{progress}% progress</span>
+                          </div>
                         </div>
-                        <span className="text-xs font-bold text-info">{progress}%</span>
-                      </div>
+                      </Link>
                     </li>
                   )
                 })}
               </ul>
             )}
           </CardContent>
-          </Card>
-        </Link>
+        </Card>
 
-        <Link to="/mentor/assignments" className="group">
-          <Card className="transition-colors hover:border-primary/40">
-            <CardHeader>
-              <CardTitle>Upcoming Assignments</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {assignments.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No upcoming assignments.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {assignments.map((assignment) => (
-                    <li key={assignment.id} className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{assignment.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {assignment.batch.name} · {assignment._count.submissions} submissions
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1">
-                        <Badge variant="outline">{formatDate(assignment.dueDate)}</Badge>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </Link>
-      </div>
-
-      <Link to="/mentor/announcements" className="group">
-        <Card className="transition-colors hover:border-primary/40">
-          <CardHeader>
+        <Card className="mentor-dashboard-panel">
+          <CardHeader className="mentor-dashboard-panel-header">
             <CardTitle>Recent Announcements</CardTitle>
+            <Link to="/mentor/announcements" className="mentor-dashboard-view-all">View all</Link>
           </CardHeader>
           <CardContent>
             {announcements.length === 0 ? (
               <p className="text-sm text-muted-foreground">No announcements yet.</p>
             ) : (
-              <ul className="space-y-3">
-                {announcements.map((announcement) => (
-                  <li key={announcement.id} className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{announcement.title}</p>
-                      <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {announcement.content}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <Badge variant="secondary">{announcement.target}</Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {timeAgo(announcement.publishedAt ?? announcement.createdAt)}
-                      </span>
-                    </div>
-                  </li>
-                ))}
+              <ul className="mentor-dashboard-announcement-list">
+                {announcements.slice(0, 3).map((announcement, index) => {
+                  return (
+                    <li
+                      key={announcement.id}
+                      className={`mentor-dashboard-announcement${index === 0 ? " is-featured" : ""}`}
+                    >
+                      <Link to="/mentor/announcements" className="mentor-dashboard-announcement-link">
+                        <time className="mentor-dashboard-announcement-date">{timeAgo(announcement.publishedAt ?? announcement.createdAt)}</time>
+                        <p className="mentor-dashboard-announcement-title">{announcement.title}</p>
+                        <p className="mentor-dashboard-announcement-copy">{announcement.content}</p>
+                      </Link>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </CardContent>
         </Card>
-      </Link>
+      </div>
+
     </div>
   )
 }

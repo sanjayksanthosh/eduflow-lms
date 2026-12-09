@@ -132,7 +132,7 @@
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   padding: 26px clamp(24px, 4vw, 56px) 34px;
   background: #fff5f9;
@@ -154,6 +154,7 @@
   position: relative;
   z-index: 1;
   display: grid;
+  grid-row: 2;
   min-height: 0;
   place-items: center;
 }
@@ -169,15 +170,16 @@
 .auth-login-story {
   position: relative;
   z-index: 1;
-  max-width: 420px;
+  width: min(100%, 520px);
+  grid-row: 1;
   justify-self: center;
   text-align: center;
 }
 
 .auth-login-eyebrow {
-  margin-bottom: 7px;
+  margin-bottom: 8px;
   color: #c0175e;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.17em;
 }
@@ -186,10 +188,20 @@
   margin: 0;
   color: #21171c;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
   line-height: 1.2;
+}
+
+.auth-login-story h2::after {
+  display: block;
+  width: 54px;
+  height: 3px;
+  margin: 9px auto 0;
+  border-radius: 99px;
+  background: var(--ef-signal);
+  content: "";
 }
 
 .auth-login-story-copy {
@@ -202,6 +214,7 @@
 @media (max-width: 760px) {
   .auth-login-shell {
     min-height: 100dvh;
+    padding: clamp(10px, 5vw, 18px);
   }
 
   .auth-login-frame {
@@ -264,6 +277,11 @@
     padding: 10px 18px;
   }
 
+  .auth-login-art-frame,
+  .auth-login-story {
+    grid-row: 1;
+  }
+
   .auth-login-art-panel::before {
     top: -48%;
     right: -6%;
@@ -286,7 +304,13 @@
   }
 
   .auth-login-story h2 {
-    font-size: clamp(0.9rem, 3.4vw, 1.2rem);
+    font-size: clamp(0.92rem, 3.5vw, 1.25rem);
+  }
+
+  .auth-login-story h2::after {
+    width: 38px;
+    height: 2px;
+    margin: 5px 0 0;
   }
 
   .auth-login-story-copy {

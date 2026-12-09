@@ -3,6 +3,7 @@ import { CalendarCheck, Save } from "lucide-react"
 import { toast } from "sonner"
 import { api, getErrorMessage } from "@/lib/api"
 import { PageHeader } from "@/components/shared/PageHeader"
+import { SearchInput } from "@/components/shared/SearchInput"
 import { PageLoader } from "@/components/shared/PageLoader"
 import { ErrorState } from "@/components/shared/ErrorState"
 import { EmptyState } from "@/components/shared/EmptyState"
@@ -46,6 +47,7 @@ export function MentorAttendancePage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [statuses, setStatuses] = useState<Record<string, string>>({})
+  const [studentSearch, setStudentSearch] = useState("")
 
   useEffect(() => {
     api
@@ -78,6 +80,7 @@ export function MentorAttendancePage() {
 
   const handleBatchChange = (value: string) => {
     setBatchId(value)
+    setStudentSearch("")
     setData(null)
     void loadAttendance(value, date)
   }
@@ -111,6 +114,9 @@ export function MentorAttendancePage() {
 
   const markedCount =
     data?.students.filter((s) => statuses[s.id] === "PRESENT").length ?? 0
+  const filteredStudents = data?.students.filter((student) =>
+    `${student.name} ${student.email}`.toLowerCase().includes(studentSearch.trim().toLowerCase())
+  ) ?? []
 
   return (
     <div className="space-y-6">
@@ -123,8 +129,10 @@ export function MentorAttendancePage() {
         <div className="grid gap-2">
           <Label htmlFor="batch">Batch</Label>
           <Select value={batchId} onValueChange={(v) => handleBatchChange(v ?? "")}>
-            <SelectTrigger id="batch" className="w-full sm:w-64">
-              <SelectValue placeholder="Select batch" />
+            <SelectTrigger id="batch" className="w-full text-sm sm:w-64">
+              <SelectValue className="text-sm" placeholder="Select batch">
+                {(value) => batches.find((batch) => batch.id === value)?.name ?? "Select batch"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {batches.map((b) => (
@@ -176,16 +184,22 @@ export function MentorAttendancePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            <SearchInput
+              value={studentSearch}
+              onChange={setStudentSearch}
+              placeholder="Search students by name or email…"
+              className="mb-3 w-full sm:max-w-sm"
+            />
             <ul className="divide-y">
-              {data.students.map((student) => (
+              {filteredStudents.map((student) => (
                 <li key={student.id} className="flex items-center justify-between gap-3 py-3">
                   <StudentInfo student={student} />
                   <Select
                     value={statuses[student.id] ?? "PRESENT"}
                     onValueChange={(v) => setStatuses((prev) => ({ ...prev, [student.id]: v ?? "PRESENT" }))}
                   >
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
+                    <SelectTrigger className="w-full text-sm sm:w-32">
+                      <SelectValue className="text-sm" />
                     </SelectTrigger>
                     <SelectContent>
                       {STATUSES.map((s) => (
@@ -198,6 +212,9 @@ export function MentorAttendancePage() {
                 </li>
               ))}
             </ul>
+            {filteredStudents.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">No students match that search.</p>
+            ) : null}
             <div className="mt-4 flex justify-end">
               <Button onClick={saveAttendance} disabled={saving}>
                 <Save /> {saving ? "Saving…" : data.marked ? "Update attendance" : "Save attendance"}

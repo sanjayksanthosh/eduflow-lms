@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react"
-import { Clock, Megaphone, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { Clock, Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { api, getErrorMessage } from "@/lib/api"
+import { useListData } from "@/hooks/useListData"
 import { PageHeader } from "@/components/shared/PageHeader"
-import { PageLoader } from "@/components/shared/PageLoader"
+import { DataTable, type Column } from "@/components/shared/DataTable"
+import { Pagination } from "@/components/shared/Pagination"
 import { ErrorState } from "@/components/shared/ErrorState"
-import { EmptyState } from "@/components/shared/EmptyState"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -27,14 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { formatDateTime, timeAgo } from "@/lib/format"
+import { formatDateTime, fullName } from "@/lib/format"
 import type { Announcement } from "@/lib/types"
 
 interface MentorBatchSummary {
@@ -52,38 +45,32 @@ const TARGETS = [
   { value: "BATCH", label: "Specific batch" },
 ]
 
+const AUDIENCES = [...TARGETS, { value: "STUDENT", label: "Specific student" }]
+
+const PAGE_SIZE = 10
+
 export function MentorAnnouncementsPage() {
-  const [announcements, setAnnouncements] = useState<AnnouncementListItem[] | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [target, setTarget] = useState("")
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AnnouncementListItem | null>(null)
   const [deleting, setDeleting] = useState<AnnouncementListItem | null>(null)
 
-  const load = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const { data } = await api.get("/mentor/announcements?page=1&limit=50")
-      setAnnouncements((data.data as AnnouncementListItem[]) ?? [])
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    void load()
-  }, [])
+  const query = useMemo(() => {
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })
+    if (target) params.set("target", target)
+    return `/mentor/announcements?${params.toString()}`
+  }, [page, target])
+  const { data: announcements, meta, loading, error, refetch } =
+    useListData<AnnouncementListItem>(query)
 
   const deleteAnnouncement = async () => {
     if (!deleting) return
     try {
       await api.delete(`/mentor/announcements/${deleting.id}`)
       toast.success("Announcement deleted.")
-      void load()
+      refetch()
     } catch (err) {
       toast.error(getErrorMessage(err))
     } finally {
@@ -91,12 +78,107 @@ export function MentorAnnouncementsPage() {
     }
   }
 
-  if (loading && !announcements) return <PageLoader />
-  if (error && !announcements) {
+  const targetLabel = (value: string) => AUDIENCES.find((item) => item.value === value)?.label ?? value
+
+  const columns: Column<AnnouncementListItem>[] = [
+    {
+      key: "announcement",
+      header: "Announcement",
+      cell: (announcement) => (
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{announcement.title}</p>
+          <p className="line-clamp-1 text-xs text-muted-foreground">{announcement.content}</p>
+        </div>
+      ),
+    },
+    {
+      key: "audience",
+      header: "Audience",
+      cell: (announcement) => (
+        <div className="flex flex-wrap gap-1">
+          <Badge variant="outline">{targetLabel(announcement.target)}</Badge>
+          {announcement.batch ? <Badge variant="secondary">{announcement.batch.name}</Badge> : null}
+        </div>
+      ),
+    },
+    {
+      key: "author",
+      header: "Author",
+      cell: (announcement) => (
+        <span className="text-sm">
+          {announcement.author
+            ? fullName(announcement.author.firstName, announcement.author.lastName)
+            : "Unknown author"}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (announcement) => {
+        if (announcement.scheduledAt && !announcement.publishedAt) {
+          return (
+            <Badge variant="outline" className="border-caution bg-caution-soft text-caution dark:text-caution">
+              <Clock /> Scheduled
+            </Badge>
+          )
+        }
+        if (!announcement.isActive) return <Badge variant="outline">Inactive</Badge>
+        return (
+          <Badge variant="outline" className="border-positive bg-positive-soft text-positive dark:text-positive">
+            Published
+          </Badge>
+        )
+      },
+    },
+    {
+      key: "published",
+      header: "Published",
+      cell: (announcement) => (
+        <span className="text-sm">
+          {announcement.publishedAt ? formatDateTime(announcement.publishedAt) : "Not set"}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      className: "w-20 text-right",
+      cell: (announcement) => (
+        <div className="flex justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Edit announcement ${announcement.title}`}
+            title="Edit"
+            onClick={() => { setEditing(announcement); setFormOpen(true) }}
+          >
+            <Pencil />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Delete announcement ${announcement.title}`}
+            title="Delete"
+            className="text-destructive hover:text-destructive"
+            onClick={() => setDeleting(announcement)}
+          >
+            <Trash2 />
+          </Button>
+        </div>
+      ),
+    },
+  ]
+
+  if (error && announcements.length === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Announcements" description="Broadcast updates to students." />
-        <ErrorState message={error} onRetry={load} />
+        <PageHeader
+          title="Announcements"
+          description="Broadcast updates to students."
+          actions={<Button onClick={() => { setEditing(null); setFormOpen(true) }}><Plus /> New announcement</Button>}
+        />
+        <ErrorState message={error} onRetry={refetch} />
       </div>
     )
   }
@@ -113,78 +195,38 @@ export function MentorAnnouncementsPage() {
         }
       />
 
-      {announcements && announcements.length === 0 ? (
-        <EmptyState
-          icon={Megaphone}
-          title="No announcements"
-          description="Create your first announcement to share updates."
-          action={
-            <Button onClick={() => { setEditing(null); setFormOpen(true) }}>
-              <Plus /> Create your first announcement
-            </Button>
-          }
-        />
-      ) : (
-        <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {announcements?.map((announcement) => (
-            <Card key={announcement.id} className="transition-colors  hover:border-primary/40 ">
-              <CardContent className="space-y-3 p-6">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="truncate font-medium">{announcement.title}</p>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={<Button variant="ghost" size="icon-sm" aria-label="Actions" />}
-                    >
-                      <MoreHorizontal />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => { setEditing(announcement); setFormOpen(true) }}
-                      >
-                        <Pencil /> Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onClick={() => setDeleting(announcement)}>
-                        <Trash2 /> Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-                <p className="line-clamp-3 text-sm text-muted-foreground">
-                  {announcement.content}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline">
-                    {announcement.target === "BATCH" && announcement.batch
-                      ? announcement.batch.name
-                      : announcement.target === "BATCH"
-                        ? "Batch"
-                        : "Everyone"}
-                  </Badge>
-                  {announcement.scheduledAt && !announcement.publishedAt ? (
-                    <Badge variant="outline" className="border-caution bg-caution-soft text-caution dark:text-caution">
-                      <Clock /> Scheduled
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">Published</Badge>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {announcement.publishedAt
-                    ? `${formatDateTime(announcement.publishedAt)} · ${timeAgo(announcement.publishedAt)}`
-                    : "Not published yet"}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={target} onValueChange={(value) => { setTarget(value ?? ""); setPage(1) }}>
+          <SelectTrigger className="text-sm">
+            <SelectValue placeholder="Audience" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">All audiences</SelectItem>
+            {AUDIENCES.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <DataTable
+        columns={columns}
+        data={announcements}
+        keyExtractor={(announcement) => announcement.id}
+        loading={loading}
+        emptyMessage="No announcements found."
+        emptyAction={
+          <Button variant="outline" onClick={() => { setEditing(null); setFormOpen(true) }}>
+            <Plus /> Create your first announcement
+          </Button>
+        }
+      />
+
+      <Pagination meta={meta} onPageChange={setPage} />
 
       <AnnouncementFormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
         announcement={editing}
-        onSaved={load}
+        onSaved={refetch}
       />
 
       <ConfirmDialog
@@ -288,8 +330,8 @@ function AnnouncementFormDialog({
           <div className="space-y-2">
             <Label>Audience</Label>
             <Select value={target} onValueChange={(v) => setTarget(v ?? "ALL")}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
+              <SelectTrigger className="w-full text-sm">
+                <SelectValue className="text-sm" />
               </SelectTrigger>
               <SelectContent>
                 {TARGETS.map((t) => (
@@ -304,8 +346,10 @@ function AnnouncementFormDialog({
             <div className="space-y-2">
               <Label>Batch</Label>
               <Select value={batchId} onValueChange={(v) => setBatchId(v ?? "")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select batch" />
+                <SelectTrigger className="w-full text-sm">
+                  <SelectValue className="text-sm" placeholder="Select batch">
+                    {(value) => batches.find((batch) => batch.id === value)?.name ?? "Select batch"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {batches.map((batch) => (

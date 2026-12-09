@@ -38,6 +38,11 @@ router.use(authenticate, authorize('MENTOR'));
  */
 router.get('/dashboard', mentor.getDashboard);
 
+// ---------------- Notifications ----------------
+router.get('/notifications', mentor.getNotifications);
+router.patch('/notifications/:id/read', mentor.markNotificationRead);
+router.patch('/notifications/read-all', mentor.markAllNotificationsRead);
+
 // ---------------- Batches ----------------
 /**
  * @swagger

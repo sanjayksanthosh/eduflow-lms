@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { MessageSquare, Send, User } from "lucide-react"
+import { MessageSquare, Send } from "lucide-react"
 import { toast } from "sonner"
 import { api, getErrorMessage } from "@/lib/api"
 import { PageHeader } from "@/components/shared/PageHeader"
@@ -29,12 +29,6 @@ interface MentorBatchSummary {
   code: string
 }
 
-interface BatchStudent {
-  id: string
-  userId: string
-  user: { firstName: string; lastName: string; email: string; profileImage: string | null }
-}
-
 interface ChatMessage {
   id: string
   content: string
@@ -47,8 +41,6 @@ export function MentorMessagesPage() {
   const { user } = useAuth()
   const [batches, setBatches] = useState<MentorBatchSummary[]>([])
   const [batchId, setBatchId] = useState("")
-  const [students, setStudents] = useState<BatchStudent[]>([])
-  const [recipientId, setRecipientId] = useState("all")
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [sending, setSending] = useState(false)
@@ -81,22 +73,10 @@ export function MentorMessagesPage() {
     }
   }
 
-  const loadStudents = async (id: string) => {
-    if (!id) return
-    try {
-      const { data } = await api.get(`/mentor/batches/${id}`)
-      setStudents(((data.data as { students: BatchStudent[] })?.students ?? []))
-    } catch {
-      setStudents([])
-    }
-  }
-
   const handleBatchChange = (value: string) => {
     setBatchId(value)
-    setRecipientId("all")
     setMessages([])
     void loadMessages(value)
-    void loadStudents(value)
   }
 
   const sendMessage = async () => {
@@ -105,7 +85,6 @@ export function MentorMessagesPage() {
     try {
       await api.post(`/mentor/batches/${batchId}/messages`, {
         content: content.trim(),
-        recipientId: recipientId === "all" ? undefined : recipientId,
       })
       setContent("")
       void loadMessages(batchId)
@@ -116,8 +95,6 @@ export function MentorMessagesPage() {
     }
   }
 
-  const selectedStudent = students.find((s) => s.userId === recipientId)
-
   return (
     <div className="space-y-6">
       <PageHeader title="Messages" description="Chat with your batch students." />
@@ -126,8 +103,10 @@ export function MentorMessagesPage() {
         <div className="grid gap-2">
           <Label htmlFor="batch">Batch</Label>
           <Select value={batchId} onValueChange={(v) => handleBatchChange(v ?? "")}>
-            <SelectTrigger id="batch" className="w-full sm:w-64">
-              <SelectValue placeholder="Select batch" />
+            <SelectTrigger id="batch" className="w-full text-sm sm:w-64">
+              <SelectValue className="text-sm" placeholder="Select batch">
+                {(value) => batches.find((batch) => batch.id === value)?.name ?? "Select batch"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {batches.map((b) => (
@@ -138,40 +117,7 @@ export function MentorMessagesPage() {
             </SelectContent>
           </Select>
         </div>
-
-        {batchId && students.length > 0 ? (
-          <div className="grid gap-2">
-            <Label>Send to</Label>
-            <Select value={recipientId} onValueChange={(v) => setRecipientId(v ?? "all")}>
-              <SelectTrigger className="w-full sm:w-56">
-                <SelectValue placeholder="Everyone" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <div className="flex items-center gap-2">
-                    <MessageSquare className="size-3.5" />
-                    Everyone in batch
-                  </div>
-                </SelectItem>
-                {students.map((s) => (
-                  <SelectItem key={s.userId} value={s.userId}>
-                    <div className="flex items-center gap-2">
-                      <User className="size-3.5" />
-                      {fullName(s.user.firstName, s.user.lastName)}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : null}
       </div>
-
-      {error && messages.length === 0 ? (
-        <ErrorState message={error} onRetry={() => batchId && loadMessages(batchId)} />
-      ) : null}
-
-      {loading && messages.length === 0 ? <PageLoader /> : null}
 
       {!batchId ? (
         <EmptyState
@@ -216,9 +162,7 @@ export function MentorMessagesPage() {
                         <p className={cn("text-xs", isMine ? "opacity-70" : "text-muted-foreground")}>
                           {timeAgo(message.createdAt)}
                         </p>
-                        {isPrivate ? (
-                          <Badge variant="outline" className="text-[10px]">Private</Badge>
-                        ) : null}
+                        {isPrivate ? <Badge variant="outline" className="text-[10px]">Private</Badge> : null}
                       </div>
                     </div>
                   </div>
@@ -230,19 +174,21 @@ export function MentorMessagesPage() {
         </Card>
       )}
 
+      {error && messages.length === 0 ? (
+        <ErrorState message={error} onRetry={() => batchId && loadMessages(batchId)} />
+      ) : null}
+
+      {loading && messages.length === 0 ? <PageLoader /> : null}
+
       {batchId ? (
         <div className="flex items-center gap-2">
           <Input
             value={content}
-            placeholder={
-              selectedStudent
-                ? `Message ${fullName(selectedStudent.user.firstName, selectedStudent.user.lastName)}…`
-                : `Message ${batches.find((b) => b.id === batchId)?.name ?? "batch"}…`
-            }
-            onChange={(e) => setContent(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault()
+            placeholder={`Message ${batches.find((batch) => batch.id === batchId)?.name ?? "batch"}…`}
+            onChange={(event) => setContent(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault()
                 void sendMessage()
               }
             }}

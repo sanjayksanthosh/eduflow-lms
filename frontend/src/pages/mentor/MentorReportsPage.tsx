@@ -162,8 +162,10 @@ export function MentorReportsPage() {
             className="placeholder:text-xs sm:w-72"
           />
           <Select value={batchId} onValueChange={(value) => setBatchId(value ?? "all")}>
-            <SelectTrigger className="sm:w-56">
-              <SelectValue placeholder="All batches" />
+            <SelectTrigger className="text-sm sm:w-56">
+              <SelectValue className="text-sm" placeholder="All batches">
+                {(value) => value === "all" ? "All batches" : data?.batches.find((batch) => batch.id === value)?.name ?? "All batches"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All batches</SelectItem>

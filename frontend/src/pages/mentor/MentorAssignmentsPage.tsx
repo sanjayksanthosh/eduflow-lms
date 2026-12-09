@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { CheckCircle2, ClipboardList, FileUp, Loader2, MoreHorizontal, Paperclip, Pencil, Plus, Trash2, Eye, X } from "lucide-react"
+import { CheckCircle2, ClipboardList, FileUp, Loader2, Paperclip, Pencil, Plus, Trash2, Eye, X } from "lucide-react"
 import { toast } from "sonner"
 import { api, getErrorMessage } from "@/lib/api"
 import { PageHeader } from "@/components/shared/PageHeader"
@@ -28,13 +28,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { formatDate, formatDateTime, fullName } from "@/lib/format"
 import type { Assignment } from "@/lib/types"
 
@@ -84,6 +77,11 @@ interface AssignmentDetail extends Assignment {
   submissions: Submission[]
 }
 
+interface BatchStudentCount {
+  id: string
+  _count: { students: number }
+}
+
 const SUBMISSION_STATUS: Record<string, { label: string; className: string }> = {
   SUBMITTED: { label: "Submitted", className: "border-info bg-info-soft text-info dark:text-info" },
   APPROVED: { label: "Approved", className: "border-positive bg-positive-soft text-positive dark:text-positive" },
@@ -92,6 +90,7 @@ const SUBMISSION_STATUS: Record<string, { label: string; className: string }> = 
 
 export function MentorAssignmentsPage() {
   const [assignments, setAssignments] = useState<AssignmentListItem[] | null>(null)
+  const [batchStudentCounts, setBatchStudentCounts] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -115,6 +114,13 @@ export function MentorAssignmentsPage() {
 
   useEffect(() => {
     void load()
+    api
+      .get("/mentor/batches")
+      .then(({ data }) => {
+        const batches = (data.data as BatchStudentCount[]) ?? []
+        setBatchStudentCounts(Object.fromEntries(batches.map((batch) => [batch.id, batch._count.students])))
+      })
+      .catch(() => setBatchStudentCounts({}))
   }, [])
 
   const deleteAssignment = async () => {
@@ -139,6 +145,8 @@ export function MentorAssignmentsPage() {
       </div>
     )
   }
+
+  const selectedAssignment = assignments?.find((assignment) => assignment.id === detailId)
 
   return (
     <div className="space-y-6">
@@ -165,58 +173,60 @@ export function MentorAssignmentsPage() {
         />
       ) : (
         <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {assignments?.map((assignment) => (
-            <Card key={assignment.id} className="transition-colors  hover:border-primary/40 ">
-              <CardContent className="space-y-3 p-6">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="truncate font-medium">{assignment.title}</p>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={<Button variant="ghost" size="icon-sm" aria-label="Actions" />}
-                    >
-                      <MoreHorizontal />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setDetailId(assignment.id)}>
-                        <Eye /> View submissions
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => { setEditing(assignment); setFormOpen(true) }}
-                      >
-                        <Pencil /> Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onClick={() => setDeleting(assignment)}>
-                        <Trash2 /> Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  <Badge variant="outline">{assignment.batch.name}</Badge>
-                  {assignment.course ? (
-                    <Badge variant="secondary">{assignment.course.title}</Badge>
-                  ) : null}
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
-                  <span>Due {formatDate(assignment.dueDate)}</span>
-                  <span>{assignment._count.submissions} submissions</span>
-                </div>
-                {assignment.attachmentUrl ? (
-                  <a
-                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                    href={assignment.attachmentUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
+          {assignments?.map((assignment) => {
+            const totalStudents = batchStudentCounts[assignment.batchId] ?? 0
+            const submittedCount = Math.min(assignment._count.submissions, totalStudents)
+            const progress = totalStudents ? Math.round((submittedCount / totalStudents) * 100) : 0
+            return (
+              <Card key={assignment.id} className="transition-colors hover:border-primary/40">
+                <CardContent className="space-y-3 p-5">
+                  <button
+                    type="button"
+                    className="block w-full space-y-3 text-left"
+                    onClick={() => setDetailId(assignment.id)}
+                    aria-label={`View ${assignment.title} details`}
                   >
-                    <Paperclip className="size-3.5" />
-                    {assignment.attachmentName ?? "Attachment"}
-                  </a>
-                ) : null}
-              </CardContent>
-            </Card>
-          ))}
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="line-clamp-2 font-medium">{assignment.title}</p>
+                      <Badge variant="outline" className="shrink-0">{assignment.status}</Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      <Badge variant="outline">{assignment.batch.name}</Badge>
+                      {assignment.course ? <Badge variant="secondary">{assignment.course.title}</Badge> : null}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
+                      <span>Due {formatDate(assignment.dueDate)}</span>
+                      <span>{totalStudents ? `${submittedCount}/${totalStudents} submitted` : `${assignment._count.submissions} submissions`}</span>
+                    </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${assignment.title} submission progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                        <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+                    </div>
+                  </button>
+                  {assignment.attachmentUrl ? (
+                    <a
+                      className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                      href={assignment.attachmentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Paperclip className="size-3.5" />{assignment.attachmentName ?? "Attachment"}
+                    </a>
+                  ) : null}
+                  <div className="flex flex-nowrap items-center gap-2 border-t pt-3">
+                    <Button size="icon-sm" variant="outline" aria-label="Edit assignment" title="Edit" onClick={() => { setEditing(assignment); setFormOpen(true) }}>
+                      <Pencil />
+                    </Button>
+                    <Button size="icon-sm" variant="outline" className="text-destructive hover:text-destructive" aria-label="Delete assignment" title="Delete" onClick={() => setDeleting(assignment)}>
+                      <Trash2 />
+                    </Button>
+                    <Button size="sm" className="min-w-0 flex-1 whitespace-nowrap px-2" onClick={() => setDetailId(assignment.id)}>
+                      <Eye /> Submissions
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
       )}
 
@@ -227,7 +237,12 @@ export function MentorAssignmentsPage() {
         onSaved={load}
       />
 
-      <SubmissionsDialog assignmentId={detailId} onClose={() => setDetailId(null)} onSaved={load} />
+      <SubmissionsDialog
+        assignmentId={detailId}
+        totalStudents={selectedAssignment ? batchStudentCounts[selectedAssignment.batchId] ?? 0 : 0}
+        onClose={() => setDetailId(null)}
+        onSaved={load}
+      />
 
       <ConfirmDialog
         open={Boolean(deleting)}
@@ -376,8 +391,10 @@ function AssignmentFormDialog({ open, onOpenChange, assignment, onSaved }: Assig
             <div className="space-y-2">
               <Label htmlFor="batch">Batch</Label>
               <Select value={batchId} onValueChange={(v) => setBatchId(v ?? "")}>
-                <SelectTrigger id="batch">
-                  <SelectValue placeholder="Select batch" />
+                <SelectTrigger id="batch" className="text-sm">
+                  <SelectValue className="text-sm" placeholder="Select batch">
+                    {(value) => batches.find((batch) => batch.id === value)?.name ?? "Select batch"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {batches.map((b) => (
@@ -504,11 +521,12 @@ function AssignmentFormDialog({ open, onOpenChange, assignment, onSaved }: Assig
 
 interface SubmissionsDialogProps {
   assignmentId: string | null
+  totalStudents: number
   onClose: () => void
   onSaved: () => void
 }
 
-function SubmissionsDialog({ assignmentId, onClose, onSaved }: SubmissionsDialogProps) {
+function SubmissionsDialog({ assignmentId, totalStudents, onClose, onSaved }: SubmissionsDialogProps) {
   const [detail, setDetail] = useState<AssignmentDetail | null>(null)
   const [loading, setLoading] = useState(false)
   const [grading, setGrading] = useState<Submission | null>(null)
@@ -537,6 +555,8 @@ function SubmissionsDialog({ assignmentId, onClose, onSaved }: SubmissionsDialog
 
   const statusLabel = (status: string) => SUBMISSION_STATUS[status]?.label ?? status
   const statusClass = (status: string) => SUBMISSION_STATUS[status]?.className ?? ""
+  const submittedCount = detail?.submissions.filter((submission) => submission.status !== "PENDING").length ?? 0
+  const submissionProgress = totalStudents > 0 ? Math.min(100, Math.round((submittedCount / totalStudents) * 100)) : 0
 
   return (
     <Dialog open={Boolean(assignmentId)} onOpenChange={(open) => { if (!open) onClose() }}>
@@ -549,11 +569,43 @@ function SubmissionsDialog({ assignmentId, onClose, onSaved }: SubmissionsDialog
         {loading ? (
           <p className="py-8 text-center text-sm text-muted-foreground">Loading…</p>
         ) : detail ? (
-          detail.submissions.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              No submissions yet.
-            </p>
-          ) : (
+          <div className="space-y-5">
+            <section className="space-y-3 rounded-xl border p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline">{detail.batch.name}</Badge>
+                {detail.course ? <Badge variant="secondary">{detail.course.title}</Badge> : null}
+              </div>
+              <p className="text-sm text-muted-foreground">{detail.description || "No description provided."}</p>
+              {detail.instructions ? (
+                <div>
+                  <p className="text-xs font-medium">Instructions</p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{detail.instructions}</p>
+                </div>
+              ) : null}
+              <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                <span>Due {formatDate(detail.dueDate)}</span>
+                <span>Max marks: {detail.maxMarks}</span>
+                <span>{detail.lateSubmissionAllowed ? "Late submissions allowed" : "Late submissions not allowed"}</span>
+                <span>{detail.status}</span>
+              </div>
+              {detail.attachmentUrl ? (
+                <a className="inline-flex items-center gap-1 text-sm text-primary hover:underline" href={detail.attachmentUrl} target="_blank" rel="noreferrer">
+                  <Paperclip className="size-3.5" />{detail.attachmentName ?? "Attachment"}
+                </a>
+              ) : null}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground">Submission progress</span>
+                  <strong>{totalStudents > 0 ? `${submittedCount} of ${totalStudents} students` : `${submittedCount} submitted`}</strong>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Assignment submission progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={submissionProgress}>
+                  <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${submissionProgress}%` }} />
+                </div>
+              </div>
+            </section>
+            {detail.submissions.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">No submissions yet.</p>
+            ) : (
             <ul className="divide-y">
               {detail.submissions.map((submission) => (
                 <li key={submission.id} className="py-3">
@@ -599,7 +651,8 @@ function SubmissionsDialog({ assignmentId, onClose, onSaved }: SubmissionsDialog
                 </li>
               ))}
             </ul>
-          )
+            )}
+          </div>
         ) : null}
       </DialogContent>
 

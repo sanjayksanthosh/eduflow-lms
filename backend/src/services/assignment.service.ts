@@ -196,7 +196,10 @@ export const submitAssignment = async (
 ) => {
   const assignment = await prisma.assignment.findUnique({
     where: { id: assignmentId },
-    include: { batch: { select: { students: { select: { id: true } } } } },
+    include: {
+      batch: { select: { name: true, students: { select: { id: true } } } },
+      mentor: { select: { userId: true } },
+    },
   });
   if (!assignment) throw ApiError.notFound('Assignment not found.');
 
@@ -220,6 +223,19 @@ export const submitAssignment = async (
     where: { assignmentId, studentId },
   });
 
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { user: { select: { firstName: true, lastName: true } } },
+  });
+  const notifyMentor = (resubmitted: boolean) =>
+    createNotification({
+      userId: assignment.mentor.userId,
+      title: resubmitted ? 'Assignment resubmitted' : 'New assignment submission',
+      body: `${student?.user.firstName ?? 'A student'} ${student?.user.lastName ?? ''} submitted "${assignment.title}" for ${assignment.batch.name}.`.trim(),
+      type: 'ASSIGNMENT_SUBMITTED',
+      link: '/mentor/assignments',
+    });
+
   const data = {
     content: input.content,
     fileUrl: input.file?.url,
@@ -231,10 +247,12 @@ export const submitAssignment = async (
   };
 
   if (existing) {
-    return prisma.assignmentSubmission.update({
+    const updated = await prisma.assignmentSubmission.update({
       where: { id: existing.id },
       data,
     });
+    await notifyMentor(true);
+    return updated;
   }
 
   await logActivity({
@@ -243,9 +261,11 @@ export const submitAssignment = async (
     action: `Submitted assignment "${assignment.title}"`,
   });
 
-  return prisma.assignmentSubmission.create({
+  const submission = await prisma.assignmentSubmission.create({
     data: { ...data, assignmentId, studentId },
   });
+  await notifyMentor(false);
+  return submission;
 };
 
 export const studentAssignments = async (studentId: string) => {

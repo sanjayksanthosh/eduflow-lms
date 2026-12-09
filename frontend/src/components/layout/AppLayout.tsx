@@ -19,6 +19,10 @@ export function AppLayout() {
   const location = useLocation()
 
   const entries = (NAV_ITEMS[user?.role ?? "ADMIN"] ?? []).filter((entry) => {
+    if (user?.role === "MENTOR") {
+      if ("section" in entry) return entry.section !== "Analytics"
+      return entry.to !== "/mentor/reports"
+    }
     if (user?.role !== "ADMIN") return true
     if ("section" in entry) return entry.section !== "Analytics"
     return entry.to !== "/admin/reports" && entry.to !== "/admin/activity" && entry.to !== "/admin/settings"

@@ -26,6 +26,49 @@ export const getDashboard = asyncHandler(async (req: Request, res: Response) => 
   res.json({ success: true, data: await dashboardService.mentorDashboard(mentorId) });
 });
 
+// ---------------- Notifications ----------------
+export const getNotifications = asyncHandler(async (req: Request, res: Response) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
+  const where = { recipientId: req.user!.id };
+  const [total, notifications, unread] = await Promise.all([
+    prisma.notification.count({ where }),
+    prisma.notification.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.notification.count({ where: { ...where, isRead: false } }),
+  ]);
+
+  res.json({
+    success: true,
+    data: notifications,
+    meta: { page, limit, total, totalPages: Math.ceil(total / limit) || 1, unread },
+  });
+});
+
+export const markNotificationRead = asyncHandler(async (req: Request, res: Response) => {
+  const notification = await prisma.notification.findFirst({
+    where: { id: req.params.id, recipientId: req.user!.id },
+  });
+  if (!notification) throw ApiError.notFound('Notification not found.');
+  const updated = await prisma.notification.update({
+    where: { id: notification.id },
+    data: { isRead: true },
+  });
+  res.json({ success: true, data: updated });
+});
+
+export const markAllNotificationsRead = asyncHandler(async (req: Request, res: Response) => {
+  await prisma.notification.updateMany({
+    where: { recipientId: req.user!.id, isRead: false },
+    data: { isRead: true },
+  });
+  res.json({ success: true, message: 'All notifications marked as read.' });
+});
+
 // ---------------- Batches ----------------
 export const listBatches = asyncHandler(async (req: Request, res: Response) => {
   const mentorId = requireMentorId(req);

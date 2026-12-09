@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Users, BookOpen, ClipboardList } from "lucide-react"
+import { Users, BookOpen, ClipboardList, Filter } from "lucide-react"
 import { toast } from "sonner"
 import { api, getErrorMessage } from "@/lib/api"
 import { PageHeader } from "@/components/shared/PageHeader"
@@ -10,6 +10,13 @@ import { EmptyState } from "@/components/shared/EmptyState"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { StudentLessonsDialog } from "@/components/mentor/StudentLessonsDialog"
 import {
@@ -33,11 +40,19 @@ interface MentorBatch {
   _count: { students: number; assignments: number }
 }
 
+interface BatchProgress {
+  batch: string
+  course: string
+  progressPercent: number
+}
+
 export function MentorBatchesPage() {
   const [batches, setBatches] = useState<MentorBatch[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState("")
+  const [statusFilter, setStatusFilter] = useState("ALL")
+  const [progressData, setProgressData] = useState<BatchProgress[]>([])
   const [detailId, setDetailId] = useState<string | null>(null)
   const [lessonTarget, setLessonTarget] = useState<{
     studentId: string
@@ -60,10 +75,17 @@ export function MentorBatchesPage() {
 
   useEffect(() => {
     void load()
+    api
+      .get("/mentor/dashboard")
+      .then(({ data }) => setProgressData((data.data?.progressData as BatchProgress[]) ?? []))
+      .catch(() => setProgressData([]))
   }, [])
 
   const filteredBatches = batches?.filter((batch) =>
-    `${batch.name} ${batch.code} ${batch.course.title}`.toLowerCase().includes(search.trim().toLowerCase())
+    `${batch.name} ${batch.code} ${batch.course.title}`.toLowerCase().includes(search.trim().toLowerCase()) &&
+    (statusFilter === "ALL" ||
+      (statusFilter === "ACTIVE" && ["ACTIVE", "ONGOING"].includes(batch.status.toUpperCase())) ||
+      batch.status.toUpperCase() === statusFilter)
   ) ?? []
 
   if (loading && !batches) return <PageLoader />
@@ -87,6 +109,20 @@ export function MentorBatchesPage() {
           placeholder="Search name, code or course…"
           className="w-full sm:w-72"
         />
+        <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value ?? "ALL")}>
+          <SelectTrigger className="w-full text-sm sm:w-48" aria-label="Filter batches by status">
+            <Filter className="size-4 text-muted-foreground" />
+            <SelectValue className="text-sm" placeholder="Filter status">
+              {(value) => value === "ALL" ? "All statuses" : value === "ACTIVE" ? "Active / ongoing" : value === "COMPLETED" ? "Completed" : "Archived"}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All statuses</SelectItem>
+            <SelectItem value="ACTIVE">Active / ongoing</SelectItem>
+            <SelectItem value="COMPLETED">Completed</SelectItem>
+            <SelectItem value="ARCHIVED">Archived</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {batches && batches.length === 0 ? (
@@ -104,24 +140,26 @@ export function MentorBatchesPage() {
       ) : (
         <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredBatches.map((batch) => (
-            <Card key={batch.id} className="transition-colors  hover:border-primary/40 ">
-              <CardContent className="space-y-4 p-6">
+            <Card key={batch.id} className="rounded-3xl border bg-card shadow-sm transition hover:border-primary/40 hover:shadow-md">
+              <CardContent className="space-y-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div
-                      className="flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-accent-foreground"
+                      className="flex size-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-accent-foreground"
                       style={{ background: batch.course.color ?? "var(--color-accent)" }}
                     >
                       {batch.code.slice(0, 3).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{batch.name}</p>
+                      <p className="line-clamp-2 font-medium">{batch.name}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {batch.course.title}
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline">{batch.status}</Badge>
+                  <Badge variant="outline" className="shrink-0 rounded-full">
+                    {batch.status.toUpperCase() === "COMPLETED" ? "Complete" : batch.status.toUpperCase() === "ARCHIVED" ? "Archived" : "Ongoing"}
+                  </Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
@@ -131,11 +169,24 @@ export function MentorBatchesPage() {
                     <ClipboardList className="size-4" /> {batch._count.assignments} assignments
                   </div>
                 </div>
+                {(() => {
+                  const progress = progressData.find((row) => row.batch === batch.name && row.course === batch.course.title)?.progressPercent ?? 0
+                  return (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>Progress</span><span>{progress}%</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${batch.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+                        <span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+                      </div>
+                    </div>
+                  )
+                })()}
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-muted-foreground">
                     {batch.startDate ? `Starts ${formatDate(batch.startDate)}` : "No start date"}
                   </span>
-                  <Button variant="outline" size="sm" onClick={() => setDetailId(batch.id)}>
+                  <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setDetailId(batch.id)}>
                     View students
                   </Button>
                 </div>
