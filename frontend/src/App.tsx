@@ -10,6 +10,7 @@ import { AdminStudentDetailPage } from "@/pages/admin/AdminStudentDetailPage"
 import { AdminMentorsPage } from "@/pages/admin/AdminMentorsPage"
 import { AdminBatchesPage } from "@/pages/admin/AdminBatchesPage"
 import { AdminCoursesPage } from "@/pages/admin/AdminCoursesPage"
+import { AdminNotificationsPage } from "@/pages/admin/AdminNotificationsPage"
 import { AdminFeesPage } from "@/pages/admin/AdminFeesPage"
 import { AdminAnnouncementsPage } from "@/pages/admin/AdminAnnouncementsPage"
 import { AdminActivityLogsPage } from "@/pages/admin/AdminActivityLogsPage"
@@ -18,6 +19,7 @@ import { MentorDashboardPage } from "@/pages/mentor/MentorDashboardPage"
 import { MentorBatchesPage } from "@/pages/mentor/MentorBatchesPage"
 import { MentorAttendancePage } from "@/pages/mentor/MentorAttendancePage"
 import { MentorAssignmentsPage } from "@/pages/mentor/MentorAssignmentsPage"
+import { MentorNotificationsPage } from "@/pages/mentor/MentorNotificationsPage"
 import { MentorAnnouncementsPage } from "@/pages/mentor/MentorAnnouncementsPage"
 import { MentorMessagesPage } from "@/pages/mentor/MentorMessagesPage"
 import { StudentDashboardPage } from "@/pages/student/StudentDashboardPage"
@@ -54,6 +56,7 @@ export default function App() {
             <Route path="/admin/mentors" element={<AdminMentorsPage />} />
             <Route path="/admin/batches" element={<AdminBatchesPage />} />
             <Route path="/admin/courses" element={<AdminCoursesPage />} />
+            <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
             <Route path="/admin/fees" element={<AdminFeesPage />} />
             <Route
               path="/admin/announcements"
@@ -70,6 +73,10 @@ export default function App() {
             <Route path="/mentor/batches" element={<MentorBatchesPage />} />
             <Route path="/mentor/attendance" element={<MentorAttendancePage />} />
             <Route path="/mentor/assignments" element={<MentorAssignmentsPage />} />
+            <Route
+              path="/mentor/notifications"
+              element={<MentorNotificationsPage />}
+            />
             <Route
               path="/mentor/announcements"
               element={<MentorAnnouncementsPage />}

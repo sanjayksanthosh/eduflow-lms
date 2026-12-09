@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/admin_repository.dart';
+import '../../viewmodels/admin_home_view_model.dart';
 
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({
@@ -26,44 +27,40 @@ class AdminHomeScreen extends StatefulWidget {
 }
 
 class _AdminHomeScreenState extends State<AdminHomeScreen> {
-  Future<AdminDashboard>? _future;
+  late final AdminHomeViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.repo.dashboard();
+    _vm = AdminHomeViewModel(widget.repo);
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.dashboard();
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   void _navigate(AppSection section) => widget.onNavigate?.call(section);
 
   Future<void> _refresh() async {
-    final future = widget.repo.dashboard();
-    setState(() {
-      _future = future;
-    });
-    try {
-      await future;
-    } on Object {
-      // FutureBuilder renders the error; the refresh gesture is complete.
-    }
+    await _vm.reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<AdminDashboard>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final vm = _vm;
+        if (vm.loading) {
           return const LoadingView();
         }
-        if (snapshot.hasError) {
-          return ErrorView(snapshot.error, onRetry: _reload);
+        if (vm.hasError) {
+          return ErrorView(vm.error, onRetry: _vm.load);
         }
-        final data = snapshot.data!;
+        final data = vm.dashboard!;
         final growth = data.growthValues.length > 1
             ? data.growthValues
             : const <double>[0, 0];
@@ -322,7 +319,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 SectionHeader(
                   'Recent activity',
-                  onTap: _reload,
+                  onTap: _vm.reload,
                   actionLabel: 'Refresh',
                 ),
                 SoftCard(
@@ -489,7 +486,7 @@ class _ActivityRow extends StatelessWidget {
         style: AppTextStyles.bodyStrong.copyWith(fontSize: 13.5),
       ),
       subtitle: Text(
-        notice.content.isEmpty ? 'EduFlow' : notice.content,
+        notice.content.isEmpty ? '' : notice.content,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppTextStyles.caption.copyWith(fontSize: 11.5),

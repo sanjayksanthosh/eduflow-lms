@@ -85,7 +85,10 @@ const options: swaggerJsdoc.Options = {
           type: 'object',
           required: ['status'],
           properties: {
-            status: { type: 'string', enum: ['ACTIVE', 'ON_HOLD', 'DISCONTINUED', 'SUSPENDED', 'INACTIVE'] },
+            status: {
+              type: 'string',
+              enum: ['ACTIVE', 'ON_HOLD', 'DISCONTINUED', 'SUSPENDED', 'INACTIVE'],
+            },
           },
         },
         AssignBatchRequest: {
@@ -135,15 +138,45 @@ const options: swaggerJsdoc.Options = {
         BatchIdParam: { name: 'batchId', in: 'path', required: true, schema: { type: 'string' } },
         CourseIdParam: { name: 'courseId', in: 'path', required: true, schema: { type: 'string' } },
         ModuleIdParam: { name: 'moduleId', in: 'path', required: true, schema: { type: 'string' } },
-        StudentIdParam: { name: 'studentId', in: 'path', required: true, schema: { type: 'string' } },
-        SubmissionIdParam: { name: 'submissionId', in: 'path', required: true, schema: { type: 'string' } },
+        StudentIdParam: {
+          name: 'studentId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string' },
+        },
+        SubmissionIdParam: {
+          name: 'submissionId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string' },
+        },
         LessonIdParam: { name: 'lessonId', in: 'path', required: true, schema: { type: 'string' } },
       },
       responses: {
-        Unauthorized: { description: 'Missing or invalid authentication', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
-        Forbidden: { description: 'Insufficient role/permissions', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
-        NotFound: { description: 'Resource not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
-        ValidationError: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        Unauthorized: {
+          description: 'Missing or invalid authentication',
+          content: {
+            'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+          },
+        },
+        Forbidden: {
+          description: 'Insufficient role/permissions',
+          content: {
+            'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+          },
+        },
+        NotFound: {
+          description: 'Resource not found',
+          content: {
+            'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+          },
+        },
+        ValidationError: {
+          description: 'Validation failed',
+          content: {
+            'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } },
+          },
+        },
       },
     },
     security: [{ bearerAuth: [] }],

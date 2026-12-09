@@ -62,7 +62,9 @@ export const authenticate = asyncHandler(
         throw ApiError.forbidden('Your account is on hold. Contact the administrator.');
       }
       if (user.status === USER_STATUS.DISCONTINUED) {
-        throw ApiError.forbidden('Your enrolment has been discontinued. Contact the administrator.');
+        throw ApiError.forbidden(
+          'Your enrolment has been discontinued. Contact the administrator.'
+        );
       }
       if (user.status === USER_STATUS.SUSPENDED) {
         throw ApiError.forbidden('Your account has been suspended. Contact the administrator.');

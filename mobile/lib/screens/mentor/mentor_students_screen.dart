@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
+import '../../viewmodels/mentor_students_view_model.dart';
 import 'mentor_student_detail_screen.dart';
 
 class MentorStudentsScreen extends StatefulWidget {
@@ -18,148 +19,147 @@ class MentorStudentsScreen extends StatefulWidget {
 
 class _MentorStudentsScreenState extends State<MentorStudentsScreen> {
   final _search = TextEditingController();
-  Future<MentorReport>? _future;
+  late final MentorStudentsViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _reload();
+    _vm = MentorStudentsViewModel(widget.repo);
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.report();
-  });
+  @override
+  void dispose() {
+    _search.dispose();
+    _vm.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ScreenPadding(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PageHero(
-            eyebrow: 'Your learners',
-            title: 'Students',
-            subtitle: 'Search your batches and open only what you need.',
-          ),
-          TextField(
-            controller: _search,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'Search name, email or admission number',
-              prefixIcon: Icon(Icons.search_rounded),
-              isDense: true,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Expanded(
-            child: FutureBuilder<MentorReport>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const LoadingView(message: 'Loading students…');
-                }
-                if (snapshot.hasError) {
-                  return ErrorView(snapshot.error, onRetry: _reload);
-                }
-                final query = _search.text.trim().toLowerCase();
-                final students = snapshot.data!.students
-                    .where(
-                      (student) =>
-                          query.isEmpty ||
-                          student.name.toLowerCase().contains(query) ||
-                          student.email.toLowerCase().contains(query) ||
-                          student.admissionNumber.toLowerCase().contains(query),
-                    )
-                    .toList();
-                if (students.isEmpty) {
-                  return EmptyView(
-                    query.isEmpty ? 'No students found' : 'No matches',
-                    message: query.isEmpty
-                        ? 'Students assigned to your batches appear here.'
-                        : 'Try a different name, email or admission number.',
-                    icon: Icons.school_outlined,
-                  );
-                }
-                return RefreshIndicator(
-                  color: AppColors.accent,
-                  backgroundColor: AppColors.surface,
-                  onRefresh: () async => _reload(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    itemCount: students.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final student = students[index];
-                      final attendance = student.stats.attendancePercent;
-                      return SoftCard(
-                        padding: const EdgeInsets.all(14),
-                        onTap: () => _openSummary(student),
-                        child: Row(
-                          children: [
-                            Avatar(student.name, radius: 23),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final vm = _vm;
+        final query = vm.query.trim().toLowerCase();
+        final students = vm.students;
+        return ScreenPadding(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHero(
+                eyebrow: 'Your learners',
+                title: 'Students',
+                subtitle: 'Search your batches and open only what you need.',
+              ),
+              TextField(
+                controller: _search,
+                onChanged: _vm.setQuery,
+                decoration: const InputDecoration(
+                  hintText: 'Search name, email or admission number',
+                  prefixIcon: Icon(Icons.search_rounded),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Expanded(
+                child: vm.loading
+                    ? const LoadingView(message: 'Loading students…')
+                    : vm.hasError
+                    ? ErrorView(vm.error, onRetry: _vm.load)
+                    : students.isEmpty
+                    ? EmptyView(
+                        query.isEmpty ? 'No students found' : 'No matches',
+                        message: query.isEmpty
+                            ? 'Students assigned to your batches appear here.'
+                            : 'Try a different name, email or admission number.',
+                        icon: Icons.school_outlined,
+                      )
+                    : RefreshIndicator(
+                        color: AppColors.accent,
+                        backgroundColor: AppColors.surface,
+                        onRefresh: () async => _vm.reload(),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          itemCount: students.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final student = students[index];
+                            final attendance =
+                                student.stats.attendancePercent;
+                            return SoftCard(
+                              padding: const EdgeInsets.all(14),
+                              onTap: () async {
+                                await _openSummary(student);
+                                if (mounted) _vm.reload();
+                              },
+                              child: Row(
                                 children: [
-                                  Text(
-                                    student.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.bodyStrong.copyWith(
-                                      fontSize: 14,
+                                  Avatar(student.name, radius: 23),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          student.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.bodyStrong
+                                              .copyWith(fontSize: 14),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${student.batchName ?? 'No batch'} · '
+                                          '${student.admissionNumber}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.caption
+                                              .copyWith(fontSize: 11.5),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: ProgressLine(
+                                                attendance,
+                                                height: 5,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              '$attendance%',
+                                              style: AppTextStyles.caption
+                                                  .copyWith(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: AppColors.accent,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${student.batchName ?? 'No batch'} · '
-                                    '${student.admissionNumber}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.caption.copyWith(
-                                      fontSize: 11.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: ProgressLine(
-                                          attendance,
-                                          height: 5,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        '$attendance%',
-                                        style: AppTextStyles.caption.copyWith(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.accent,
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(width: 6),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: AppColors.muted,
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              size: 18,
-                              color: AppColors.muted,
-                            ),
-                          ],
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+                      ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

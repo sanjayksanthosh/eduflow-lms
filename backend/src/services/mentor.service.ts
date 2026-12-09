@@ -164,6 +164,7 @@ export const updateMentor = async (mentorId: string, input: Record<string, unkno
       firstName: (nameData.firstName ?? input.firstName) as string | undefined,
       lastName: ('lastName' in nameData ? nameData.lastName : input.lastName) as string | undefined,
       phone: input.phone as string | undefined,
+      status: input.status as string | undefined,
     },
   });
 

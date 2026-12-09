@@ -1,7 +1,7 @@
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
 import { getPagination } from '../utils/pagination';
-import { createNotification } from './notification.service';
+import { createNotification, notifyMany } from './notification.service';
 import { logActivity } from './activity.service';
 import { ACTIVITY_TYPE } from '../constants/enums';
 
@@ -52,7 +52,10 @@ export const assignmentList = async (query: Record<string, unknown>) => {
 export const createAssignment = async (input: Record<string, unknown>, mentorId: string) => {
   const batch = await prisma.batch.findUnique({
     where: { id: input.batchId as string },
-    include: { students: { select: { userId: true } } },
+    include: {
+      students: { select: { userId: true, user: { select: { firstName: true, lastName: true } } } },
+      mentor: { select: { userId: true } },
+    },
   });
   if (!batch) throw ApiError.notFound('Batch not found.');
 
@@ -73,17 +76,24 @@ export const createAssignment = async (input: Record<string, unknown>, mentorId:
     },
   });
 
-  await Promise.all(
-    batch.students.map((s) =>
-      createNotification({
-        userId: s.userId,
-        title: 'New assignment available',
-        body: `"${assignment.title}" was published to ${batch.name}. Due ${assignment.dueDate.toLocaleDateString()}.`,
-        type: 'ASSIGNMENT_REMINDER',
-        link: '/assignments',
-      })
-    )
-  );
+  // Notify the mentor and every enrolled student about the new assignment.
+  // Links are stored without a leading slash and get the recipient's role
+  // prefix applied when the notification is created (e.g. /student/assignments).
+  const recipients: string[] = [];
+  for (const student of batch.students) {
+    recipients.push(student.userId);
+  }
+  if (batch.mentor?.userId) {
+    recipients.push(batch.mentor.userId);
+  }
+
+  await notifyMany(recipients, {
+    title: 'New assignment',
+    body: `"${assignment.title}" was published in ${batch.name}. Due ${assignment.dueDate.toLocaleDateString()}.`,
+    type: 'ASSIGNMENT',
+    link: '/assignments',
+    sendMail: true,
+  });
 
   await logActivity({
     userId: undefined,
@@ -231,9 +241,10 @@ export const submitAssignment = async (
     createNotification({
       userId: assignment.mentor.userId,
       title: resubmitted ? 'Assignment resubmitted' : 'New assignment submission',
-      body: `${student?.user.firstName ?? 'A student'} ${student?.user.lastName ?? ''} submitted "${assignment.title}" for ${assignment.batch.name}.`.trim(),
+      body: `${student?.user.firstName ?? 'A student'} ${student?.user.lastName ?? ''} submitted "${assignment.title}" for ${assignment.batch.name}${isLate ? ' (late)' : ''}.`.trim(),
       type: 'ASSIGNMENT_SUBMITTED',
       link: '/mentor/assignments',
+      sendMail: true,
     });
 
   const data = {

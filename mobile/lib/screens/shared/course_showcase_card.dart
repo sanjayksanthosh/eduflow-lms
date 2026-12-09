@@ -171,7 +171,9 @@ class CourseShowcaseCard extends StatelessWidget {
                           ),
                         ] else
                           _CardAction(
-                            label: interestSent ? 'Interest sent' : "I'm interested",
+                            label: interestSent
+                                ? 'Interest sent'
+                                : "I'm interested",
                             icon: interestSent
                                 ? Icons.check_circle_outline_rounded
                                 : Icons.favorite_border_rounded,
@@ -211,10 +213,7 @@ class _PreviewBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            accent,
-            Color.lerp(accent, Colors.black, 0.38) ?? accent,
-          ],
+          colors: [accent, Color.lerp(accent, Colors.black, 0.38) ?? accent],
         ),
       ),
     );
@@ -348,11 +347,7 @@ class _PreviewBanner extends StatelessWidget {
 }
 
 class _GlassPill extends StatelessWidget {
-  const _GlassPill({
-    required this.text,
-    this.icon,
-    this.tint = Colors.white,
-  });
+  const _GlassPill({required this.text, this.icon, this.tint = Colors.white});
 
   final String text;
   final IconData? icon;
@@ -452,10 +447,7 @@ class _Meta extends StatelessWidget {
       children: [
         Icon(icon, size: 12.5, color: AppColors.muted),
         const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppTextStyles.caption.copyWith(fontSize: 10.5),
-        ),
+        Text(label, style: AppTextStyles.caption.copyWith(fontSize: 10.5)),
       ],
     );
   }

@@ -3,9 +3,7 @@ import { normalizeVideoUrl } from './videoUrl';
 
 describe('normalizeVideoUrl', () => {
   it('converts a Google Drive share link to a preview URL', () => {
-    const result = normalizeVideoUrl(
-      'https://drive.google.com/file/d/1AbC123_xY/view?usp=sharing'
-    );
+    const result = normalizeVideoUrl('https://drive.google.com/file/d/1AbC123_xY/view?usp=sharing');
     expect(result).toEqual({
       url: 'https://drive.google.com/file/d/1AbC123_xY/preview',
       provider: 'GOOGLE_DRIVE',

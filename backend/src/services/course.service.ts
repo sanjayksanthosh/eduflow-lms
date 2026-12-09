@@ -146,8 +146,7 @@ export const exploreForStudent = async (studentId: string) => {
       moduleCount: course.modules.length,
       lessonCount: lessons.length,
       totalLessons: lessons.length,
-      completedLessons: lessons.filter((lesson) => completedLessonIds.has(lesson.id))
-        .length,
+      completedLessons: lessons.filter((lesson) => completedLessonIds.has(lesson.id)).length,
       enrolledStudents: enrollmentCounts[index] ?? 0,
       isEnrolled: enrolledCourseIds.has(course.id),
     };

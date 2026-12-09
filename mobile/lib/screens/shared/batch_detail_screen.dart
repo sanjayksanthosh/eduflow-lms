@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
+import '../../viewmodels/batch_detail_view_model.dart';
 
 /// A real pushed page for batch details. It shows a compact summary first and
 /// only reveals the full roll call when the learner asks for it.
@@ -31,19 +32,23 @@ class BatchDetailScreen extends StatefulWidget {
 }
 
 class _BatchDetailScreenState extends State<BatchDetailScreen> {
-  Future<BatchDetail>? _future;
-  bool _showAllStudents = false;
-  bool _deleting = false;
+  late final BatchDetailViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.detail();
+    _vm = BatchDetailViewModel(
+      loadDetail: widget.detail,
+      onDelete: widget.onDelete,
+    );
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.detail();
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   Future<void> _assignStudents(List<StudentRow> existing) async {
     final callback = widget.onAssignStudents;
@@ -66,7 +71,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
   }
 
   Future<void> _confirmDelete() async {
-    if (_deleting) return;
+    if (_vm.deleting) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -88,14 +93,12 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
       ),
     );
     if (confirmed != true) return;
-    setState(() => _deleting = true);
-    try {
-      await widget.onDelete?.call();
-      if (mounted) Navigator.pop(context, 'deleted');
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
-    } finally {
-      if (mounted) setState(() => _deleting = false);
+    final ok = await _vm.delete();
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context, 'deleted');
+    } else {
+      AppFeedback.error(context, _vm.error);
     }
   }
 
@@ -104,20 +107,18 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
     return Scaffold(
       body: BlushBackground(
         child: SafeArea(
-          child: FutureBuilder<BatchDetail>(
-            future: _future,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+          child: ListenableBuilder(
+            listenable: _vm,
+            builder: (context, _) {
+              if (_vm.loading) {
                 return const LoadingView(message: 'Opening batch…');
               }
-              if (snapshot.hasError) {
-                return ErrorView(snapshot.error, onRetry: _reload);
+              if (_vm.hasError && _vm.detail == null) {
+                return ErrorView(_vm.error, onRetry: _vm.load);
               }
-              final detail = snapshot.data!;
-              final students = detail.students;
-              final visible = _showAllStudents
-                  ? students
-                  : students.take(4).toList();
+              final detail = _vm.detail!;
+              final students = _vm.students;
+              final visible = _vm.visible;
               return Column(
                 children: [
                   Padding(
@@ -138,7 +139,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                         if (widget.canManage && widget.onDelete != null)
                           IconButton(
                             tooltip: 'Delete batch',
-                            onPressed: _deleting ? null : _confirmDelete,
+                            onPressed: _vm.deleting ? null : _confirmDelete,
                             icon: const Icon(
                               Icons.delete_outline_rounded,
                               color: AppColors.negative,
@@ -151,7 +152,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                     child: RefreshIndicator(
                       color: AppColors.accent,
                       backgroundColor: AppColors.surface,
-                      onRefresh: () async => _reload(),
+                      onRefresh: _vm.load,
                       child: ScreenPadding(
                         child: ListView(
                           children: [
@@ -161,10 +162,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                                 gradient: const LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  colors: [
-                                    AppColors.accent,
-                                    AppColors.accent2,
-                                  ],
+                                  colors: [AppColors.accent, AppColors.accent2],
                                 ),
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.hero,
@@ -270,7 +268,8 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                                   if (widget.canManage &&
                                       widget.onAssignStudents != null)
                                     TextButton.icon(
-                                      onPressed: () => _assignStudents(students),
+                                      onPressed: () =>
+                                          _assignStudents(students),
                                       icon: const Icon(
                                         Icons.person_add_alt_1_rounded,
                                         size: 16,
@@ -279,12 +278,9 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                                     ),
                                   if (students.length > 4)
                                     TextButton(
-                                      onPressed: () => setState(
-                                        () => _showAllStudents =
-                                            !_showAllStudents,
-                                      ),
+                                      onPressed: _vm.toggleStudents,
                                       child: Text(
-                                        _showAllStudents
+                                        _vm.showAllStudents
                                             ? 'Show less'
                                             : 'View all',
                                       ),
@@ -297,8 +293,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                               child: students.isEmpty
                                   ? const EmptyView(
                                       'No students assigned',
-                                      message:
-                                          'Assign students from the admin workspace.',
+                                      message: 'Assign students from the admin workspace.',
                                       icon: Icons.people_outline,
                                       compact: true,
                                     )
@@ -367,8 +362,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                             if (widget.canManage) ...[
                               const SizedBox(height: AppSpacing.lg),
                               OutlinedButton.icon(
-                                onPressed: () =>
-                                    Navigator.pop(context, 'edit'),
+                                onPressed: () => Navigator.pop(context, 'edit'),
                                 icon: const Icon(Icons.edit_outlined),
                                 label: const Text('Edit batch'),
                               ),

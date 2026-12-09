@@ -356,9 +356,7 @@ function AssignmentFormDialog({ open, onOpenChange, assignment, onSaved }: Assig
         batchId,
         ...(attachment
           ? { attachmentUrl: attachment.url, attachmentName: attachment.name }
-          : isEdit
-            ? { attachmentUrl: "", attachmentName: "" }
-            : {}),
+          : {}),
       }
       if (isEdit) {
         await api.patch(`/mentor/assignments/${assignment!.id}`, payload)

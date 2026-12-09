@@ -169,6 +169,8 @@ model Course {
   description String?
   thumbnail   String?
   color       String   @default("#6366f1")
+  fees        Float?
+  duration    String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

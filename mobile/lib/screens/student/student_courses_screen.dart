@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/student_repository.dart';
+import '../../viewmodels/student_courses_view_model.dart';
 import '../shared/course_showcase_card.dart';
 import 'student_course_detail_screen.dart';
 import 'student_course_preview_screen.dart';
@@ -22,18 +23,20 @@ class StudentCoursesScreen extends StatefulWidget {
 }
 
 class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
-  Future<List<Course>>? _future;
-  final Set<String> _interestedCourses = <String>{};
+  late final StudentCoursesViewModel _vm;
 
   @override
   void initState() {
     super.initState();
-    _reload();
+    _vm = StudentCoursesViewModel(widget.repo);
+    _vm.load();
   }
 
-  void _reload() => setState(() {
-    _future = widget.repo.exploreCourses();
-  });
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   Future<void> _openCourse(Course course) async {
     if (course.isEnrolled) {
@@ -42,6 +45,7 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
           child: StudentCourseDetailScreen(
             repo: widget.repo,
             courseId: course.id,
+            isEnrolledHint: true,
           ),
         ),
       );
@@ -56,36 +60,36 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
         ),
       );
     }
-    if (mounted) _reload();
+    if (mounted) _vm.reload();
   }
 
   Future<void> _expressInterest(Course course) async {
-    try {
-      final result = await widget.repo.expressCourseInterest(course.id);
-      if (!mounted) return;
-      setState(() => _interestedCourses.add(course.id));
+    final message = await _vm.expressInterest(course);
+    if (!mounted) return;
+    if (_vm.hasError) {
+      AppFeedback.error(context, _vm.error);
+    } else {
       AppFeedback.success(
         context,
-        result.message ?? 'Your interest has been sent to the admin.',
+        message ?? 'Your interest has been sent to the admin.',
       );
-    } on Object catch (error) {
-      if (mounted) AppFeedback.error(context, error);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Course>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final vm = _vm;
+        if (vm.loading) {
           return const LoadingView(message: 'Loading course catalogue…');
         }
-        if (snapshot.hasError) {
-          return ErrorView(snapshot.error, onRetry: _reload);
+        if (vm.hasError) {
+          return ErrorView(vm.error, onRetry: _vm.load);
         }
 
-        final courses = snapshot.data ?? const <Course>[];
+        final courses = vm.courses;
         final enrolled = courses.where((course) => course.isEnrolled).toList();
         final average = enrolled.isEmpty
             ? 0
@@ -97,7 +101,7 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
           child: RefreshIndicator(
             color: AppColors.accent,
             backgroundColor: AppColors.surface,
-            onRefresh: () async => _reload(),
+            onRefresh: () async => _vm.reload(),
             child: ListView(
               children: [
                 Entrance(
@@ -105,7 +109,7 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
                     eyebrow: 'Course catalogue',
                     title: 'Explore courses',
                     subtitle:
-                        'Browse everything EduFlow offers, then tell the admin '
+                        'Browse everything available, then tell the admin '
                         'which course interests you.',
                     action: PillTag(
                       '${courses.length} available',
@@ -173,38 +177,85 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
+                if (enrolled.isNotEmpty) ...[
+                  SectionHeader(
+                    'Your courses',
+                    subtitle: 'Courses you are enrolled in',
+                    onTap: _vm.reload,
+                    actionLabel: 'Refresh',
+                  ),
+                  for (var i = 0; i < enrolled.length; i++) ...[
+                    Entrance(
+                      delay: 80 + (i.clamp(0, 5) * 35),
+                      child: CourseShowcaseCard(
+                        course: enrolled[i],
+                        interestSent: _vm.interestedCourses.contains(
+                          enrolled[i].id,
+                        ),
+                        onTap: () => _openCourse(enrolled[i]),
+                        onInterest: () => _expressInterest(enrolled[i]),
+                      ),
+                    ),
+                    if (i != enrolled.length - 1)
+                      const SizedBox(height: AppSpacing.md),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 SectionHeader(
                   'Featured courses',
                   subtitle: courses.isEmpty
                       ? 'The catalogue is being prepared'
-                      : 'All courses currently open for interest',
-                  onTap: _reload,
+                      : 'Other courses available to explore',
+                  onTap: enrolled.isEmpty ? _vm.reload : null,
                   actionLabel: 'Refresh',
                 ),
-                if (courses.isEmpty)
+                if (courses.where((c) => !c.isEnrolled).isEmpty &&
+                    enrolled.isEmpty)
                   const EmptyView(
                     'No courses available yet',
                     message: 'The admin will publish the catalogue soon.',
                     icon: Icons.menu_book_outlined,
                   )
-                else
-                  for (var i = 0; i < courses.length; i++) ...[
-                    Entrance(
-                      delay: 80 + (i.clamp(0, 5) * 35),
-                      child: CourseShowcaseCard(
-                        course: courses[i],
-                        interestSent: _interestedCourses.contains(
-                          courses[i].id,
-                        ),
-                        onTap: () => _openCourse(courses[i]),
-                        onInterest: courses[i].isEnrolled
-                            ? null
-                            : () => _expressInterest(courses[i]),
-                      ),
+                else if (courses.where((c) => !c.isEnrolled).isEmpty)
+                  const EmptyView(
+                    'No more courses to explore',
+                    message: 'You are enrolled in all available courses.',
+                    icon: Icons.menu_book_outlined,
+                    compact: true,
+                  )
+                else ...[
+                  for (
+                    var i = 0;
+                    i < courses.where((c) => !c.isEnrolled).toList().length;
+                    i++
+                  )
+                    Builder(
+                      builder: (context) {
+                        final featured = courses
+                            .where((c) => !c.isEnrolled)
+                            .toList();
+                        final course = featured[i];
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            bottom: i == featured.length - 1
+                                ? 0
+                                : AppSpacing.md,
+                          ),
+                          child: Entrance(
+                            delay: 80 + (i.clamp(0, 5) * 35),
+                            child: CourseShowcaseCard(
+                              course: course,
+                              interestSent: _vm.interestedCourses.contains(
+                                course.id,
+                              ),
+                              onTap: () => _openCourse(course),
+                              onInterest: () => _expressInterest(course),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    if (i != courses.length - 1)
-                      const SizedBox(height: AppSpacing.md),
-                  ],
+                ],
                 const SizedBox(height: AppSpacing.xl),
               ],
             ),

@@ -154,9 +154,7 @@ class _TrendPainter extends CustomPainter {
 
     if (values.length < 2) return;
 
-    final points = [
-      for (var i = 0; i < values.length; i++) point(i),
-    ];
+    final points = [for (var i = 0; i < values.length; i++) point(i)];
 
     final path = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 0; i < points.length - 1; i++) {
@@ -186,19 +184,14 @@ class _TrendPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0.22),
-            color.withValues(alpha: 0),
-          ],
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
         ).createShader(Rect.fromLTWH(0, 0, size.width, chartHeight)),
     );
 
     // Animated stroke reveal.
     if (progress < 1) {
       canvas.save();
-      canvas.clipRect(
-        Rect.fromLTWH(0, 0, size.width * progress, size.height),
-      );
+      canvas.clipRect(Rect.fromLTWH(0, 0, size.width * progress, size.height));
     }
     canvas.drawPath(
       path,
@@ -408,9 +401,7 @@ class DonutLegend extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  sum <= 0
-                      ? '0%'
-                      : Fmt.percent(segment.value * 100 / sum),
+                  sum <= 0 ? '0%' : Fmt.percent(segment.value * 100 / sum),
                   style: AppTextStyles.bodyStrong.copyWith(fontSize: 12),
                 ),
               ],

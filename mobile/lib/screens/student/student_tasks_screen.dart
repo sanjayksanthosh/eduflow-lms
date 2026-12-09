@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/student_repository.dart';
+import '../../viewmodels/student_tasks_view_model.dart';
 import 'student_assignment_detail_screen.dart';
 
 class StudentTasksScreen extends StatefulWidget {
@@ -19,33 +20,21 @@ class StudentTasksScreen extends StatefulWidget {
 
 class _StudentTasksScreenState extends State<StudentTasksScreen>
     with SingleTickerProviderStateMixin {
-  static const _pageSize = 5;
-
   late final TabController _tabs;
-  Future<List<Assignment>>? _assignments;
-  Future<List<Notice>>? _notices;
-  int _visibleAssignments = _pageSize;
-  int _visibleNotices = _pageSize;
+  late final StudentTasksViewModel _vm;
 
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
-    _reload();
-  }
-
-  void _reload() {
-    setState(() {
-      _assignments = widget.repo.assignments();
-      _notices = widget.repo.announcements();
-      _visibleAssignments = _pageSize;
-      _visibleNotices = _pageSize;
-    });
+    _vm = StudentTasksViewModel(widget.repo);
+    _vm.load();
   }
 
   @override
   void dispose() {
     _tabs.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
@@ -70,7 +59,7 @@ class _StudentTasksScreenState extends State<StudentTasksScreen>
         ),
       ),
     );
-    if (saved == true && mounted) _reload();
+    if (saved == true && mounted) _vm.reload();
   }
 
   @override
@@ -116,16 +105,17 @@ class _StudentTasksScreenState extends State<StudentTasksScreen>
           child: TabBarView(
             controller: _tabs,
             children: [
-              FutureBuilder<List<Assignment>>(
-                future: _assignments,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              ListenableBuilder(
+                listenable: _vm,
+                builder: (context, _) {
+                  final vm = _vm;
+                  if (vm.loading) {
                     return const LoadingView(message: 'Loading assignments…');
                   }
-                  if (snapshot.hasError) {
-                    return ErrorView(snapshot.error, onRetry: _reload);
+                  if (vm.hasError) {
+                    return ErrorView(vm.error, onRetry: _vm.load);
                   }
-                  final all = snapshot.data ?? const <Assignment>[];
+                  final all = vm.assignments;
                   if (all.isEmpty) {
                     return const EmptyView(
                       'No assignments yet',
@@ -133,11 +123,11 @@ class _StudentTasksScreenState extends State<StudentTasksScreen>
                       icon: Icons.assignment_outlined,
                     );
                   }
-                  final visible = all.take(_visibleAssignments).toList();
+                  final visible = all.take(vm.visibleAssignments).toList();
                   return RefreshIndicator(
                     color: AppColors.accent,
                     backgroundColor: AppColors.surface,
-                    onRefresh: () async => _reload(),
+                    onRefresh: () async => _vm.reload(),
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                       children: [
@@ -152,34 +142,27 @@ class _StudentTasksScreenState extends State<StudentTasksScreen>
                           if (i != visible.length - 1)
                             const SizedBox(height: 10),
                         ],
-                        if (all.length > _pageSize)
+                        if (all.length > StudentTasksViewModel.pageSize)
                           _moreButton(
-                            expanded: _visibleAssignments >= all.length,
-                            onPressed: () => setState(() {
-                              _visibleAssignments =
-                                  _visibleAssignments >= all.length
-                                  ? _pageSize
-                                  : (_visibleAssignments + _pageSize).clamp(
-                                      _pageSize,
-                                      all.length,
-                                    );
-                            }),
+                            expanded: vm.visibleAssignments >= all.length,
+                            onPressed: _vm.loadMoreAssignments,
                           ),
                       ],
                     ),
                   );
                 },
               ),
-              FutureBuilder<List<Notice>>(
-                future: _notices,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              ListenableBuilder(
+                listenable: _vm,
+                builder: (context, _) {
+                  final vm = _vm;
+                  if (vm.loading) {
                     return const LoadingView(message: 'Loading notices…');
                   }
-                  if (snapshot.hasError) {
-                    return ErrorView(snapshot.error, onRetry: _reload);
+                  if (vm.hasError) {
+                    return ErrorView(vm.error, onRetry: _vm.load);
                   }
-                  final all = snapshot.data ?? const <Notice>[];
+                  final all = vm.notices;
                   if (all.isEmpty) {
                     return const EmptyView(
                       'No notices yet',
@@ -187,11 +170,11 @@ class _StudentTasksScreenState extends State<StudentTasksScreen>
                       icon: Icons.campaign_outlined,
                     );
                   }
-                  final visible = all.take(_visibleNotices).toList();
+                  final visible = all.take(vm.visibleNotices).toList();
                   return RefreshIndicator(
                     color: AppColors.accent,
                     backgroundColor: AppColors.surface,
-                    onRefresh: () async => _reload(),
+                    onRefresh: () async => _vm.reload(),
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                       children: [
@@ -203,17 +186,10 @@ class _StudentTasksScreenState extends State<StudentTasksScreen>
                           if (i != visible.length - 1)
                             const SizedBox(height: 10),
                         ],
-                        if (all.length > _pageSize)
+                        if (all.length > StudentTasksViewModel.pageSize)
                           _moreButton(
-                            expanded: _visibleNotices >= all.length,
-                            onPressed: () => setState(() {
-                              _visibleNotices = _visibleNotices >= all.length
-                                  ? _pageSize
-                                  : (_visibleNotices + _pageSize).clamp(
-                                      _pageSize,
-                                      all.length,
-                                    );
-                            }),
+                            expanded: vm.visibleNotices >= all.length,
+                            onPressed: _vm.loadMoreNotices,
                           ),
                       ],
                     ),
@@ -351,7 +327,7 @@ class _NoticeCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${notice.author ?? 'EduFlow'} · '
+                      '${notice.author ?? ''}${notice.author != null ? ' · ' : ''}'
                       '${Fmt.relative(notice.createdAt)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

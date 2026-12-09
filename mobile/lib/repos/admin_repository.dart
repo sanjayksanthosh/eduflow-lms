@@ -65,17 +65,21 @@ class AdminRepository implements NotificationsRepository {
     String? reference,
     String? note,
     DateTime? paidAt,
-  }) =>
-      _api.post('/admin/students/$id/payments', {
-        'amount': amount,
-        'method': method,
-        'reference': ?reference,
-        'note': ?note,
-        'paidAt': ?paidAt?.toIso8601String(),
-      });
+  }) => _api.post('/admin/students/$id/payments', {
+    'amount': amount,
+    'method': method,
+    'reference': ?reference,
+    'note': ?note,
+    'paidAt': ?paidAt?.toIso8601String(),
+  });
 
-  Future<void> setStudentModuleAccess(String id, String moduleId, bool allowed) =>
-      _api.put('/admin/students/$id/modules/$moduleId/access', {'allowed': allowed});
+  Future<void> setStudentModuleAccess(
+    String id,
+    String moduleId,
+    bool allowed,
+  ) => _api.put('/admin/students/$id/modules/$moduleId/access', {
+    'allowed': allowed,
+  });
 
   Future<void> resetStudentModuleAccess(String id, String moduleId) =>
       _api.delete('/admin/students/$id/modules/$moduleId/access');
@@ -125,6 +129,37 @@ class AdminRepository implements NotificationsRepository {
 
   Future<void> deleteBatch(String id) => _api.delete('/admin/batches/$id');
 
+  Future<void> createCourse(Map<String, dynamic> payload) =>
+      _api.post('/admin/courses', payload);
+
+  Future<void> updateCourse(String id, Map<String, dynamic> payload) =>
+      _api.patch('/admin/courses/$id', payload);
+
+  Future<void> deleteCourse(String id) => _api.delete('/admin/courses/$id');
+
+  Future<Map<String, dynamic>> getCourseDetail(String id) async {
+    final result = await _api.get('/admin/courses/$id');
+    return asMap(result.data);
+  }
+
+  Future<void> createModule(String courseId, Map<String, dynamic> payload) =>
+      _api.post('/admin/courses/$courseId/modules', payload);
+
+  Future<void> updateModule(String moduleId, Map<String, dynamic> payload) =>
+      _api.patch('/admin/modules/$moduleId', payload);
+
+  Future<void> deleteModule(String moduleId) =>
+      _api.delete('/admin/modules/$moduleId');
+
+  Future<void> createLesson(String moduleId, Map<String, dynamic> payload) =>
+      _api.post('/admin/modules/$moduleId/lessons', payload);
+
+  Future<void> updateLesson(String lessonId, Map<String, dynamic> payload) =>
+      _api.patch('/admin/lessons/$lessonId', payload);
+
+  Future<void> deleteLesson(String lessonId) =>
+      _api.delete('/admin/lessons/$lessonId');
+
   Future<void> assignStudents(String batchId, List<String> studentIds) =>
       _api.post('/admin/batches/$batchId/students', {'studentIds': studentIds});
 
@@ -139,6 +174,11 @@ class AdminRepository implements NotificationsRepository {
             courseId: asString(item['id']),
             title: asString(item['title']),
             percent: 0,
+            color: item['color'] as String?,
+            code: item['code'] as String?,
+            description: item['description'] as String?,
+            fees: item['fees'] == null ? null : (item['fees'] as num).toDouble(),
+            duration: item['duration'] as String?,
           ),
         )
         .toList();

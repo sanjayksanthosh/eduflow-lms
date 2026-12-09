@@ -103,18 +103,10 @@ abstract final class AppRadius {
 
 abstract final class AppShadows {
   static const soft = [
-    BoxShadow(
-      color: Color(0x14141414),
-      blurRadius: 26,
-      offset: Offset(0, 10),
-    ),
+    BoxShadow(color: Color(0x14141414), blurRadius: 26, offset: Offset(0, 10)),
   ];
   static const lifted = [
-    BoxShadow(
-      color: Color(0x1E1E1E1E),
-      blurRadius: 34,
-      offset: Offset(0, 16),
-    ),
+    BoxShadow(color: Color(0x1E1E1E1E), blurRadius: 34, offset: Offset(0, 16)),
   ];
 }
 

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as admin from '../controllers/admin.controller';
 import { authenticate, authorize } from '../middleware/auth';
 import { validate } from '../middleware/validate';
-import { uploadImage, upload, uploadVideo } from '../middleware/upload';
+import { uploadImage, upload, uploadVideo, uploadAny } from '../middleware/upload';
 import {
   createStudentSchema,
   updateStudentSchema,
@@ -295,7 +295,11 @@ router.get('/students/:id/payments', admin.listPayments);
  *         $ref: '#/components/responses/Forbidden'
  */
 router.get('/students/:id/modules/access', admin.listStudentModuleAccess);
-router.put('/students/:id/modules/access', validate(bulkModuleAccessSchema), admin.bulkSetStudentModuleAccess);
+router.put(
+  '/students/:id/modules/access',
+  validate(bulkModuleAccessSchema),
+  admin.bulkSetStudentModuleAccess
+);
 router.put(
   '/students/:id/modules/:moduleId/access',
   validate(moduleAccessSchema),
@@ -530,6 +534,9 @@ router.post('/batches/:id/students', validate(batchStudentsSchema), admin.assign
  *         $ref: '#/components/responses/Forbidden'
  */
 router.delete('/batches/:id/students/:studentId', admin.removeStudent);
+
+router.get('/batches/:batchId/messages', admin.listBatchMessages);
+router.post('/batches/:batchId/messages', admin.sendBatchMessage);
 
 // ---------------- Courses ----------------
 /**
@@ -775,6 +782,8 @@ router.post('/lessons/:id/file', upload.single('file'), admin.uploadLessonFile);
  *         $ref: '#/components/responses/Forbidden'
  */
 router.post('/lessons/:id/video', uploadVideo.single('video'), admin.uploadLessonFile);
+
+router.post('/chat/attachment', uploadAny.single('file'), admin.uploadChatAttachment);
 
 // ---------------- Attendance ----------------
 /**

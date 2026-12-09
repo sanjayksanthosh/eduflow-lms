@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
 import '../../core/feedback.dart';
 import '../../core/format.dart';
-import '../../core/session.dart';
+import '../../viewmodels/auth_view_model.dart';
+import '../../viewmodels/profile_view_model.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
+import '../../screens/shell.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.user});
@@ -20,7 +21,24 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool _signingOut = false;
+  late final ProfileViewModel _vm;
+
+  @override
+  void initState() {
+    super.initState();
+    _vm = ProfileViewModel(
+      studentRepo: widget.user.role == 'STUDENT'
+          ? context.read<RepositoriesBundle>().student
+          : null,
+    );
+    _vm.loadReport();
+  }
+
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +48,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           PageHero(
             eyebrow: 'Your account',
             title: 'Profile',
-            subtitle: 'Personal details, security and session settings.',
+            subtitle: widget.user.role == 'STUDENT'
+                ? 'Your full report, details, and account settings.'
+                : 'Personal details, security and session settings.',
           ),
           Container(
             padding: const EdgeInsets.all(20),
@@ -126,6 +146,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
+          if (widget.user.role == 'STUDENT') ...[
+            const SizedBox(height: AppSpacing.lg),
+            const SectionHeader('Your report'),
+            _buildStudentReport(context),
+          ],
           const SizedBox(height: AppSpacing.lg),
           const SectionHeader('Account details'),
           SoftCard(
@@ -154,65 +179,246 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SectionHeader('Settings'),
           SoftCard(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const IconBadge(
-                    icon: Icons.lock_outline_rounded,
-                    color: AppColors.accent,
-                    tint: AppColors.accentSoft,
-                    size: 38,
-                  ),
-                  title: const Text('Change password'),
-                  subtitle: const Text('Requires your current password'),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: AppColors.muted,
-                  ),
-                  onTap: () => _showChangePassword(),
-                ),
-                if (!kReleaseMode) ...[
-                  const Divider(height: 1),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                children: [
                   ListTile(
                     leading: const IconBadge(
-                      icon: Icons.dns_outlined,
-                      color: AppColors.chartBlue,
-                      tint: AppColors.infoSoft,
+                      icon: Icons.lock_outline_rounded,
+                      color: AppColors.accent,
+                      tint: AppColors.accentSoft,
                       size: 38,
                     ),
-                    title: const Text('Server URL'),
-                    subtitle: Text(context.read<Session>().api.baseUrl),
+                    title: const Text('Change password'),
+                    subtitle: const Text('Requires your current password'),
                     trailing: const Icon(
                       Icons.chevron_right_rounded,
                       size: 18,
                       color: AppColors.muted,
                     ),
-                    onTap: () => _showServerDialog(),
+                    onTap: () => _showChangePassword(),
                   ),
+                  if (!kReleaseMode) ...[
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const IconBadge(
+                        icon: Icons.dns_outlined,
+                        color: AppColors.chartBlue,
+                        tint: AppColors.infoSoft,
+                        size: 38,
+                      ),
+                      title: const Text('Server URL'),
+                      subtitle: Text(context.read<AuthViewModel>().serverUrl),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: AppColors.muted,
+                      ),
+                      onTap: () => _showServerDialog(),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          OutlinedButton.icon(
-            onPressed: _signingOut ? null : _confirmSignOut,
-            icon: const Icon(Icons.logout_rounded),
-            label: Text(_signingOut ? 'Signing out…' : 'Sign out'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.negative,
-              side: const BorderSide(color: AppColors.negativeSoft),
+          ListenableBuilder(
+            listenable: _vm,
+            builder: (context, _) => OutlinedButton.icon(
+              onPressed: _vm.signingOut ? null : _confirmSignOut,
+              icon: const Icon(Icons.logout_rounded),
+              label: Text(_vm.signingOut ? 'Signing out…' : 'Sign out'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.negative,
+                side: const BorderSide(color: AppColors.negativeSoft),
+              ),
             ),
           ),
           const SizedBox(height: 10),
           Center(
             child: Text(
-              'EduFlow LMS · ${Fmt.date(DateTime.now())}',
+              Fmt.date(DateTime.now()),
               style: AppTextStyles.caption.copyWith(fontSize: 10.5),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStudentReport(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        if (_vm.loading) {
+          return const SoftCard(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: InlineLoader(message: 'Loading your report…'),
+            ),
+          );
+        }
+        if (_vm.hasError) {
+          return SoftCard(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ErrorView(_vm.error, onRetry: _vm.loadReport),
+            ),
+          );
+        }
+        final d = _vm.report;
+        if (d == null) {
+          return const SoftCard(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('No report data available.'),
+            ),
+          );
+        }
+        final stats = d.stats;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SoftCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (d.batchName != null || d.courseTitle != null) ...[
+                    if (d.courseTitle != null)
+                      Text(d.courseTitle!, style: AppTextStyles.bodyStrong),
+                    if (d.batchName != null)
+                      Text(
+                        'Batch: ${d.batchName}',
+                        style: AppTextStyles.caption,
+                      ),
+                    const SizedBox(height: 12),
+                  ],
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      _reportStatChip(
+                        label: 'Attendance',
+                        value: '${stats.attendancePercent}%',
+                      ),
+                      _reportStatChip(
+                        label: 'Course progress',
+                        value: '${stats.courseProgress}%',
+                      ),
+                      _reportStatChip(
+                        label: 'Submitted',
+                        value: '${stats.assignmentsSubmitted}',
+                      ),
+                      _reportStatChip(
+                        label: 'Avg marks',
+                        value: '${stats.averageMarks}',
+                      ),
+                      _reportStatChip(
+                        label: 'Upcoming tasks',
+                        value: '${stats.upcomingAssignments}',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (d.courseProgress.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              const SectionHeader('Course progress'),
+              SoftCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    for (final cp in d.courseProgress) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(cp.title, style: AppTextStyles.body),
+                          ),
+                          Text(
+                            '${cp.percent}%',
+                            style: AppTextStyles.bodyStrong,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(
+                        value: (cp.percent.clamp(0, 100)) / 100,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            if (d.marks.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              const SectionHeader('Latest marks'),
+              SoftCard(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    children: [
+                      for (final m in d.marks.take(5)) ...[
+                        ListTile(
+                          dense: true,
+                          title: Text(
+                            m.assignmentTitle ?? 'Assignment',
+                            style: AppTextStyles.body,
+                          ),
+                          subtitle: Text(
+                            m.status,
+                            style: AppTextStyles.caption,
+                          ),
+                          trailing: Text(
+                            m.marks != null && m.maxMarks != null
+                                ? '${m.marks}/${m.maxMarks}'
+                                : (m.marks?.toString() ?? '-'),
+                            style: AppTextStyles.bodyStrong,
+                          ),
+                        ),
+                        const Divider(height: 1),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (d.assignments.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              const SectionHeader('Upcoming assignments'),
+              SoftCard(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    children: [
+                      for (final a in d.assignments.take(5)) ...[
+                        ListTile(
+                          dense: true,
+                          title: Text(a.title, style: AppTextStyles.body),
+                          subtitle: Text(
+                            a.courseTitle ?? '',
+                            style: AppTextStyles.caption,
+                          ),
+                          trailing: Text(
+                            a.dueDate != null ? Fmt.date(a.dueDate) : '-',
+                            style: AppTextStyles.caption,
+                          ),
+                        ),
+                        const Divider(height: 1),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 
@@ -234,7 +440,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _confirmSignOut() async {
-    if (_signingOut || !mounted) return;
+    if (_vm.signingOut || !mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -253,9 +459,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _signingOut = true);
+    _vm.setSigningOut(true);
     try {
-      await context.read<Session>().signOut();
+      await context.read<AuthViewModel>().signOut();
     } on Object catch (error) {
       if (mounted) {
         AppFeedback.error(
@@ -265,14 +471,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _signingOut = false);
+      if (mounted) _vm.setSigningOut(false);
     }
   }
 
   Future<void> _showChangePassword() async {
     final current = TextEditingController();
     final next = TextEditingController();
-    final session = context.read<Session>();
+    final auth = context.read<AuthViewModel>();
     var busy = false;
     bool? changed;
     try {
@@ -332,22 +538,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           return;
                         }
                         setDialogState(() => busy = true);
-                        try {
-                          await session.api.post('/auth/change-password', {
-                            'currentPassword': currentPassword,
-                            'newPassword': newPassword,
-                          });
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext, true);
-                          }
-                        } on ApiException catch (error) {
-                          if (dialogContext.mounted) {
-                            _showError(dialogContext, error.message);
-                          }
-                        } finally {
-                          if (dialogContext.mounted) {
-                            setDialogState(() => busy = false);
-                          }
+                        final ok = await auth.changePassword(
+                          currentPassword,
+                          newPassword,
+                        );
+                        if (!dialogContext.mounted) return;
+                        setDialogState(() => busy = false);
+                        if (ok) {
+                          Navigator.pop(dialogContext, true);
+                        } else {
+                          _showError(
+                            dialogContext,
+                            auth.error ?? 'Could not change the password.',
+                          );
                         }
                       },
                 child: Text(busy ? 'Updating…' : 'Update'),
@@ -365,12 +568,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context,
       'Password changed. Sign in again to continue.',
     );
-    await session.signOut();
+    await auth.signOut();
+  }
+
+  Widget _reportStatChip({required String label, required String value}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.accentSoft,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: AppTextStyles.caption),
+          const SizedBox(height: 4),
+          Text(value, style: AppTextStyles.bodyStrong),
+        ],
+      ),
+    );
   }
 
   Future<void> _showServerDialog() async {
-    final session = context.read<Session>();
-    final controller = TextEditingController(text: session.api.baseUrl);
+    final auth = context.read<AuthViewModel>();
+    final controller = TextEditingController(text: auth.serverUrl);
     var busy = false;
     String? errorText;
     bool? saved;
@@ -434,22 +657,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         );
                         if (confirmed != true || !dialogContext.mounted) return;
                         setDialogState(() => busy = true);
-                        try {
-                          await session.api.setBaseUrl(url);
-                          if (dialogContext.mounted) {
-                            Navigator.pop(dialogContext, true);
-                          }
-                        } on Object catch (error) {
-                          if (dialogContext.mounted) {
-                            _showError(
-                              dialogContext,
-                              'Could not save server URL: $error',
-                            );
-                          }
-                        } finally {
-                          if (dialogContext.mounted) {
-                            setDialogState(() => busy = false);
-                          }
+                        final ok = await auth.updateServerUrl(url);
+                        if (!dialogContext.mounted) return;
+                        setDialogState(() => busy = false);
+                        if (ok) {
+                          Navigator.pop(dialogContext, true);
+                        } else {
+                          _showError(
+                            dialogContext,
+                            auth.error ?? 'Could not save server URL.',
+                          );
                         }
                       },
                 child: Text(busy ? 'Saving…' : 'Save'),
@@ -463,6 +680,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     if (saved != true || !mounted) return;
     AppFeedback.success(context, 'Server updated. Sign in again to continue.');
-    await session.signOut();
+    await auth.signOut();
   }
 }

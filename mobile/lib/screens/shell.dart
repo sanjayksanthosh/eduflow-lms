@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../repos/admin_repository.dart';
 import '../repos/mentor_repository.dart';
 import '../repos/student_repository.dart';
+import '../viewmodels/shell_view_model.dart';
 import 'admin/admin_batches_screen.dart';
 import 'admin/admin_home_screen.dart';
 import 'admin/admin_students_screen.dart';
@@ -25,7 +26,7 @@ import 'shared/batch_detail_screen.dart';
 import 'shared/notifications_sheet.dart';
 import 'shared/profile_screen.dart';
 import 'student/student_attendance_screen.dart';
-import 'student/student_courses_screen.dart';
+import 'student/student_batch_detail_screen.dart';
 import 'student/student_fees_screen.dart';
 import 'student/student_home_screen.dart';
 import 'student/student_tasks_screen.dart';
@@ -49,41 +50,29 @@ class _Tab {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
-  int _batchShellTab = 0;
-  int _notificationVersion = 0;
-  int _assignmentVersion = 0;
   late final PageController _pageController;
+  late final ShellViewModel _vm;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: 0);
+    _vm = ShellViewModel(
+      user: widget.user,
+      mentorRepo: context.read<RepositoriesBundle>().mentor,
+    );
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _vm.dispose();
     super.dispose();
   }
 
   void _goToSection(AppSection section) {
-    final sections = _sectionsFor(widget.user.role);
-    var index = sections.indexOf(section);
-
-    // Admin has no standalone Courses tab; it lives in the Batches workspace.
-    if (section == AppSection.courses && widget.user.role == 'ADMIN') {
-      _batchShellTab = 2;
-      index = sections.indexOf(AppSection.batches);
-    }
+    final index = _vm.goToSection(section);
     if (index < 0) return;
-
-    setState(() {
-      _index = index;
-      if (section == AppSection.batches && widget.user.role == 'ADMIN') {
-        _batchShellTab = 0;
-      }
-    });
     if (AppMotion.reduced(context)) {
       _pageController.jumpToPage(index);
     } else {
@@ -92,37 +81,6 @@ class _AppShellState extends State<AppShell> {
         duration: AppMotion.normal,
         curve: AppMotion.curve,
       );
-    }
-  }
-
-  List<AppSection> _sectionsFor(String role) {
-    switch (role) {
-      case 'ADMIN':
-        return const [
-          AppSection.overview,
-          AppSection.students,
-          AppSection.mentors,
-          AppSection.batches,
-          AppSection.profile,
-        ];
-      case 'MENTOR':
-        return const [
-          AppSection.overview,
-          AppSection.batches,
-          AppSection.students,
-          AppSection.attendance,
-          AppSection.tasks,
-          AppSection.profile,
-        ];
-      default:
-        return const [
-          AppSection.overview,
-          AppSection.courses,
-          AppSection.tasks,
-          AppSection.attendance,
-          AppSection.fees,
-          AppSection.profile,
-        ];
     }
   }
 
@@ -158,9 +116,9 @@ class _AppShellState extends State<AppShell> {
             'Batches',
             AppIcons.layers,
             AdminBatchesScreen(
-              key: ValueKey('admin-batches-$_batchShellTab'),
+              key: ValueKey('admin-batches-${_vm.batchShellTab}'),
               repo: repositories.admin,
-              initialTab: _batchShellTab,
+              initialTab: _vm.batchShellTab,
             ),
           ),
           _Tab(
@@ -210,7 +168,7 @@ class _AppShellState extends State<AppShell> {
             AppIcons.tasks,
             MentorTasksScreen(
               repo: repositories.mentor,
-              refreshToken: _assignmentVersion,
+              refreshToken: _vm.assignmentVersion,
             ),
           ),
           _Tab(
@@ -231,14 +189,14 @@ class _AppShellState extends State<AppShell> {
               repo: repositories.student,
               onNavigate: _goToSection,
               onOpenNotifications: _openNotifications,
-              notificationVersion: _notificationVersion,
+              notificationVersion: _vm.notificationVersion,
             ),
           ),
           _Tab(
-            AppSection.courses,
-            'Courses',
-            AppIcons.book,
-            StudentCoursesScreen(repo: repositories.student),
+            AppSection.batches,
+            'My Batch',
+            AppIcons.layers,
+            StudentBatchDetailScreen(repo: repositories.student),
           ),
           _Tab(
             AppSection.tasks,
@@ -269,31 +227,13 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _openMentorBatch(String batchId) async {
-    final repo = context.read<RepositoriesBundle>().mentor;
-    final batches = await repo.batches();
+    final placeholder = await _vm.mentorBatch(batchId);
     if (!mounted) return;
-    final matches = batches.where((batch) => batch.id == batchId).toList();
-    final placeholder = matches.isEmpty
-        ? BatchRow(
-            id: batchId,
-            name: 'Batch',
-            code: '',
-            courseTitle: '',
-            status: 'ACTIVE',
-            studentCount: 0,
-            mentorName: null,
-          )
-        : matches.first;
     await Navigator.of(context).push(
       AppPageRoute(
         child: BatchDetailScreen(
           batch: placeholder,
-          detail: () async {
-            final detail = await repo.batchDetail(batchId);
-            return detail.copyWith(
-              mentorName: detail.mentorName ?? placeholder.mentorName,
-            );
-          },
+          detail: () => _vm.mentorBatchDetail(batchId, placeholder),
         ),
       ),
     );
@@ -319,7 +259,7 @@ class _AppShellState extends State<AppShell> {
       ),
     );
     if (saved == true && mounted) {
-      setState(() => _assignmentVersion++);
+      _vm.bumpAssignments();
       _goToSection(AppSection.tasks);
     }
   }
@@ -330,7 +270,18 @@ class _AppShellState extends State<AppShell> {
       context,
       repo: repositories.student,
       onChanged: () {
-        if (mounted) setState(() => _notificationVersion++);
+        if (mounted) _vm.bumpNotifications();
+      },
+    );
+  }
+
+  Future<void> _openMentorNotifications() async {
+    final repositories = context.read<RepositoriesBundle>();
+    await showNotificationsSheet(
+      context,
+      repo: repositories.mentor,
+      onChanged: () {
+        if (mounted) _vm.bumpNotifications();
       },
     );
   }
@@ -341,66 +292,58 @@ class _AppShellState extends State<AppShell> {
       context,
       repo: repositories.admin,
       onChanged: () {
-        if (mounted) setState(() => _notificationVersion++);
+        if (mounted) _vm.bumpNotifications();
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final tabs = _tabsFor(widget.user);
-    final safeIndex = _index.clamp(0, tabs.length - 1);
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final tabs = _tabsFor(widget.user);
+        final safeIndex = _vm.index.clamp(0, tabs.length - 1);
 
-    return Scaffold(
-      body: Container(
-        color: Colors.white,
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              _ShellHeader(
-                user: widget.user,
-                roleLabel: _roleLabel(widget.user.role),
-                onNotifications: widget.user.role == 'STUDENT'
-                    ? _openNotifications
-                    : widget.user.role == 'ADMIN'
-                    ? _openAdminNotifications
-                    : null,
-                onProfile: () => _goToSection(AppSection.profile),
+        return Scaffold(
+          body: Container(
+            color: Colors.white,
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  _ShellHeader(
+                    user: widget.user,
+                    roleLabel: _vm.roleLabel,
+                    onNotifications: widget.user.role == 'STUDENT'
+                        ? _openNotifications
+                        : widget.user.role == 'ADMIN'
+                        ? _openAdminNotifications
+                        : widget.user.role == 'MENTOR'
+                        ? _openMentorNotifications
+                        : null,
+                    onProfile: () => _goToSection(AppSection.profile),
+                  ),
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      physics: const NeverScrollableScrollPhysics(),
+                      onPageChanged: _vm.setIndex,
+                      children: tabs.map((tab) => tab.child).toList(),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  onPageChanged: (index) {
-                    if (index != _index && mounted) {
-                      setState(() => _index = index);
-                    }
-                  },
-                  children: tabs.map((tab) => tab.child).toList(),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-      bottomNavigationBar: _FloatingNav(
-        tabs: tabs,
-        index: safeIndex,
-        onSelected: (index) => _goToSection(tabs[index].section),
-      ),
+          bottomNavigationBar: _FloatingNav(
+            tabs: tabs,
+            index: safeIndex,
+            onSelected: (index) => _goToSection(tabs[index].section),
+          ),
+        );
+      },
     );
-  }
-
-  String _roleLabel(String role) {
-    switch (role) {
-      case 'ADMIN':
-        return 'Administrator';
-      case 'MENTOR':
-        return 'Mentor';
-      default:
-        return 'Student';
-    }
   }
 }
 
@@ -424,29 +367,16 @@ class _ShellHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
       child: Row(
         children: [
-          const EduFlowMark(size: 38),
+          const EduFlowMark(size: 40),
           const SizedBox(width: 11),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'EduFlow',
-                  style: AppTextStyles.title.copyWith(
-                    fontSize: 18,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                Text(
-                  roleLabel,
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ],
+            child: Text(
+              roleLabel,
+              style: AppTextStyles.caption.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
           if (onNotifications != null) ...[
