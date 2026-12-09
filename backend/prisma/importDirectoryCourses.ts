@@ -12,8 +12,8 @@ type CourseSeed = { name: string; slug: string; code: string; color: string; des
 async function upsertCourse(seed: CourseSeed) {
   const course = await prisma.course.upsert({
     where: { slug: seed.slug },
-    update: { title: seed.name, code: seed.code, color: seed.color, description: seed.description, isActive: true },
-    create: { title: seed.name, slug: seed.slug, code: seed.code, color: seed.color, description: seed.description, isActive: true },
+    update: { title: seed.name, code: seed.code, color: seed.color, description: seed.description },
+    create: { title: seed.name, slug: seed.slug, code: seed.code, color: seed.color, description: seed.description },
   });
 
   let lessonCount = 0;
@@ -48,14 +48,13 @@ async function removeOtherCourses(keepSlugs: Set<string>) {
   for (const c of others) {
     const [batches, enrollments, assignments, modules] = await Promise.all([
       prisma.batch.count({ where: { OR: [{ courseId: c.id }, { courseIds: { has: c.id } }] } }),
-      prisma.enrollment.count({ where: { courseId: c.id } }),
+      prisma.courseEnrollment.count({ where: { courseId: c.id } }),
       prisma.assignment.count({ where: { courseId: c.id } }),
       prisma.module.findMany({ where: { courseId: c.id }, select: { id: true } }),
     ]);
     const moduleIds = modules.map((m) => m.id);
     if (batches > 0 || enrollments > 0 || assignments > 0) {
-      await prisma.course.update({ where: { id: c.id }, data: { isActive: false } }).catch(() => undefined);
-      skipped.push({ slug: c.slug, reason: `in use (batches=${batches}, enrollments=${enrollments}, assignments=${assignments}); deactivated instead` });
+      skipped.push({ slug: c.slug, reason: `in use (batches=${batches}, enrollments=${enrollments}, assignments=${assignments}); skipped` });
       continue;
     }
     try {
@@ -67,8 +66,7 @@ async function removeOtherCourses(keepSlugs: Set<string>) {
       removed.push(c.slug);
       console.log(`Removed course ${c.slug}`);
     } catch (e: any) {
-      await prisma.course.update({ where: { id: c.id }, data: { isActive: false } }).catch(() => undefined);
-      skipped.push({ slug: c.slug, reason: `delete failed, deactivated: ${e?.message || e}` });
+      skipped.push({ slug: c.slug, reason: `delete failed: ${e?.message || e}` });
     }
   }
   return { removed, skipped };
@@ -91,8 +89,7 @@ async function main() {
     console.log('Skipping removal of other courses (set REMOVE_OTHER_COURSES=true to enable).');
   }
   const total = await prisma.course.count();
-  const active = await prisma.course.count({ where: { isActive: true } });
-  console.log(`Done. Courses total=${total}, active=${active}`);
+  console.log(`Done. Courses total=${total}, active=${total}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(async () => { await prisma.$disconnect(); });
