@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/student_repository.dart';
+import 'student_batch_chat_screen.dart';
 
 class StudentBatchDetailScreen extends StatefulWidget {
   const StudentBatchDetailScreen({super.key, required this.repo});
@@ -56,7 +57,7 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
                 child: Row(
                   children: [
                     IconButton(
@@ -66,6 +67,17 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
                     ),
                     Expanded(
                       child: Text('My batch', style: AppTextStyles.section.copyWith(fontSize: 16)),
+                    ),
+                    IconButton(
+                      tooltip: 'Group chat',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => StudentBatchChatScreen(repo: widget.repo),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.accent),
                     ),
                   ],
                 ),
@@ -98,7 +110,7 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
                                   _buildInfoCards(),
                                   const SizedBox(height: 14),
                                   _buildStudentsSection(),
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: 24),
                                 ],
                               ),
                             ),
@@ -114,6 +126,7 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
   Widget _buildHeader() {
     final d = _detail!;
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -138,7 +151,7 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
             ),
           ),
           const SizedBox(height: 7),
-          Text(d.name, style: AppTextStyles.title.copyWith(color: Colors.white, fontSize: 22)),
+          Text(d.name, style: AppTextStyles.title.copyWith(color: Colors.white, fontSize: 22, height: 1.2)),
           const SizedBox(height: 4),
           Text(d.courseTitle, style: AppTextStyles.caption.copyWith(color: Colors.white.withOpacity(0.9))),
         ],
@@ -148,29 +161,33 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
 
   Widget _buildInfoCards() {
     final d = _detail!;
-    return Column(
+    return Row(
       children: [
-        SoftCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Course', style: AppTextStyles.micro),
-              const SizedBox(height: 4),
-              Text(d.courseTitle, style: AppTextStyles.section),
-            ],
+        Expanded(
+          child: SoftCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Course', style: AppTextStyles.micro),
+                const SizedBox(height: 4),
+                Text(d.courseTitle, style: AppTextStyles.section, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 10),
-        SoftCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Mentor', style: AppTextStyles.micro),
-              const SizedBox(height: 4),
-              Text(d.mentorName?.isNotEmpty == true ? d.mentorName! : 'Not assigned', style: AppTextStyles.section),
-            ],
+        const SizedBox(width: 10),
+        Expanded(
+          child: SoftCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Mentor', style: AppTextStyles.micro),
+                const SizedBox(height: 4),
+                Text(d.mentorName?.isNotEmpty == true ? d.mentorName! : 'Not assigned', style: AppTextStyles.section, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
         ),
       ],
@@ -204,18 +221,18 @@ class _StudentBatchDetailScreenState extends State<StudentBatchDetailScreen> {
             ...List.generate(showCount, (i) {
               final s = students[i];
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 16,
+                      radius: 18,
                       backgroundColor: AppColors.accent.withOpacity(0.15),
                       child: Text(
                         s.name.isNotEmpty ? s.name[0].toUpperCase() : '?',
                         style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(child: Text(s.name, style: AppTextStyles.body)),
                   ],
                 ),
