@@ -33,12 +33,12 @@ String absoluteApiUrl(String url) =>
 
 String defaultApiUrl() {
   if (configuredApiUrl.isNotEmpty) return configuredApiUrl;
-  if (kIsWeb) return 'https://eduflow-lms-gamma-two.vercel.app/api';
+  if (kIsWeb) return 'https://eduflow-v2-six.vercel.app/api';
   switch (defaultTargetPlatform) {
     case TargetPlatform.android:
       return 'http://10.0.2.2:5000/api';
     default:
-      return 'https://eduflow-lms-gamma-two.vercel.app/api';
+      return 'https://eduflow-v2-six.vercel.app/api';
   }
 }
 

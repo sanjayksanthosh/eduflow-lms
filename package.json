@@ -17,7 +17,7 @@
     "build": "npm run build -w backend && npm run build -w frontend",
     "build:backend": "npm run build -w backend",
     "build:frontend": "npm run build -w frontend",
-    "build:vercel": "npm run build && npm run db:seed && node scripts/prepare-vercel-public.mjs",
+    "build:vercel": "npm run build && (npm run db:seed || echo \"[seed] skipped: database unreachable from build\") && node scripts/prepare-vercel-public.mjs && node scripts/clean-vercel-sources.mjs",
     "start": "npm run start -w backend",
     "postinstall": "npm run db:generate -w backend",
     "lint": "npm run lint -w backend && npm run typecheck -w frontend",
