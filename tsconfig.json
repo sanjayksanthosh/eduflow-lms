@@ -1,0 +1,16 @@
+{
+  "//": "Root tsconfig only covers the Vercel function entrypoint (src/index.ts). Workspaces have their own tsconfig files. This prevents Vercel's Node builder from type-checking frontend sources with default compiler options.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "strict": false
+  },
+  "include": ["src"],
+  "exclude": ["frontend", "backend", "mobile", "node_modules"]
+}

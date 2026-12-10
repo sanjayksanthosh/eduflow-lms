@@ -1,8 +1,6 @@
 import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { normalizeVideoUrl } from '../src/utils/videoUrl';
-
-const prisma = new PrismaClient();
 
 type CourseTopic = string | { title: string; videoUrl?: string };
 
@@ -464,28 +462,58 @@ const courses: CourseSeed[] = [
   },
 ];
 
-const main = async () => {
+const retryWrite = async <T>(fn: () => Promise<T>, attempts = 4): Promise<T> => {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      const code = (error as { code?: string } | null)?.code;
+      if (code !== 'P2034') throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+};
+
+export const seedCourses = async (prisma: PrismaClient) => {
   console.log('Seeding courses...');
 
   for (const courseDef of courses) {
     const { topics, ...courseData } = courseDef;
 
-    const course = await prisma.course.upsert({
-      where: { slug: courseData.slug },
-      update: {
-        title: courseData.title,
-        code: courseData.code,
-        color: courseData.color,
-        description: courseData.description,
-      },
-      create: {
-        title: courseData.title,
-        slug: courseData.slug,
-        code: courseData.code,
-        color: courseData.color,
-        description: courseData.description,
-      },
-    });
+    let course = await prisma.course.findFirst({ where: { slug: courseData.slug } });
+    if (!course && courseData.code) {
+      course = await prisma.course.findFirst({ where: { code: courseData.code } });
+    }
+
+    if (course) {
+      course = await retryWrite(() =>
+        prisma.course.update({
+          where: { id: course.id },
+          data: {
+            title: courseData.title,
+            slug: courseData.slug,
+            code: courseData.code,
+            color: courseData.color,
+            description: courseData.description,
+          },
+        }),
+      );
+    } else {
+      course = await retryWrite(() =>
+        prisma.course.create({
+          data: {
+            title: courseData.title,
+            slug: courseData.slug,
+            code: courseData.code,
+            color: courseData.color,
+            description: courseData.description,
+          },
+        }),
+      );
+    }
 
     console.log(`  ✓ Course: ${course.title}`);
 
@@ -499,15 +527,19 @@ const main = async () => {
       });
 
       if (!mod) {
-        mod = await prisma.module.create({
-          data: { title: topicTitle, order: i, courseId: course.id },
-        });
+        mod = await retryWrite(() =>
+          prisma.module.create({
+            data: { title: topicTitle, order: i, courseId: course.id },
+          }),
+        );
         console.log(`    + Module: ${topicTitle}`);
       } else {
-        await prisma.module.update({
-          where: { id: mod.id },
-          data: { order: i },
-        });
+        await retryWrite(() =>
+          prisma.module.update({
+            where: { id: mod.id },
+            data: { order: i },
+          }),
+        );
       }
 
       const existingLesson = await prisma.lesson.findFirst({
@@ -515,41 +547,36 @@ const main = async () => {
       });
 
       if (!existingLesson) {
-        await prisma.lesson.create({
-          data: {
-            title: topicTitle,
-            order: 0,
-            moduleId: mod.id,
-            duration: 15,
-            isPublished: true,
-            videoUrl: video.url ?? undefined,
-            videoProvider: video.provider,
-          },
-        });
+        await retryWrite(() =>
+          prisma.lesson.create({
+            data: {
+              title: topicTitle,
+              order: 0,
+              moduleId: mod.id,
+              duration: 15,
+              isPublished: true,
+              videoUrl: video.url ?? undefined,
+              videoProvider: video.provider,
+            },
+          }),
+        );
         console.log(`      + Lesson: ${topicTitle}`);
       } else {
-        await prisma.lesson.update({
-          where: { id: existingLesson.id },
-          data: {
-            order: 0,
-            duration: existingLesson.duration || 15,
-            isPublished: true,
-            videoUrl: video.url ?? existingLesson.videoUrl,
-            videoProvider: video.url ? video.provider : existingLesson.videoProvider,
-          },
-        });
+        await retryWrite(() =>
+          prisma.lesson.update({
+            where: { id: existingLesson.id },
+            data: {
+              order: 0,
+              duration: existingLesson.duration || 15,
+              isPublished: true,
+              videoUrl: video.url ?? existingLesson.videoUrl,
+              videoProvider: video.url ? video.provider : existingLesson.videoProvider,
+            },
+          }),
+        );
       }
     }
   }
 
   console.log('Course seeding complete.');
 };
-
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
