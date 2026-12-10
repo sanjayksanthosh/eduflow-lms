@@ -44,7 +44,7 @@ export default defineConfig({
             // Do not cache API responses. They are authenticated and
             // user-specific; a shared device could otherwise show one user's
             // data to the next user from the service-worker cache.
-            urlPattern: ({ url }) => url.pathname.startsWith("/uploads/"),
+            urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith("/uploads/"),
             handler: "CacheFirst",
             options: {
               cacheName: "uploads-cache",
