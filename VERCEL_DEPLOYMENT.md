@@ -23,7 +23,7 @@ production Flutter build call `/api` without CORS or hardcoded backend hosts.
 - `scripts/prepare-vercel-public.mjs` copies `frontend/dist` to `/` and
   `mobile/build/web-prod` to `/mobile/`.
 - `mobile/build/web-prod` is prebuilt with `--base-href=/mobile/` and an absolute
-  `EDUFLOW_API_URL=https://eduflow-lms-gamma-two.vercel.app/api`. A root-relative
+  `EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api`. A root-relative
   `/api` would resolve against the `/mobile/` base tag and hit `/mobile/api`.
   Keep the bundle in Git if you deploy through Git integration.
 - The React service worker excludes `/mobile/` from its navigation fallback, and
@@ -113,7 +113,7 @@ the production bundle locally before deploying:
 cd mobile
 flutter build web --release --no-wasm-dry-run \
   --base-href=/mobile/ \
-  --dart-define=EDUFLOW_API_URL=https://eduflow-lms-gamma-two.vercel.app/api \
+  --dart-define=EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api \
   --output=build/web-prod
 ```
 

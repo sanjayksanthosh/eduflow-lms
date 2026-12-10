@@ -14,7 +14,7 @@
       "description": "Local development"
     },
     {
-      "url": "https://eduflow-lms-gamma-two.vercel.app/api",
+      "url": "https://eduflow-v2-six.vercel.app/api",
       "description": "Production (Vercel)"
     }
   ],

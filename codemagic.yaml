@@ -14,7 +14,7 @@ workflows:
       vars:
         BUNDLE_ID: "com.sanjayksanthosh.eduflow"
         APP_VERSION: "1.0.0"
-        API_URL: "https://eduflow-lms-gamma-two.vercel.app/api"
+        API_URL: "https://eduflow-v2-six.vercel.app/api"
 
     cache:
       cache_paths:

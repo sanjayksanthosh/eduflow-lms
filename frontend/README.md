@@ -5,7 +5,7 @@ React 19 + Vite + TypeScript dashboard for EduFlow LMS.
 ## Run standalone (uses the live Vercel backend)
 
 This frontend is preconfigured to call the deployed backend at
-`https://eduflow-lms-gamma-two.vercel.app/api`, so you can clone just the
+`https://eduflow-v2-six.vercel.app/api`, so you can clone just the
 `frontend/` folder onto another PC and run it without a local backend.
 
 ```bash

@@ -77,7 +77,7 @@ npm run dev
 
 Open http://localhost:5173. The frontend reads `VITE_API_URL` from
 `frontend/.env` (defaults to
-`https://eduflow-lms-gamma-two.vercel.app/api`). To point at a local backend,
+`https://eduflow-v2-six.vercel.app/api`). To point at a local backend,
 change it to `http://localhost:5000/api` and restart Vite.
 
 ## Local development (full stack)

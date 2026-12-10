@@ -115,7 +115,7 @@ handoff. The signing secrets are not in Git; see [`HANDOFF.md`](HANDOFF.md).
 The app is built with:
 
 ```text
-EDUFLOW_API_URL=https://eduflow-lms-gamma-two.vercel.app/api
+EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api
 ```
 
 Update `API_URL` in `codemagic.yaml` if the production Vercel alias ever

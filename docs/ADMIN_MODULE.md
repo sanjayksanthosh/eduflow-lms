@@ -9,7 +9,7 @@ surfaces of EduFlow LMS:
 | React web | `frontend/src/pages/admin/` | `http://localhost:5173/admin` |
 | Flutter web/app | `mobile/lib/screens/admin/` | `/mobile/` → *Overview* tab |
 
-Live deployment: `https://eduflow-lms-gamma-two.vercel.app` (React at `/`, Flutter at `/mobile/`).
+Live deployment: `https://eduflow-v2-six.vercel.app` (React at `/`, Flutter at `/mobile/`).
 Seeded admin account: `admin@eduflow.app` / `Admin@123`.
 
 ---

@@ -19,7 +19,7 @@ API quirks, and the final validated state.
 | Branch | `main` |
 | Vercel project | `eduflow-lms` |
 | Vercel scope/team | `sanjayksanthoshs-projects` |
-| Production alias | `https://eduflow-lms-gamma-two.vercel.app` |
+| Production alias | `https://eduflow-v2-six.vercel.app` |
 | Last verified deployment | `https://eduflow-ppjcrowhz-sanjayksanthoshs-projects.vercel.app` |
 | Last verified deployment ID | `dpl_4YuyvbwAyKj71V796V3sQUZJa1Cj` |
 | Git integration on Vercel | **Not connected** — deploy from repo root with the Vercel CLI |
@@ -92,7 +92,7 @@ Open http://localhost:5173. The frontend is configured through
 `frontend/.env` with:
 
 ```env
-VITE_API_URL=https://eduflow-lms-gamma-two.vercel.app/api
+VITE_API_URL=https://eduflow-v2-six.vercel.app/api
 ```
 
 No local backend or MongoDB is needed for this mode. `VITE_API_URL` is a public
@@ -242,7 +242,7 @@ at `mobile/build/web-prod`, built with:
 cd mobile
 flutter build web --release --no-wasm-dry-run \
   --base-href=/mobile/ \
-  --dart-define=EDUFLOW_API_URL=https://eduflow-lms-gamma-two.vercel.app/api \
+  --dart-define=EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api \
   --output=build/web-prod
 cd ..
 ```
@@ -272,9 +272,9 @@ Important deployment detail:
 Verify after deploy:
 
 ```bash
-curl https://eduflow-lms-gamma-two.vercel.app/api/health
-curl -I https://eduflow-lms-gamma-two.vercel.app/
-curl -I https://eduflow-lms-gamma-two.vercel.app/mobile/
+curl https://eduflow-v2-six.vercel.app/api/health
+curl -I https://eduflow-v2-six.vercel.app/
+curl -I https://eduflow-v2-six.vercel.app/mobile/
 ```
 
 Expected: health `200` with `"database":"up"`, React `200 text/html`, Flutter
@@ -286,7 +286,7 @@ Expected: health `200` with `"database":"up"`, React `200 text/html`, Flutter
 
 - One Vercel project serves React, Flutter web, and Express on one origin.
 - Flutter web uses `<base href="/mobile/">`, so the API URL must be absolute:
-  `https://eduflow-lms-gamma-two.vercel.app/api`. A root-relative `/api` would
+  `https://eduflow-v2-six.vercel.app/api`. A root-relative `/api` would
   hit `/mobile/api`.
 - The shell uses role-based destinations from `GET /api/auth/me`.
 - Batch detail, admin batch detail, course detail, assignment detail, and
@@ -392,7 +392,7 @@ Key files:
 - `ios_distribution_private_key.pem` and `*.p8` are gitignored and must be
   provided securely on the build machine. Do not commit or share them.
 - `codemagic.yaml` builds with
-  `EDUFLOW_API_URL=https://eduflow-lms-gamma-two.vercel.app/api`.
+  `EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api`.
 
 ---
 

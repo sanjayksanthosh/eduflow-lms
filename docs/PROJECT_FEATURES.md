@@ -28,7 +28,7 @@ three frontends:
 | Mentor | `mentor.john@eduflow.app` | `Mentor@123` |
 | Student | `student.alice@eduflow.app` | `Student@123` |
 
-Live deployment: `https://eduflow-lms-gamma-two.vercel.app`
+Live deployment: `https://eduflow-v2-six.vercel.app`
 
 ---
 
