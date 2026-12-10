@@ -464,28 +464,38 @@ const courses: CourseSeed[] = [
   },
 ];
 
-const main = async () => {
+export const seedCourses = async (prisma: PrismaClient) => {
   console.log('Seeding courses...');
 
   for (const courseDef of courses) {
     const { topics, ...courseData } = courseDef;
 
-    const course = await prisma.course.upsert({
-      where: { slug: courseData.slug },
-      update: {
-        title: courseData.title,
-        code: courseData.code,
-        color: courseData.color,
-        description: courseData.description,
-      },
-      create: {
-        title: courseData.title,
-        slug: courseData.slug,
-        code: courseData.code,
-        color: courseData.color,
-        description: courseData.description,
-      },
-    });
+    let course = await prisma.course.findFirst({ where: { slug: courseData.slug } });
+    if (!course && courseData.code) {
+      course = await prisma.course.findFirst({ where: { code: courseData.code } });
+    }
+    if (course) {
+      course = await prisma.course.update({
+        where: { id: course.id },
+        data: {
+          title: courseData.title,
+          slug: courseData.slug,
+          code: courseData.code,
+          color: courseData.color,
+          description: courseData.description,
+        },
+      });
+    } else {
+      course = await prisma.course.create({
+        data: {
+          title: courseData.title,
+          slug: courseData.slug,
+          code: courseData.code,
+          color: courseData.color,
+          description: courseData.description,
+        },
+      });
+    }
 
     console.log(`  ✓ Course: ${course.title}`);
 
@@ -545,11 +555,16 @@ const main = async () => {
   console.log('Course seeding complete.');
 };
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const main = async () => {
+  const localPrisma = new PrismaClient();
+  try {
+    await seedCourses(localPrisma);
+  } finally {
+    await localPrisma.$disconnect();
+  }
+};
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
