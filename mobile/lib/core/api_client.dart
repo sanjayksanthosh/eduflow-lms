@@ -200,6 +200,55 @@ class ApiClient {
 
   Future<ApiResult<dynamic>> delete(String path) => _request('DELETE', path);
 
+  Future<ApiResult<dynamic>> uploadFileMultipart(
+    String path, {
+    required String fieldName,
+    required String filename,
+    required List<int> bytes,
+    String? mimeType,
+  }) async {
+    final uri = await _uri(path, null);
+    final request = http.MultipartRequest('POST', uri);
+    request.headers.addAll({
+      'Accept': 'application/json',
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
+    request.files.add(http.MultipartFile.fromBytes(fieldName, bytes, filename: filename));
+
+    late http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request);
+    } on http.ClientException {
+      throw ApiException('Cannot reach the server at $baseUrl. Check the server URL and that the API is running.');
+    }
+    final response = await http.Response.fromStream(streamed);
+
+    Map<String, dynamic> decoded;
+    try {
+      decoded = jsonDecode(response.statusCode == 204 ? '{}' : response.body) as Map<String, dynamic>;
+    } on FormatException {
+      throw ApiException('The server returned an unreadable response.', statusCode: response.statusCode);
+    }
+
+    if (response.statusCode == 401 && refreshToken != null) {
+      final refreshed = await _refresh();
+      if (refreshed) {
+        return uploadFileMultipart(path, fieldName: fieldName, filename: filename, bytes: bytes, mimeType: mimeType);
+      }
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300 || decoded['success'] == false) {
+      final message = decoded['message'] as String? ?? 'Request failed (${response.statusCode}).';
+      throw ApiException(message, statusCode: response.statusCode);
+    }
+
+    return ApiResult<dynamic>(
+      decoded['data'],
+      meta: decoded['meta'] is Map ? Map<String, dynamic>.from(decoded['meta'] as Map) : null,
+      message: decoded['message'] as String?,
+    );
+  }
+
   Future<ApiResult<dynamic>> _request(
     String method,
     String path, {

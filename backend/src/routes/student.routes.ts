@@ -404,5 +404,6 @@ router.patch('/notifications/read-all', student.markAllNotificationsRead);
  */
 router.get('/messages', student.listMessages);
 router.post('/messages', student.sendMessage);
+router.post('/chat/attachment', upload.single('file'), student.uploadChatAttachment);
 
 export default router;

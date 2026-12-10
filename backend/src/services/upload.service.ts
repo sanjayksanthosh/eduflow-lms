@@ -27,21 +27,45 @@ if (ephemeralStorage) {
   );
 }
 
-const getExtension = (mimetype: string): string => {
+const getExtension = (mimetype: string, originalName = ''): string => {
   const map: Record<string, string> = {
     'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
     'image/png': 'png',
     'image/webp': 'webp',
     'image/gif': 'gif',
+    'image/heic': 'heic',
+    'image/heif': 'heif',
+    'image/bmp': 'bmp',
+    'image/svg+xml': 'svg',
     'application/pdf': 'pdf',
     'application/zip': 'zip',
     'application/x-zip-compressed': 'zip',
+    'application/x-rar-compressed': 'rar',
+    'application/vnd.rar': 'rar',
+    'application/x-7z-compressed': '7z',
     'application/msword': 'doc',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+    'application/vnd.ms-excel': 'xls',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+    'application/vnd.ms-powerpoint': 'ppt',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
     'text/plain': 'txt',
+    'text/csv': 'csv',
     'video/mp4': 'mp4',
+    'video/quicktime': 'mov',
+    'video/x-msvideo': 'avi',
+    'video/x-matroska': 'mkv',
+    'video/webm': 'webm',
+    'audio/mpeg': 'mp3',
+    'audio/wav': 'wav',
+    'audio/mp4': 'm4a',
+    'audio/aac': 'aac',
+    'audio/ogg': 'ogg',
   };
-  return map[mimetype] ?? 'bin';
+  if (map[mimetype]) return map[mimetype];
+  const fromName = originalName.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') ?? '';
+  return fromName || 'bin';
 };
 
 // Folder names are supplied by backend code, never directly by clients, but
@@ -57,7 +81,7 @@ export const storeUpload = async (
   folder: string
 ) => {
   const targetFolder = safeFolder(folder);
-  const filename = `${targetFolder}-${crypto.randomBytes(8).toString('hex')}.${getExtension(file.mimetype)}`;
+  const filename = `${targetFolder}-${crypto.randomBytes(8).toString('hex')}.${getExtension(file.mimetype, file.originalname)}`;
 
   if (isCloudinaryConfigured()) {
     const uploaded = await uploadFile(file.buffer, {

@@ -12,11 +12,15 @@ export const batchList = async (query: Record<string, unknown>) => {
 
   const orFilter = buildSearchFilter(search, ['name', 'code', 'description']);
 
+  const courseFilter: Prisma.BatchWhereInput | undefined = courseId
+    ? { OR: [{ courseId }, { courseIds: { has: courseId } }] }
+    : undefined;
+
   const where: Prisma.BatchWhereInput = {
     status: status ?? undefined,
     mentorId: mentorId ?? undefined,
-    courseId: courseId ?? undefined,
-    ...(orFilter ? { OR: orFilter } : {}),
+    ...(courseFilter ?? {}),
+    ...(orFilter ? { AND: [...(courseFilter ? [courseFilter] : []), { OR: orFilter }] } : {}),
   };
 
   const [total, batches] = await Promise.all([
@@ -36,7 +40,17 @@ export const batchList = async (query: Record<string, unknown>) => {
     }),
   ]);
 
-  return { data: batches, meta: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 } };
+  const courseIds = [...new Set(batches.flatMap((b) => batchCourseIds(b)))];
+  const courses = courseIds.length
+    ? await prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, title: true, code: true, color: true } })
+    : [];
+  const byId = new Map(courses.map((c) => [c.id, c]));
+  const data = batches.map((b) => {
+    const ids = batchCourseIds(b);
+    return { ...b, courseIds: ids, courses: ids.map((id) => byId.get(id)).filter(Boolean) };
+  });
+
+  return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 } };
 };
 
 const toDate = (value: unknown) => {
@@ -60,16 +74,56 @@ const generateBatchCode = async (course: { code: string }) => {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}`;
 };
 
+const batchCourseIds = (batch: { courseId: string; courseIds?: string[] | null }) => {
+  const ids = Array.isArray(batch.courseIds) ? batch.courseIds.filter(Boolean) : [];
+  return [...new Set([batch.courseId, ...ids])].filter(Boolean);
+};
+
+const syncBatchEnrollments = async (studentId: string, batchId: string, courseIds: string[]) => {
+  const desired = [...new Set(courseIds.filter(Boolean))];
+  const existing = await prisma.courseEnrollment.findMany({
+    where: { studentId, batchId },
+    select: { id: true, courseId: true },
+  });
+  const keep = new Set(desired);
+  const toDelete = existing.filter((e) => !keep.has(e.courseId)).map((e) => e.id);
+  if (toDelete.length > 0) await prisma.courseEnrollment.deleteMany({ where: { id: { in: toDelete } } });
+  for (const courseId of desired) {
+    const match = existing.find((e) => e.courseId === courseId);
+    if (!match) {
+      try {
+        await prisma.courseEnrollment.create({ data: { studentId, courseId, batchId } });
+      } catch {
+        // ignore unique-race; enrollment already exists
+      }
+    }
+  }
+};
+
+
+const resolveCourseIds = async (input: Record<string, unknown>) => {
+  const raw = Array.isArray(input.courseIds)
+    ? (input.courseIds as unknown[]).map(String).filter(Boolean)
+    : [];
+  const primary = input.courseId ? String(input.courseId) : '';
+  const courseIds = [...new Set([...(primary ? [primary] : []), ...raw])];
+  if (courseIds.length === 0) throw ApiError.badRequest('Select at least one course.');
+  const courses = await prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, code: true } });
+  if (courses.length !== courseIds.length) throw ApiError.notFound('One or more courses not found.');
+  const primaryCourseId = primary && courseIds.includes(primary) ? primary : courseIds[0];
+  const primaryCourse = courses.find((c) => c.id === primaryCourseId) ?? courses[0];
+  return { courseIds, primaryCourseId, primaryCourse };
+};
+
 export const createBatch = async (input: Record<string, unknown>) => {
-  const course = await prisma.course.findUnique({ where: { id: input.courseId as string } });
-  if (!course) throw ApiError.notFound('Course not found.');
+  const { courseIds, primaryCourseId, primaryCourse } = await resolveCourseIds(input);
 
   let code = (input.code as string)?.trim();
   if (code) {
     const existing = await prisma.batch.findUnique({ where: { code } });
     if (existing) throw ApiError.conflict('A batch with this code already exists.');
   } else {
-    code = await generateBatchCode(course);
+    code = await generateBatchCode(primaryCourse);
   }
 
   if (input.mentorId) {
@@ -81,7 +135,8 @@ export const createBatch = async (input: Record<string, unknown>) => {
     data: {
       name: input.name as string,
       code,
-      courseId: input.courseId as string,
+      courseId: primaryCourseId,
+      courseIds,
       mentorId: (input.mentorId as string) ?? null,
       startDate: toDate(input.startDate) ?? undefined,
       endDate: toDate(input.endDate) ?? undefined,
@@ -107,6 +162,10 @@ export const getBatch = async (batchId: string) => {
     },
   });
   if (!batch) throw ApiError.notFound('Batch not found.');
+  const ids = batchCourseIds(batch);
+  const courses = ids.length
+    ? await prisma.course.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, code: true, color: true, thumbnail: true } })
+    : [];
 
   const attendance = await prisma.attendance.findMany({
     where: { batchId },
@@ -127,6 +186,8 @@ export const getBatch = async (batchId: string) => {
 
   return {
     ...batch,
+    courseIds: ids,
+    courses,
     analytics: {
       totalStudents: batch.students.length,
       capacity: batch.capacity,
@@ -149,9 +210,15 @@ export const updateBatch = async (batchId: string, input: Record<string, unknown
   const batch = await prisma.batch.findUnique({ where: { id: batchId } });
   if (!batch) throw ApiError.notFound('Batch not found.');
 
-  if (input.courseId) {
-    const course = await prisma.course.findUnique({ where: { id: input.courseId as string } });
-    if (!course) throw ApiError.notFound('Course not found.');
+  let nextCourseIds: string[] | undefined;
+  let nextPrimaryCourseId: string | undefined;
+  if (input.courseIds !== undefined || input.courseId !== undefined) {
+    const resolved = await resolveCourseIds({
+      courseId: input.courseId ?? batch.courseId,
+      courseIds: input.courseIds ?? (batch.courseIds && batch.courseIds.length ? batch.courseIds : [batch.courseId]),
+    });
+    nextCourseIds = resolved.courseIds;
+    nextPrimaryCourseId = resolved.primaryCourseId;
   }
 
   if (input.mentorId) {
@@ -182,12 +249,13 @@ export const updateBatch = async (batchId: string, input: Record<string, unknown
     );
   }
 
-  return prisma.batch.update({
+  const updated = await prisma.batch.update({
     where: { id: batchId },
     data: {
       name: input.name as string | undefined,
       code: input.code as string | undefined,
-      courseId: input.courseId as string | undefined,
+      courseId: nextPrimaryCourseId,
+      courseIds: nextCourseIds,
       mentorId: input.mentorId !== undefined ? ((input.mentorId as string) ?? null) : undefined,
       startDate,
       endDate,
@@ -201,6 +269,16 @@ export const updateBatch = async (batchId: string, input: Record<string, unknown
     },
     include: { course: true, mentor: { include: { user: true } } },
   });
+
+  // Sync enrollments for all students in this batch when courses change.
+  if (nextCourseIds) {
+    const students = await prisma.student.findMany({ where: { batchId }, select: { id: true } });
+    for (const s of students) {
+      await syncBatchEnrollments(s.id, batchId, nextCourseIds);
+    }
+  }
+
+  return updated;
 };
 
 export const deleteBatch = async (batchId: string) => {
@@ -229,6 +307,7 @@ export const deleteBatch = async (batchId: string) => {
 
   return prisma.batch.delete({ where: { id: batchId } });
 };
+
 
 export const assignStudentsToBatch = async (batchId: string, studentIds: string[]) => {
   const batch = await prisma.batch.findUnique({
@@ -261,20 +340,9 @@ export const assignStudentsToBatch = async (batchId: string, studentIds: string[
     });
   }
 
-  for (const studentId of newStudentIds) {
-    const existing = await prisma.courseEnrollment.findFirst({
-      where: { studentId },
-    });
-    if (existing) {
-      await prisma.courseEnrollment.update({
-        where: { id: existing.id },
-        data: { courseId: batch.courseId, batchId },
-      });
-    } else {
-      await prisma.courseEnrollment.create({
-        data: { studentId, courseId: batch.courseId, batchId },
-      });
-    }
+  const courseIds = batchCourseIds(batch);
+  for (const studentId of ids) {
+    await syncBatchEnrollments(studentId, batchId, courseIds);
   }
 
   return getBatch(batchId);

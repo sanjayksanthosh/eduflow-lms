@@ -136,7 +136,9 @@ model Batch {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String
   code        String   @unique
+  /// Primary course (legacy). Full assigned list is in courseIds.
   courseId    String   @db.ObjectId
+  courseIds   String[] @default([]) @db.ObjectId
   startDate   DateTime?
   endDate     DateTime?
   capacity    Int      @default(30)
