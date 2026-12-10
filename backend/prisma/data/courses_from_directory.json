@@ -1,0 +1,1867 @@
+[
+  {
+    "name": "Agentic AI",
+    "slug": "agentic-ai",
+    "code": "EDF-AAI",
+    "color": "#6C5CE7",
+    "description": "Learn to build AI agents using modern frameworks, transformers, and agent architectures.",
+    "modules": [
+      {
+        "title": "AI Agent Fundamentals",
+        "lessons": [
+          {
+            "title": "What is an AI Agent",
+            "videoUrl": "https://drive.google.com/open?id=112TddhGLb3Nm713DVu0-tT1VlWTSc-Mz&usp=drive_copy"
+          },
+          {
+            "title": "How an AI Agent Works",
+            "videoUrl": "https://drive.google.com/open?id=1vrktdnDgZ6NBbfOB7AvZe2n3Q3_eKmt5&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Agent Architecture",
+        "lessons": [
+          {
+            "title": "Agent Architecture Layers",
+            "videoUrl": "https://drive.google.com/open?id=17n-G2WUb_coiVidukIJ7LeGAixWPWGIq&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Perception Module Design",
+        "lessons": [
+          {
+            "title": "Perception Module Design",
+            "videoUrl": "https://drive.google.com/open?id=1drJ--MOov0mR03HVr0rzmrc6uNdMfh1F&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Reasoning Engine Implementation",
+        "lessons": [
+          {
+            "title": "Reasoning Engine Implementation with functions",
+            "videoUrl": "https://drive.google.com/open?id=15PNJPbYpbXGjJio2Hqcgvz4VQyVmiCBh&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "LangChain",
+        "lessons": [
+          {
+            "title": "What is LangChain",
+            "videoUrl": "https://drive.google.com/open?id=1Ewiq9jMMVwpgcrG4OQI9wY-Bw90UIZ7h&usp=drive_copy"
+          },
+          {
+            "title": "Core Components",
+            "videoUrl": "https://drive.google.com/open?id=1W8OxYe2zS6QbXffIpivK6DFKjKE5Rnys&usp=drive_copy"
+          },
+          {
+            "title": "LangChain Workflow",
+            "videoUrl": "https://drive.google.com/open?id=1SSotu6ZkWCpvJ6obBSi41fmfeKXZ5puy&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "LangGraph",
+        "lessons": [
+          {
+            "title": "What is LangGraph",
+            "videoUrl": "https://drive.google.com/open?id=1jqH58UJ09yRh1iaV5CM3oExYR8Kk3GFT&usp=drive_copy"
+          },
+          {
+            "title": "LangGraph Architecture",
+            "videoUrl": "https://drive.google.com/open?id=18jG75QVoQuvdLaAP5BKAKJfGImsSYckL&usp=drive_copy"
+          },
+          {
+            "title": "LangGraph Workflow Example",
+            "videoUrl": "https://drive.google.com/open?id=1Zci8BfJtb97BGvHqS-KOgMQSHz7LsXyJ&usp=drive_copy"
+          },
+          {
+            "title": "LangChain vs LangGraph",
+            "videoUrl": "https://drive.google.com/open?id=1h8oUh3FM2dPt5ii6TPdjQD8wGtpbmwAB&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Transformers Overview",
+        "lessons": [
+          {
+            "title": "Why Transformers",
+            "videoUrl": "https://drive.google.com/open?id=1uG8Dw77SHlAtyzyt09LYDKkYpkmGKhRN&usp=drive_copy"
+          },
+          {
+            "title": "Transformer Architecture Overview",
+            "videoUrl": "https://drive.google.com/open?id=1FFDrCsrhe7or9WUNTlh-7mUOZokEwnny&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Transformer Components",
+        "lessons": [
+          {
+            "title": "Transformer Components",
+            "videoUrl": "https://drive.google.com/open?id=1j0ljVSWME2cPn0UiDF7PukW39uY7lXVX&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Attention Mechanism",
+        "lessons": [
+          {
+            "title": "Attention Mechanism",
+            "videoUrl": "https://drive.google.com/open?id=1PoI8KFyEm7SbkrsB0EaXDhqgn3vJ_aVV&usp=drive_copy"
+          },
+          {
+            "title": "Query, Key and Value (QKV)",
+            "videoUrl": "https://drive.google.com/open?id=1pr7y8AETps6la4IDOTej6300nQTwrxrB&usp=drive_copy"
+          },
+          {
+            "title": "Multi-Head Attention",
+            "videoUrl": "https://drive.google.com/open?id=1tmm20NuVk1hoS4UbBrnjAXlFEnSnH_R8&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Transformer Blocks",
+        "lessons": [
+          {
+            "title": "Transformer Blocks",
+            "videoUrl": "https://drive.google.com/open?id=1uaKdK75cjHQODBZQx_h34CPgi0f77zeE&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Transformer Advantages & Applications",
+        "lessons": [
+          {
+            "title": "Advantages and Applications of Transformers",
+            "videoUrl": "https://drive.google.com/open?id=104K8kfNQmF8U8qO2QE0OZ4rDJdx5OLM1&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Transformers vs RNN",
+        "lessons": [
+          {
+            "title": "Transformer vs RNN",
+            "videoUrl": "https://drive.google.com/open?id=1JZmQvxCXzpQxDa4tqPrfe0tMmAVRqrsV&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Data Science",
+    "slug": "data-science",
+    "code": "EDF-DS",
+    "color": "#0984E3",
+    "description": "Core data science and machine learning concepts, algorithms, and practical workflows.",
+    "modules": [
+      {
+        "title": "Machine Learning Foundations",
+        "lessons": [
+          {
+            "title": "Introduction to Machine Learning",
+            "videoUrl": "https://drive.google.com/open?id=1xsH9D7vjx33HNosKGGlmCklipvajWF2b&usp=drive_copy"
+          },
+          {
+            "title": "Algorithms and Models in Machine Learning",
+            "videoUrl": "https://drive.google.com/open?id=1jrFq_Drkqq-R2UdaT7dQ_WcyjcC51A3Q&usp=drive_copy"
+          },
+          {
+            "title": "Feature Engineering",
+            "videoUrl": "https://drive.google.com/open?id=1_3dZ-lJLaPLLeMhjoV7y5te6yCEHd9r-&usp=drive_copy"
+          },
+          {
+            "title": "Encoding",
+            "videoUrl": "https://drive.google.com/open?id=1OoSpt0d2vlAezeuikmUz291Qrke7mb9c&usp=drive_copy"
+          },
+          {
+            "title": "Scaling",
+            "videoUrl": "https://drive.google.com/open?id=1FiWm8FG2IHqsn_stpmiJjSsfqFaF2liA&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Machine Learning Algorithms & Techniques",
+        "lessons": [
+          {
+            "title": "Types of Machine Learning",
+            "videoUrl": "https://drive.google.com/open?id=1pSe75pMh1HEw7lhHDS46oeeOHL9foZhs&usp=drive_copy"
+          },
+          {
+            "title": "Types of Machine Learning (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1TiksrrIg80kPr13peIF8P2ghtBuEpN55&usp=drive_copy"
+          },
+          {
+            "title": "Types of Machine Learning (Part 3)",
+            "videoUrl": "https://drive.google.com/open?id=1tukiHp5zeOHaQLTek-RcVip_E9AXTOh-&usp=drive_copy"
+          },
+          {
+            "title": "Classification",
+            "videoUrl": "https://drive.google.com/open?id=1UzO0iQBMlQ1f0H5CM1ti6NkUu1T4VqnI&usp=drive_copy"
+          },
+          {
+            "title": "KNN",
+            "videoUrl": "https://drive.google.com/open?id=1_xjkeKhqd-6LXDaNTjwkltv-sXnoFZ3U&usp=drive_copy"
+          },
+          {
+            "title": "Implementation of KNN Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1t2nT5hz2VEJza0xG0dADuKCcBJPdKH70&usp=drive_copy"
+          },
+          {
+            "title": "Implementation of KNN Algorithm (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1zazPKIb97xkqtyS_5e6C9sZO11Dlxhbd&usp=drive_copy"
+          },
+          {
+            "title": "Performance measure",
+            "videoUrl": "https://drive.google.com/open?id=1ugiExmj543uCIaDnhpRCDcEqdb-3g22n&usp=drive_copy"
+          },
+          {
+            "title": "Streamlit",
+            "videoUrl": "https://drive.google.com/open?id=1BhWtZQdAFJXrl8H858WX7xk-98F5DKSz&usp=drive_copy"
+          },
+          {
+            "title": "SVM",
+            "videoUrl": "https://drive.google.com/open?id=1ZTezgncX1Y7qWsCNAL6vELqgLWX4SGtD&usp=drive_copy"
+          },
+          {
+            "title": "SVM Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1RaEXG2YnB3Qfemho4LRmCSqf8ibUmyYu&usp=drive_copy"
+          },
+          {
+            "title": "Naive Bayes",
+            "videoUrl": "https://drive.google.com/open?id=1BZDRJJfJVYEHGUf-ZJuhng76XauchWCi&usp=drive_copy"
+          },
+          {
+            "title": "Probability",
+            "videoUrl": "https://drive.google.com/open?id=1Ti6Pli2Ljkkm4ed_mW9MBXfU0GfI5seX&usp=drive_copy"
+          },
+          {
+            "title": "Conditional Probability",
+            "videoUrl": "https://drive.google.com/open?id=1T4Pm2LcJcwPUY-PRA7tpW-MosrGavgi0&usp=drive_copy"
+          },
+          {
+            "title": "Bayes Theorem",
+            "videoUrl": "https://drive.google.com/open?id=1r7lZYIXJF2_fsPs52giVnUxDUfVhoVik&usp=drive_copy"
+          },
+          {
+            "title": "Q&A of Naive Bayes",
+            "videoUrl": "https://drive.google.com/open?id=18oN6XVOYwTq84SGGvKT0BMief3SWSS6Z&usp=drive_copy"
+          },
+          {
+            "title": "Naive Bayes Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1wlvHStouj1iBJYY2pa3xJBc6pFNMig10&usp=drive_copy"
+          },
+          {
+            "title": "Decision Tree",
+            "videoUrl": "https://drive.google.com/open?id=1FhjKu60wI3BGpN_w5GkL6Z-40E3_lhIG&usp=drive_copy"
+          },
+          {
+            "title": "Examples of decision tree",
+            "videoUrl": "https://drive.google.com/open?id=1uBJGHBamrew6BRKzRHb9oJVZ2xcP6YsJ&usp=drive_copy"
+          },
+          {
+            "title": "Implementation of DT",
+            "videoUrl": "https://drive.google.com/open?id=1l7F0xRQzEHkqgEmqplyIU0B5y3ci6rlC&usp=drive_copy"
+          },
+          {
+            "title": "Random Forest",
+            "videoUrl": "https://drive.google.com/open?id=1oJpmIC707rvYW-owBlc7jk0j6hfNeBBV&usp=drive_copy"
+          },
+          {
+            "title": "Implementation of Random Forest",
+            "videoUrl": "https://drive.google.com/open?id=1P5v6DyJz-sTrHBXzzNFAN0bDepjGwpzs&usp=drive_copy"
+          },
+          {
+            "title": "Regression",
+            "videoUrl": "https://drive.google.com/open?id=14IECNPpLb00BbTGChK9HVqLXmDI0DeCa&usp=drive_copy"
+          },
+          {
+            "title": "Simple Linear Regression",
+            "videoUrl": "https://drive.google.com/open?id=1-3rVhcbM4mhj3Q29ilJD0CNecrMLPsk-&usp=drive_copy"
+          },
+          {
+            "title": "Simple linear regression Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1RXStzVMzaA-Tg4wcuOwZEW_qDhgoAD4v&usp=drive_copy"
+          },
+          {
+            "title": "Performance of SLR",
+            "videoUrl": "https://drive.google.com/open?id=1OVBP5DK-LCsH-4KPFglS9U_XaHjVwSxt&usp=drive_copy"
+          },
+          {
+            "title": "Polynomial Regression",
+            "videoUrl": "https://drive.google.com/open?id=1GpJLMysOcdoiaNQXX_LnAZtT6OOpVyXO&usp=drive_copy"
+          },
+          {
+            "title": "Polynomial Regression Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1668zNnwxEq12RhxlfVay3AyJm5F6yuOf&usp=drive_copy"
+          },
+          {
+            "title": "Polynomial Regression Algorithm (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1vEe5T18HqgMaOo9OlWRgPpyyEOuhTjLw&usp=drive_copy"
+          },
+          {
+            "title": "Multiple Linear Regression",
+            "videoUrl": "https://drive.google.com/open?id=136alDLGk6Mwib-ojdnCwx_sci5fOFveF&usp=drive_copy"
+          },
+          {
+            "title": "Multiple Linear Regression (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1Nsmei3fQTTdXfesFe-l0O8i-qQOWrECB&usp=drive_copy"
+          },
+          {
+            "title": "Multiple Linear Regression Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1J6AQaoS8WDFSAofhQ-JyfcwYTjXoU6dc&usp=drive_copy"
+          },
+          {
+            "title": "Multiple Linear Regression Algorithm (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1QPRqNbO1ux15KzZKmxm6s5zMmxS-jy_l&usp=drive_copy"
+          },
+          {
+            "title": "Handling Imbalanced Datasets",
+            "videoUrl": "https://drive.google.com/open?id=1L5Ve5K1esCoPR612vmEHFbHD00sIywAN&usp=drive_copy"
+          },
+          {
+            "title": "Handling Imbalanced Datasets (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1Qtrrhy4AjeEhhApCrnrQndb0Bn4IOlMc&usp=drive_copy"
+          },
+          {
+            "title": "Implementation of Imbalanced Dataset",
+            "videoUrl": "https://drive.google.com/open?id=1nLUwPkGW1XRUmGq_M4W8CHg1ys8ao48r&usp=drive_copy"
+          },
+          {
+            "title": "Implementation of Imbalanced Dataset (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1ukZhEFauJ-F8TpxQiTd7grIVvURtFXMO&usp=drive_copy"
+          },
+          {
+            "title": "Clustering",
+            "videoUrl": "https://drive.google.com/open?id=1AKaPfkF7rEWxLoIvBA4_zTbNu035ggaw&usp=drive_copy"
+          },
+          {
+            "title": "Clustering (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1vrBCd-_kuCuuLlaB-lcupB17DFtLrPSt&usp=drive_copy"
+          },
+          {
+            "title": "K-Means Clustering",
+            "videoUrl": "https://drive.google.com/open?id=1BkHqVJkxfFxw9aebGyxoYEVXXIoyRBBj&usp=drive_copy"
+          },
+          {
+            "title": "K-Means Clustering (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1Jz9IdfVU-5AmNU1Im9WtG-4jbr6drOav&usp=drive_copy"
+          },
+          {
+            "title": "K-Means Clustering Algorithm",
+            "videoUrl": "https://drive.google.com/open?id=1M9ez3S9NlKXL5qqZXVf_vvmQy-W7Jy_F&usp=drive_copy"
+          },
+          {
+            "title": "K-Means Clustering Algorithm (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1rKDUOGc7TBOPOFtZuioG4NV6yRGKgRtb&usp=drive_copy"
+          },
+          {
+            "title": "Hyperparameter Tuning (Grid Search, Random Search)",
+            "videoUrl": "https://drive.google.com/open?id=1Pk32JPDtupy_OTUzhrb0V9saHrEUT5e7&usp=drive_copy"
+          },
+          {
+            "title": "Hyperparameter Tuning (Grid Search, Random Search) (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1fEH3rQeAemBj6iRMTGjs1FvhbD_sfHqI&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Excel",
+    "slug": "excel",
+    "code": "EDF-EXL",
+    "color": "#1D8348",
+    "description": "Master Microsoft Excel from basics to dashboards, pivot tables, and AI-powered features.",
+    "modules": [
+      {
+        "title": "Getting Started with Excel",
+        "lessons": [
+          {
+            "title": "What is Spreadsheet",
+            "videoUrl": "https://drive.google.com/open?id=1pspLnaeg3tQ-KChW_GkBK0qjCNP48tEU&usp=drive_copy"
+          },
+          {
+            "title": "What is Excel",
+            "videoUrl": "https://drive.google.com/open?id=1vpVjE1jK5HGnwLVDfl9iMEjWBWtxMs_h&usp=drive_copy"
+          },
+          {
+            "title": "What is Template",
+            "videoUrl": "https://drive.google.com/open?id=1ozq5tJcvUhJHMyivuvHfOZa5Ji2EolTR&usp=drive_copy"
+          },
+          {
+            "title": "Template Example",
+            "videoUrl": "https://drive.google.com/open?id=1yWPNIrloGaCRBjqw3yX7D7_D2IwKTsfO&usp=drive_copy"
+          },
+          {
+            "title": "Understanding Layout Of An Excel Application",
+            "videoUrl": "https://drive.google.com/open?id=1NyupDLIr4yfBE7JS-4KAGAnsrV123NoB&usp=drive_copy"
+          },
+          {
+            "title": "Excel Shortcuts Keys",
+            "videoUrl": "https://drive.google.com/open?id=1K5Xlyr0tBQY6XiuGUf-Gbay8MnMuDJwY&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Working with Data & Formulas",
+        "lessons": [
+          {
+            "title": "Creating Spreadsheet Title",
+            "videoUrl": "https://drive.google.com/open?id=1DizAFbLcqyPUsry5CCIpAasnILmPVgZA&usp=drive_copy"
+          },
+          {
+            "title": "Data types in Excel",
+            "videoUrl": "https://drive.google.com/open?id=16PF5Gg0SZfXVnoY9d-1k3Xu6sz7g23L1&usp=drive_copy"
+          },
+          {
+            "title": "Creating a monthly budget table and doing calculations",
+            "videoUrl": "https://drive.google.com/open?id=1Zfx_fjmzBNVj_0sLCBhPeqlSS750wLmO&usp=drive_copy"
+          },
+          {
+            "title": "Cell Reference",
+            "videoUrl": "https://drive.google.com/open?id=1ky8CUxeGU012W4KQP_GLkGltSvuLNVjU&usp=drive_copy"
+          },
+          {
+            "title": "Understanding the order of operation",
+            "videoUrl": "https://drive.google.com/open?id=1XFqyMatUNRAE4VAzEvOOF1z1GO_WIZmS&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Excel Functions",
+        "lessons": [
+          {
+            "title": "Structure of an Excel function",
+            "videoUrl": "https://drive.google.com/open?id=1iO3o0xPq9rT-NqGJgedeF3_btINKD8Rm&usp=drive_copy"
+          },
+          {
+            "title": "Basic Excel Functions",
+            "videoUrl": "https://drive.google.com/open?id=1uLliRDulrJ2Ju-kq91OJTzcDd1A1EtWi&usp=drive_copy"
+          },
+          {
+            "title": "AutoSum Command",
+            "videoUrl": "https://drive.google.com/open?id=1XHYWXzE4L2QzpqloqsKWQf2hB2llXHZH&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Managing Worksheets & Data",
+        "lessons": [
+          {
+            "title": "Moving and Copying a Worksheet",
+            "videoUrl": "https://drive.google.com/open?id=1hobLeKDvBhGG5oUlpw60VhhZV0q3Rf5N&usp=drive_copy"
+          },
+          {
+            "title": "Inserting and deleting Rows or Columns",
+            "videoUrl": "https://drive.google.com/open?id=1L7SMjHxIZzVpxn_xpxS9JdrnEJtthaO4&usp=drive_copy"
+          },
+          {
+            "title": "Changing width and height of the rows and columns",
+            "videoUrl": "https://drive.google.com/open?id=1WAGIUfgHExVsuz1j33lXOl2_zaoYInyE&usp=drive_copy"
+          },
+          {
+            "title": "Hiding and unhiding excel rows and columns",
+            "videoUrl": "https://drive.google.com/open?id=1dl-PUdiJtoYlbmKsYWxRuLkXUqpJdqIr&usp=drive_copy"
+          },
+          {
+            "title": "Renaming a worksheet",
+            "videoUrl": "https://drive.google.com/open?id=15MDoqAH-iQ_JEsK7q5uU8GLz0GIzJvUZ&usp=drive_copy"
+          },
+          {
+            "title": "Deleting a worksheet",
+            "videoUrl": "https://drive.google.com/open?id=1708bxG-U_9v78pLkTMLmLmWROJ4WBn-s&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Formatting",
+        "lessons": [
+          {
+            "title": "Font formatting Commands",
+            "videoUrl": "https://drive.google.com/open?id=1Y_zg4i2tNMidaZ-QePTWVHMqyDS88r4l&usp=drive_copy"
+          },
+          {
+            "title": "Cell Formatting Commands",
+            "videoUrl": "https://drive.google.com/open?id=1fKfQsPbj3mURnCQx0nI98Zk1P2R52uJI&usp=drive_copy"
+          },
+          {
+            "title": "Text Alignment & Layout",
+            "videoUrl": "https://drive.google.com/open?id=1c4KAHS4KHM1JJtregBoyq83oUtxbIGoU&usp=drive_copy"
+          },
+          {
+            "title": "Additional Formatting Options",
+            "videoUrl": "https://drive.google.com/open?id=1fs2jnnx04efS5nOU8ftA_3YkzvOzmsAf&usp=drive_copy"
+          },
+          {
+            "title": "Conditional Formatting",
+            "videoUrl": "https://drive.google.com/open?id=1n-BKULXIY0hRxg9H-KF_cWTpOaK_YT4S&usp=drive_copy"
+          },
+          {
+            "title": "New Rule And Mangae Rule",
+            "videoUrl": "https://drive.google.com/open?id=1WZdNsfFHoHWYXWtJWibsfyN6R26c7GnA&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Lists & Data Tools",
+        "lessons": [
+          {
+            "title": "List Structure",
+            "videoUrl": "https://drive.google.com/open?id=1P5zcNWWet8Sz-IySi-eifWZR_hXfcr99&usp=drive_copy"
+          },
+          {
+            "title": "Sort",
+            "videoUrl": "https://drive.google.com/open?id=1JPFfhhs1Ocdwwzlw9ggmpfmSR892S5vp&usp=drive_copy"
+          },
+          {
+            "title": "Filter",
+            "videoUrl": "https://drive.google.com/open?id=1BnPRPwOHTAHXElOAGls179Y07Zxhnf8m&usp=drive_copy"
+          },
+          {
+            "title": "Subtotal",
+            "videoUrl": "https://drive.google.com/open?id=14k9ej8W76tGQRcJHXy-KmYI_LKT2Egsn&usp=drive_copy"
+          },
+          {
+            "title": "Format As Table",
+            "videoUrl": "https://drive.google.com/open?id=1o37afvH0tRC0_mxsZrzd4jFIlByTFygI&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Linking Worksheets",
+        "lessons": [
+          {
+            "title": "Linking Worksheet",
+            "videoUrl": "https://drive.google.com/open?id=13zZr0PVRbKAReJwETvraAoxrWg5Aw1AL&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Importing & Exporting Data",
+        "lessons": [
+          {
+            "title": "Importing from text file",
+            "videoUrl": "https://drive.google.com/open?id=1YOnxZyBUwsNDz1dMZN6s8kyX1g_7inGH&usp=drive_copy"
+          },
+          {
+            "title": "Exporting to text file",
+            "videoUrl": "https://drive.google.com/open?id=1IdmRZKSfB571acLJsrijHPf-aRCAYyu0&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Pivot Tables & Charts",
+        "lessons": [
+          {
+            "title": "Understanding Pivot Table",
+            "videoUrl": "https://drive.google.com/open?id=1Jf73IwjUV7_qtisvUKSM0ROepmEcXqYl&usp=drive_copy"
+          },
+          {
+            "title": "Creating & Modifying Pivot Table",
+            "videoUrl": "https://drive.google.com/open?id=1A2rY5XAvazRDtlmetoTSYIBJP8hN0Md8&usp=drive_copy"
+          },
+          {
+            "title": "Grouping & Ungrouping of Pivot Table Data",
+            "videoUrl": "https://drive.google.com/open?id=1Hk7Olut8E-1RaYHWGwOrU_nRZ861qgqR&usp=drive_copy"
+          },
+          {
+            "title": "Filtering Pivot Table data",
+            "videoUrl": "https://drive.google.com/open?id=1YMLRnayavMTL5qyg7IK28juatVPaYbOz&usp=drive_copy"
+          },
+          {
+            "title": "Creating Basic Charts in Excel",
+            "videoUrl": "https://drive.google.com/open?id=1I1GdNBgT5uua1m-PngsYu-kLxTHUFxv-&usp=drive_copy"
+          },
+          {
+            "title": "Creating Pivot Charts In Excel",
+            "videoUrl": "https://drive.google.com/open?id=1hSb-jBR_4wDrpPKqC_1__O15OmNmXHrq&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Advanced Formulas",
+        "lessons": [
+          {
+            "title": "Working with excel Name Ranges",
+            "videoUrl": "https://drive.google.com/open?id=12Ju2Dj6zeGi_uTA1fEQzxQGHsigtzASS&usp=drive_copy"
+          },
+          {
+            "title": "Conditional Functions",
+            "videoUrl": "https://drive.google.com/open?id=1ikF8CFedCJR2NnIB_wt3R17Eh8tu1Y6o&usp=drive_copy"
+          },
+          {
+            "title": "Lookup functions",
+            "videoUrl": "https://drive.google.com/open?id=1o21Uk-wdSFP-ql8YJb4eZ8Y2tj_9zbnB&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "AI Features in Excel",
+        "lessons": [
+          {
+            "title": "Flash Fill",
+            "videoUrl": "https://drive.google.com/open?id=1A5hNS0R2SkxAD7J_7MGkhRT1s8p7L4pj&usp=drive_copy"
+          },
+          {
+            "title": "AI.ASK",
+            "videoUrl": "https://drive.google.com/open?id=10xmJdgi7SnOiS4bVjhzzKUrTmwJQ2FfW&usp=drive_copy"
+          },
+          {
+            "title": "AI.FILL",
+            "videoUrl": "https://drive.google.com/open?id=1IKV1_oDMiz8PRdh8NujSh1TVNZne-rcM&usp=drive_copy"
+          },
+          {
+            "title": "AI.EXTRACT",
+            "videoUrl": "https://drive.google.com/open?id=1QN3Ab6JdtGCnoJdifs6etzKsuMu4b1lo&usp=drive_copy"
+          },
+          {
+            "title": "AI.TRANSLATE",
+            "videoUrl": "https://drive.google.com/open?id=1UAaAubo-u-D8vvTz7DvlvZo5_MGJYuox&usp=drive_copy"
+          },
+          {
+            "title": "AT.TABLE",
+            "videoUrl": "https://drive.google.com/open?id=1qkN4JI5XjnNvt356QkyL2uMkFbCGWQ3B&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Dashboard",
+        "lessons": [
+          {
+            "title": "Creating a Dashboard",
+            "videoUrl": "https://drive.google.com/open?id=1Y4vNLg1RQKD6r0iP6apKiiBDa-mUYvvd&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Gen AI",
+    "slug": "gen-ai",
+    "code": "EDF-GAI",
+    "color": "#00B894",
+    "description": "Generative AI fundamentals including LLMs, prompt engineering, RAG, diffusion, and GANs.",
+    "modules": [
+      {
+        "title": "Introduction to AI & LLMs",
+        "lessons": [
+          {
+            "title": "What is AI",
+            "videoUrl": "https://drive.google.com/open?id=1daRoGkoymBIjz4NCi9-v0A8s9m-HK_nY&usp=drive_copy"
+          },
+          {
+            "title": "Types of AI",
+            "videoUrl": "https://drive.google.com/open?id=13t9Nr41jjIeKDNGt0lYqURnRB6UTXtoU&usp=drive_copy"
+          },
+          {
+            "title": "What are LLMs",
+            "videoUrl": "https://drive.google.com/open?id=1BhfIaIDFm0_uVgz_TfKnAvKQ8RZPOatj&usp=drive_copy"
+          },
+          {
+            "title": "Working of LLM",
+            "videoUrl": "https://drive.google.com/open?id=1Sd5wrPrv0bk96piygn5HhDk4YaLrLcDS&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Gemini API Chatbots",
+        "lessons": [
+          {
+            "title": "Gemini API Key genertaion",
+            "videoUrl": "https://drive.google.com/open?id=1Mh6FZYtXZk0NAH6EDZRhFdRRx9us2stS&usp=drive_copy"
+          },
+          {
+            "title": "Text based chatterbot",
+            "videoUrl": "https://drive.google.com/open?id=1B6DbxuXkV8E5y9q-jPtrN_Tz7WAHnVLl&usp=drive_copy"
+          },
+          {
+            "title": "Image based AI Chatbot",
+            "videoUrl": "https://drive.google.com/open?id=1OBLaz6NxHMfVr2p8ZFROz9njH2cDaCAj&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Stable Diffusion",
+        "lessons": [
+          {
+            "title": "Stable Diffusion",
+            "videoUrl": "https://drive.google.com/open?id=1tA_CDAXH_PabWLTBgXzypGwwzLh0_Ybe&usp=drive_copy"
+          },
+          {
+            "title": "Working of Stable Diffusion",
+            "videoUrl": "https://drive.google.com/open?id=1l27ZqS3fSggYKQVu47l0j20n5c-yQQaS&usp=drive_copy"
+          },
+          {
+            "title": "Image Generation based on prompt",
+            "videoUrl": "https://drive.google.com/open?id=1gmXKzpsmi6Wp_oyRKUSskdZgucPdjrAy&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Chatbot Creation",
+        "lessons": [
+          {
+            "title": "Chatbot Creation",
+            "videoUrl": "https://drive.google.com/open?id=15B4m7rlH7WR6Hs-3Y6DsZwtulRVL8uwa&usp=drive_copy"
+          },
+          {
+            "title": "Chatbot Creation (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1rkiVJMJaxlMTamRd98sF2rTlfYIYxWhZ&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Prompt Engineering",
+        "lessons": [
+          {
+            "title": "Introduction to Prompt",
+            "videoUrl": "https://drive.google.com/open?id=1ZRqC_w_GTLfsjVerfnqjvqDWKzuN9ADo&usp=drive_copy"
+          },
+          {
+            "title": "Introduction to Prompt (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1krruhRe1QEh1ZTU0PjREQrM_tZd5gxXl&usp=drive_copy"
+          },
+          {
+            "title": "Prompt Engineering",
+            "videoUrl": "https://drive.google.com/open?id=10h85EwFhYlZHhQbzsSo9eP6kG4UdRtSw&usp=drive_copy"
+          },
+          {
+            "title": "Prompt Engineering (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1MTgj077MatKtsrAfEqdz_ALO4HY3e0Ee&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Retrieval-Augmented Generation (RAG)",
+        "lessons": [
+          {
+            "title": "RAG",
+            "videoUrl": "https://drive.google.com/open?id=11PM8IeEdqEZjdxxFb1eo6jgbJwYn05QE&usp=drive_copy"
+          },
+          {
+            "title": "RAG Workflow",
+            "videoUrl": "https://drive.google.com/open?id=1roonkibrYzy5Gr3VKd8dkuuo-Jw74zuK&usp=drive_copy"
+          },
+          {
+            "title": "RAG Workflow (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1zM7ZzfGwOr-toFekdV2J1TlH0LjrmZL0&usp=drive_copy"
+          },
+          {
+            "title": "Indexing/Preparation (Offline)",
+            "videoUrl": "https://drive.google.com/open?id=1E3YcjZcov-91W2IlFF_6soXtAnBBMkW8&usp=drive_copy"
+          },
+          {
+            "title": "Indexing/Preparation (Offline) (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1RQBI-w12A7DP00DpFUYjreQolbQsf8g3&usp=drive_copy"
+          },
+          {
+            "title": "Retrieval & Generation(Runtime)",
+            "videoUrl": "https://drive.google.com/open?id=1GP_W7UrSVSV4TqcfgVB6-92gdsHDu9Ka&usp=drive_copy"
+          },
+          {
+            "title": "Retrieval & Generation(Runtime) (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1nPmlZKE_SQtBDvWRkFpJf1Poc2BCVbDc&usp=drive_copy"
+          },
+          {
+            "title": "What are embeddings",
+            "videoUrl": "https://drive.google.com/open?id=1CRqk5rg2hXu2ksL8uHcZN_dbleLop2i_&usp=drive_copy"
+          },
+          {
+            "title": "What are embeddings (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1omp2g_GP7kvEt8GIon0t6Eq1TvkjJNl4&usp=drive_copy"
+          },
+          {
+            "title": "Why we need embedding s",
+            "videoUrl": "https://drive.google.com/open?id=1sLhhmiZXssdxP_edUVCt7pmKB72QSrgO&usp=drive_copy"
+          },
+          {
+            "title": "Why we need embedding s (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1u8XOzBLybch3mKgtysh3BJ1RckXNC181&usp=drive_copy"
+          },
+          {
+            "title": "Tools for embeddings",
+            "videoUrl": "https://drive.google.com/open?id=1Gln3cp2Tq750jAETEUXfPuWcATewoIC8&usp=drive_copy"
+          },
+          {
+            "title": "Tools for embeddings (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1ftLeMJs4-9ERyqvNEqIKlS336WkSyNas&usp=drive_copy"
+          },
+          {
+            "title": "What is a Vector Database",
+            "videoUrl": "https://drive.google.com/open?id=13ZaK9KWqU_sDRUfGzEnqzY6FMd53H3dw&usp=drive_copy"
+          },
+          {
+            "title": "What is a Vector Database (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1FgFvpuC6OAXUIbaNe8Im9JZtEZgO8Ae4&usp=drive_copy"
+          },
+          {
+            "title": "Chroma DB",
+            "videoUrl": "https://drive.google.com/open?id=1Ox2RkE7jR6HW23b-CxIPFal_R3XwBvpO&usp=drive_copy"
+          },
+          {
+            "title": "Building a Simple RAG System (Hands-on)",
+            "videoUrl": "https://drive.google.com/open?id=1chY7ggMw0pCfOzpTdCB3il3EQzUc8Dn2&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Generative Adversarial Networks (GAN)",
+        "lessons": [
+          {
+            "title": "What is GAN(Generative Adversarial Network)",
+            "videoUrl": "https://drive.google.com/open?id=1eoMEAhnXxAi4l0yoS8n0rJwQAAjG3pNi&usp=drive_copy"
+          },
+          {
+            "title": "Architecture of GAN",
+            "videoUrl": "https://drive.google.com/open?id=1cl4soKzBd75EXLlVpQseMOZOdoN83sh9&usp=drive_copy"
+          },
+          {
+            "title": "Generator",
+            "videoUrl": "https://drive.google.com/open?id=17Sc4j8miZu8RLkGOs_JbGgmrJ3_OMn2k&usp=drive_copy"
+          },
+          {
+            "title": "Discriminator",
+            "videoUrl": "https://drive.google.com/open?id=1mOB4V_qw9ObiXn2TKZ-vgfHZX0ZLn_35&usp=drive_copy"
+          },
+          {
+            "title": "Application of GAN",
+            "videoUrl": "https://drive.google.com/open?id=1veiqteuLWn-P4cu80auP_izojugOAMXi&usp=drive_copy"
+          },
+          {
+            "title": "Image Generation",
+            "videoUrl": "https://drive.google.com/open?id=1P63BHQ7ii_Pph-8qj3tFuhr093SRhfPo&usp=drive_copy"
+          },
+          {
+            "title": "Image -to-Image Translation",
+            "videoUrl": "https://drive.google.com/open?id=1P1D1NPaeykh-cpIhNfo25JVSP6pZE8lC&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Power BI",
+    "slug": "power-bi",
+    "code": "EDF-PBI",
+    "color": "#C0392B",
+    "description": "Business intelligence and analytics with Power BI, Power Query, and data modeling.",
+    "modules": [
+      {
+        "title": "Power BI Fundamentals",
+        "lessons": [
+          {
+            "title": "Business Analytics and its relevance",
+            "videoUrl": "https://drive.google.com/open?id=1yTK5bhcu_iEwlocAiBfZJJGw8mz5vkuT&usp=drive_copy"
+          },
+          {
+            "title": "Business Analytics and its relevance (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1KwwSOJMVmXo9z-4ks2qP9WeBqLgt8LCi&usp=drive_copy"
+          },
+          {
+            "title": "Data Analytics",
+            "videoUrl": "https://drive.google.com/open?id=10L6wRfzk7cZklDT_dhgwwcGjoF_Ho1i0&usp=drive_copy"
+          },
+          {
+            "title": "Data Analytics (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1kWpqle4VkULTebV8GG3A6eb37w2Iic4U&usp=drive_copy"
+          },
+          {
+            "title": "Advantages and Applications",
+            "videoUrl": "https://drive.google.com/open?id=1SmIXfM4xYxNQPN7V42mXuYLr9AY2Q3l5&usp=drive_copy"
+          },
+          {
+            "title": "Advantages and Applications (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1hjIHKvFTpx1F6NeNDDofLPwWLeaVo-8J&usp=drive_copy"
+          },
+          {
+            "title": "Advantages",
+            "videoUrl": "https://drive.google.com/open?id=12ugcL1gjdP6lqgDv1iuA--759DBOuglX&usp=drive_copy"
+          },
+          {
+            "title": "Advantages (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=17-0U6yimUq8XXjyJ19_budq5GG6X7rJP&usp=drive_copy"
+          },
+          {
+            "title": "Applications",
+            "videoUrl": "https://drive.google.com/open?id=1UzKTdL88l_xWRFohw-dHyn8g9V_UTE0N&usp=drive_copy"
+          },
+          {
+            "title": "Applications (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1fxRrcJtvzPGmjTrS_GDCq6HIK30xqXBy&usp=drive_copy"
+          },
+          {
+            "title": "Phases in BI",
+            "videoUrl": "https://drive.google.com/open?id=10qtVrPh-z9TCx8aaM3xK-e3wBvEqwEY1&usp=drive_copy"
+          },
+          {
+            "title": "Phases in BI (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1jtGwGVF-8yxhtRw30WxNswIY5YLLchHT&usp=drive_copy"
+          },
+          {
+            "title": "BI Tools",
+            "videoUrl": "https://drive.google.com/open?id=1ZIxfDyQ3PwO6xvQx7YPCW2LubRqogFeU&usp=drive_copy"
+          },
+          {
+            "title": "BI Tools (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1uniMuu0VAzqZ6TsSBIC8n9PDQk-9FxlW&usp=drive_copy"
+          },
+          {
+            "title": "Data modelling",
+            "videoUrl": "https://drive.google.com/open?id=1133un0eIBZG9gOMdQffTqIHRe6GQudSX&usp=drive_copy"
+          },
+          {
+            "title": "Data modelling (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1xbS7pvCLsYt9PeZXwXwVUsOO7HuO0KDl&usp=drive_copy"
+          },
+          {
+            "title": "Facts",
+            "videoUrl": "https://drive.google.com/open?id=15x6JwZa4wXsYayxAOj692v5S-iQVp5eK&usp=drive_copy"
+          },
+          {
+            "title": "Facts (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1XvmPJNFMiPP5RsElnKZAOMIxMMEvok-D&usp=drive_copy"
+          },
+          {
+            "title": "Additive",
+            "videoUrl": "https://drive.google.com/open?id=1Soism2Ao9LL6KRzzo1hHcsc7fm1_USUz&usp=drive_copy"
+          },
+          {
+            "title": "Additive (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1rkrIihXAug-rZW6ewv2My9G3eLgJlIOn&usp=drive_copy"
+          },
+          {
+            "title": "Semi-Additive",
+            "videoUrl": "https://drive.google.com/open?id=1knNkFFDARYcgw7T2L3cUIH2UFYU6crAd&usp=drive_copy"
+          },
+          {
+            "title": "Non Additive",
+            "videoUrl": "https://drive.google.com/open?id=1CoDfkE0gK3JlQVw36g8mU2Lfyym9jcp_&usp=drive_copy"
+          },
+          {
+            "title": "Dimensions",
+            "videoUrl": "https://drive.google.com/open?id=1ZKXxveon9QN4aEmJLiRAKwTD8rQ1__Tq&usp=drive_copy"
+          },
+          {
+            "title": "Data Model",
+            "videoUrl": "https://drive.google.com/open?id=1Po99LYOqCJYgB1A39P6M1S1YTNlRfIyY&usp=drive_copy"
+          },
+          {
+            "title": "Star Schema",
+            "videoUrl": "https://drive.google.com/open?id=1JWm46GNPYwXwB9IsVbRXlEUjTq_uqFPI&usp=drive_copy"
+          },
+          {
+            "title": "Snowflake Schema",
+            "videoUrl": "https://drive.google.com/open?id=1s-ymvDoSBdFjCYG1KRsXyFYxuaEVrZBs&usp=drive_copy"
+          },
+          {
+            "title": "Introduction to Power BI",
+            "videoUrl": "https://drive.google.com/open?id=1OEQ1wxfKNKiL1UQEk_e6ZwLA-SoA1Jj-&usp=drive_copy"
+          },
+          {
+            "title": "Power BI Components",
+            "videoUrl": "https://drive.google.com/open?id=1TnAtwLnRlmhbiVXX5POTF72uUV9TjA7s&usp=drive_copy"
+          },
+          {
+            "title": "Power BI - importance",
+            "videoUrl": "https://drive.google.com/open?id=175Ev-LMfjdbQSmK5VSjfO1V-U_HViBbG&usp=drive_copy"
+          },
+          {
+            "title": "Power bi Architecture",
+            "videoUrl": "https://drive.google.com/open?id=1pba0mkLysyOGDzsUC7RZuBfVdqKaokbM&usp=drive_copy"
+          },
+          {
+            "title": "Downloading and Installing Power BI",
+            "videoUrl": "https://drive.google.com/open?id=1LGWfCu8fTxYyYUbhZ9CfTGKbOEAfPVOP&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Power Query Editor",
+        "lessons": [
+          {
+            "title": "Power Query Editor",
+            "videoUrl": "https://drive.google.com/open?id=1da_m5lcMdZsYN4ZDrBwKuAxKT47_qh6m&usp=drive_copy"
+          },
+          {
+            "title": "Interface",
+            "videoUrl": "https://drive.google.com/open?id=1PN9Q4ETM9t0xy25DdMMenq1p33DaymBV&usp=drive_copy"
+          },
+          {
+            "title": "Data Extraction",
+            "videoUrl": "https://drive.google.com/open?id=1FdMaXFUg2cxyDuDQwDUVMvDzRuCqDUr5&usp=drive_copy"
+          },
+          {
+            "title": "Language",
+            "videoUrl": "https://drive.google.com/open?id=1rdYic9S-TaGvR7AfosjRDe6cjPUaVRHm&usp=drive_copy"
+          },
+          {
+            "title": "Types Of Transformations-Text,Number,Date",
+            "videoUrl": "https://drive.google.com/open?id=1qdDhrhgFq2tHk8KRPqCp-2igVjSGOb95&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Data Extraction & Transformation",
+        "lessons": [
+          {
+            "title": "Data Extraction (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1ahcEvSqMyBEa62KH0-DHuLHYGjD2e0La&usp=drive_copy"
+          },
+          {
+            "title": "New source",
+            "videoUrl": "https://drive.google.com/open?id=1DPsm5A9lPpZr8XRk1crJdI-XUz91uRti&usp=drive_copy"
+          },
+          {
+            "title": "Recent sources",
+            "videoUrl": "https://drive.google.com/open?id=1jirNCYuckBb7_wV0LU5wNOEHStOtL4iZ&usp=drive_copy"
+          },
+          {
+            "title": "Refresh data",
+            "videoUrl": "https://drive.google.com/open?id=1V2wKgzaW7cCQ1OAxaG585mvXeZKbbkR9&usp=drive_copy"
+          },
+          {
+            "title": "Refresh Preview",
+            "videoUrl": "https://drive.google.com/open?id=1Y6JKZDCQNiXRXDDZ3MscWvfntsKSYV3V&usp=drive_copy"
+          },
+          {
+            "title": "Managing Columns and Rows",
+            "videoUrl": "https://drive.google.com/open?id=1zJHVwRaXHCcKWVFZSFInKm9vYEqRj82x&usp=drive_copy"
+          },
+          {
+            "title": "Choose columns",
+            "videoUrl": "https://drive.google.com/open?id=155EgJYJHnEFGxFDJy3zy_Hn14K4rcFX-&usp=drive_copy"
+          },
+          {
+            "title": "Choose Columns (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1bClerp4NAE8g3eVVMAV09jr1IuMUeyAM&usp=drive_copy"
+          },
+          {
+            "title": "Go To Column",
+            "videoUrl": "https://drive.google.com/open?id=1x9B9lJNa1WAhkF6U6l8mc57v8fdFkUor&usp=drive_copy"
+          },
+          {
+            "title": "Remove Columns",
+            "videoUrl": "https://drive.google.com/open?id=1I7sdk7pEBPlTMb7HebwK5kd8m2_DlwFr&usp=drive_copy"
+          },
+          {
+            "title": "Remove Columns (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1JXvs8sxVDaGrcKu38PqhYsm30RyBieAo&usp=drive_copy"
+          },
+          {
+            "title": "Remove Other Columns",
+            "videoUrl": "https://drive.google.com/open?id=1pGe2w3559z4DUm6WbUl1gO54uIHYBC8F&usp=drive_copy"
+          },
+          {
+            "title": "Keep Top Rows",
+            "videoUrl": "https://drive.google.com/open?id=17VhMEQGEJpFjiLVXjsFOzctsRocq3-Sn&usp=drive_copy"
+          },
+          {
+            "title": "Keep Bottom Rows",
+            "videoUrl": "https://drive.google.com/open?id=1-XuC1aRc9zpDzGKYoGp9eMlyLHCXrNd9&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Python",
+    "slug": "python",
+    "code": "EDF-PY",
+    "color": "#E67E22",
+    "description": "Python programming fundamentals for data analysis, automation, and application development.",
+    "modules": [
+      {
+        "title": "Python Basics & Setup",
+        "lessons": [
+          {
+            "title": "What is a Programming Language",
+            "videoUrl": "https://drive.google.com/open?id=1684Aj4cwZtAaS72HBurD6LJAdDj43rAD&usp=drive_copy"
+          },
+          {
+            "title": "Integrated development program (IDE)",
+            "videoUrl": "https://drive.google.com/open?id=1q1BZsQ-m7BaVHicduVnc4Zoc9EhQqu_S&usp=drive_copy"
+          },
+          {
+            "title": "Popular IDE for Python",
+            "videoUrl": "https://drive.google.com/open?id=1Yo6dqnbw1FF7c1e9OdUp4L2y2UiPH1Rj&usp=drive_copy"
+          },
+          {
+            "title": "Why Python_ Exploring its versatility and applications",
+            "videoUrl": "https://drive.google.com/open?id=1Rw2IBOQxoY9GT4E0j39qo9Fu66Z5agUw&usp=drive_copy"
+          },
+          {
+            "title": "Advantages of Python for data analysis and visualization",
+            "videoUrl": "https://drive.google.com/open?id=1sFBIjt4cFRfsygRbhirTq2-seEi-M2lW&usp=drive_copy"
+          },
+          {
+            "title": "Scope of Python in various industries",
+            "videoUrl": "https://drive.google.com/open?id=19HQtAyouleUEd0nMxBLv6833fmYk63hn&usp=drive_copy"
+          },
+          {
+            "title": "Python Installation",
+            "videoUrl": "https://drive.google.com/open?id=1L-VfMngcSsAEu3EWdANxYVud-Fcu24Ee&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Python Programming Fundamentals",
+        "lessons": [
+          {
+            "title": "Identifiers",
+            "videoUrl": "https://drive.google.com/open?id=1xvwWXBHUeD4W9zewJZNqJlUb2xz5patS&usp=drive_copy"
+          },
+          {
+            "title": "Rules In Identifiers",
+            "videoUrl": "https://drive.google.com/open?id=1P2e2GSQke3FFRfMKDEpx6dPiy6adUTsW&usp=drive_copy"
+          },
+          {
+            "title": "Data Types",
+            "videoUrl": "https://drive.google.com/open?id=10chXMEAPnIACnBIAV7Eexlt12ufUKNRl&usp=drive_copy"
+          },
+          {
+            "title": "Numeric data types",
+            "videoUrl": "https://drive.google.com/open?id=1b8AtEAuRGV8gdFX8MJrI6PF-f5GMZMpR&usp=drive_copy"
+          },
+          {
+            "title": "Boolean data type",
+            "videoUrl": "https://drive.google.com/open?id=15Tb7xZ1f5OKLH7IP_ms6l5JMtF0mTnys&usp=drive_copy"
+          },
+          {
+            "title": "String",
+            "videoUrl": "https://drive.google.com/open?id=1dfjLQuW2awWM1CbOuBstwzH3_vvmzpMo&usp=drive_copy"
+          },
+          {
+            "title": "How to define a string",
+            "videoUrl": "https://drive.google.com/open?id=1ffQ1tmTGA_xbtSOHZY_7nKa77x_Tc4so&usp=drive_copy"
+          },
+          {
+            "title": "String Operations",
+            "videoUrl": "https://drive.google.com/open?id=1iOhwFSF186sZTTaZ60pHXljcHQcU1v4H&usp=drive_copy"
+          },
+          {
+            "title": "Collections",
+            "videoUrl": "https://drive.google.com/open?id=1uf9R79txbWx9Lxk9Ujn7SE85fxyfCrL8&usp=drive_copy"
+          },
+          {
+            "title": "What is a list",
+            "videoUrl": "https://drive.google.com/open?id=1FMDAJG2JF1lcg0OEUx-ODXAoG5n5iOca&usp=drive_copy"
+          },
+          {
+            "title": "How to define a list",
+            "videoUrl": "https://drive.google.com/open?id=1LdV3KtFBvFchHdMX4DDo_yXkqX57T43D&usp=drive_copy"
+          },
+          {
+            "title": "List methods",
+            "videoUrl": "https://drive.google.com/open?id=1vUNYTYHm_NOfDEvVPbke_-t5ll0IG7Uy&usp=drive_copy"
+          },
+          {
+            "title": "Common built in functions",
+            "videoUrl": "https://drive.google.com/open?id=1avBDfpRZjA9QK6gDP9LV-2ur1yPUajTT&usp=drive_copy"
+          },
+          {
+            "title": "Nested list",
+            "videoUrl": "https://drive.google.com/open?id=19UZVoFjd2rQt8T-9iDvTIp1ZTTiyiabh&usp=drive_copy"
+          },
+          {
+            "title": "What is a Tuple",
+            "videoUrl": "https://drive.google.com/open?id=1cJt-9K6i1dv7jmqNHyJtwIos8VWmgv6c&usp=drive_copy"
+          },
+          {
+            "title": "Tuple methods",
+            "videoUrl": "https://drive.google.com/open?id=1noWSlTvxvo1u_s1xRT6uAbGbm8PAdpEI&usp=drive_copy"
+          },
+          {
+            "title": "What is a Dictionary",
+            "videoUrl": "https://drive.google.com/open?id=16LkIvc2_pTPi58vSDMiDqtcxhCZfxsYg&usp=drive_copy"
+          },
+          {
+            "title": "Dictionary Methods",
+            "videoUrl": "https://drive.google.com/open?id=1zdH32eBMCH8SawhNlgtKVumwkimiaHXm&usp=drive_copy"
+          },
+          {
+            "title": "What is a Set",
+            "videoUrl": "https://drive.google.com/open?id=14qX_7p6tcfbTKQKdvbeiqQPR4R1yOSbr&usp=drive_copy"
+          },
+          {
+            "title": "Set Operations",
+            "videoUrl": "https://drive.google.com/open?id=1UeRDbsqJy07LavCIuiYEGHj6wTvlapMH&usp=drive_copy"
+          },
+          {
+            "title": "Set Methods",
+            "videoUrl": "https://drive.google.com/open?id=1SgmKHSGqJkAGtAgOlb0k2X0JFG9n05uP&usp=drive_copy"
+          },
+          {
+            "title": "Input and Output Functions",
+            "videoUrl": "https://drive.google.com/open?id=1lEiKDaBF7AcWyiTXFKynz_31n-aIxMOH&usp=drive_copy"
+          },
+          {
+            "title": "Operators",
+            "videoUrl": "https://drive.google.com/open?id=1rsjqEN2mJrnorH6i7HRPq6CH84UPFk-g&usp=drive_copy"
+          },
+          {
+            "title": "Flow Controls",
+            "videoUrl": "https://drive.google.com/open?id=144NMAVBe4b0WPSEvVRzyQ0VDLiHtzGjk&usp=drive_copy"
+          },
+          {
+            "title": "Flow Controls (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1gYIZKwpY4dFf81os2STZS-Z0TCIpE690&usp=drive_copy"
+          },
+          {
+            "title": "Conditional Statements",
+            "videoUrl": "https://drive.google.com/open?id=1FA6e6vYDPiQhT4Ugq4OU5334SPZIcHwL&usp=drive_copy"
+          },
+          {
+            "title": "Conditional Statements (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1tgpdU3gGQDL4sWntMMc42gIHrg5HgLQQ&usp=drive_copy"
+          },
+          {
+            "title": "If statement",
+            "videoUrl": "https://drive.google.com/open?id=1ccwa_Vs4HzVxe9-GBuQhOKu9ojH89Hc9&usp=drive_copy"
+          },
+          {
+            "title": "If statement (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1nCkLIuxpDrrvc54-8f4_QXb0UWfLhsuj&usp=drive_copy"
+          },
+          {
+            "title": "Looping Statements",
+            "videoUrl": "https://drive.google.com/open?id=1Fw5sK25R_igcyq7X0QRBscm5NUN12Q9P&usp=drive_copy"
+          },
+          {
+            "title": "Looping Statements (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1cf2VXZKqZttrOm8TsTLN7x6XEQe6b187&usp=drive_copy"
+          },
+          {
+            "title": "For loop",
+            "videoUrl": "https://drive.google.com/open?id=186PD5bB7XaFySClN7Z6aujH4uNocy-GU&usp=drive_copy"
+          },
+          {
+            "title": "For loop (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1m5geXkDnJaKybepeuZ43bbslhjHV9f1X&usp=drive_copy"
+          },
+          {
+            "title": "While loop",
+            "videoUrl": "https://drive.google.com/open?id=1VofSr5q8IRMmxEFiaL2C4j9V6Tu4QfJT&usp=drive_copy"
+          },
+          {
+            "title": "While loop (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1uOqnBGSBcBAq9ildKiw2Lq0hDQc8S7KC&usp=drive_copy"
+          },
+          {
+            "title": "Jumping Statements",
+            "videoUrl": "https://drive.google.com/open?id=1fGPsYD43lyKIx2cQiVsWrnoBWwyVjbin&usp=drive_copy"
+          },
+          {
+            "title": "Jumping Statements (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1xuj5WFLlHNnxA2Gqhl9yw280D90kZyXF&usp=drive_copy"
+          },
+          {
+            "title": "Functions",
+            "videoUrl": "https://drive.google.com/open?id=1JqUW2B3OO_BQuEwQ3ttZmQzOhh2UI8ew&usp=drive_copy"
+          },
+          {
+            "title": "Functions (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1bS1f9GqLdpw7LyDpFdEEiaAM1d-p6G4w&usp=drive_copy"
+          },
+          {
+            "title": "File operations",
+            "videoUrl": "https://drive.google.com/open?id=1Akf2NNDmAdQy78t5ihAeu2XIMxD3bX25&usp=drive_copy"
+          },
+          {
+            "title": "File operations (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1x_TOESLimW2VXo-PmA_YqCCoY2W60BMJ&usp=drive_copy"
+          },
+          {
+            "title": "Modules and Packages",
+            "videoUrl": "https://drive.google.com/open?id=1NUIdRPSCLl3MSTv4P7o30eW2yzOKCGhK&usp=drive_copy"
+          },
+          {
+            "title": "Modules and Packages (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1rhjY6HeL0OvGaVlwoA-1y6xOrsayvelL&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SQL",
+    "slug": "sql",
+    "code": "EDF-SQL",
+    "color": "#2D6CDF",
+    "description": "SQL and database fundamentals, from queries and joins to views, indexes, and administration.",
+    "modules": [
+      {
+        "title": "Database Fundamentals",
+        "lessons": [
+          {
+            "title": "Data Vs Information",
+            "videoUrl": "https://drive.google.com/open?id=1mRNr9jJUoJPwEEP2AxGIO7MOryXqmuDx&usp=drive_copy"
+          },
+          {
+            "title": "Definition of Data",
+            "videoUrl": "https://drive.google.com/open?id=1uHCkpLeoVzVOI3R7f7QqYJZZriY_gByV&usp=drive_copy"
+          },
+          {
+            "title": "Definition of Information",
+            "videoUrl": "https://drive.google.com/open?id=1ylUEhGvRh_1EujyGq5HR1tgGkoRmH7f7&usp=drive_copy"
+          },
+          {
+            "title": "What is a Database",
+            "videoUrl": "https://drive.google.com/open?id=1PK671CqD59SQ3a_gbCC3Nf0KXKnrmPkH&usp=drive_copy"
+          },
+          {
+            "title": "Drawbacks of file system",
+            "videoUrl": "https://drive.google.com/open?id=1w7tyeJkN5TD3CVeCOewR-Y5fGj6ydDAQ&usp=drive_copy"
+          },
+          {
+            "title": "Need for database",
+            "videoUrl": "https://drive.google.com/open?id=1rpuB2GCASnuheZhnqYmAYU_FBxsSx3mA&usp=drive_copy"
+          },
+          {
+            "title": "DBMS",
+            "videoUrl": "https://drive.google.com/open?id=1n_kSgEbbfKOUUdhQF1UwJlE8chXS5fG4&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Oracle Setup",
+        "lessons": [
+          {
+            "title": "Oracle Versions",
+            "videoUrl": "https://drive.google.com/open?id=18Ip7Vfp2SfFz6Ry1uUauBeRPl6Zfcx7m&usp=drive_copy"
+          },
+          {
+            "title": "Installation of oracle xe",
+            "videoUrl": "https://drive.google.com/open?id=1zodr4u8g5ImIu_ZiRbpitBh3afjMRymI&usp=drive_copy"
+          },
+          {
+            "title": "System User",
+            "videoUrl": "https://drive.google.com/open?id=1yO_feXqG3uTe8VYgwLVWWK77w2GO0BQv&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Accessing Oracle XE",
+        "lessons": [
+          {
+            "title": "Accessing Oracle XE",
+            "videoUrl": "https://drive.google.com/open?id=1cieYAErmQyfDBCuQ6mr3rH7k5NQUOPQL&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Introduction to SQL",
+        "lessons": [
+          {
+            "title": "Introduction to SQL",
+            "videoUrl": "https://drive.google.com/open?id=1oKNbSTDc9wLqWTy6K5KWV4HLlcjAVD9W&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "User Management",
+        "lessons": [
+          {
+            "title": "User Management",
+            "videoUrl": "https://drive.google.com/open?id=1IeXOK1Bw2Qr0yd5dtBvrblXIYihRtOIN&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Oracle SQL Developer",
+        "lessons": [
+          {
+            "title": "Oracle SQL Developer",
+            "videoUrl": "https://drive.google.com/open?id=1oCBcnl8VM3ExvifXU_akZ5trOZcWV_kA&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Data Storage in Databases",
+        "lessons": [
+          {
+            "title": "How Data is store in a Database",
+            "videoUrl": "https://drive.google.com/open?id=11sOSAFko3CBBzm7cUWu9zqiX1mRT_khL&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "SQL Commands Overview",
+        "lessons": [
+          {
+            "title": "SQL Commands",
+            "videoUrl": "https://drive.google.com/open?id=1whtwL--BBb7HZsjCTbICOaf03Ed-kIb2&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "DDL Commands",
+        "lessons": [
+          {
+            "title": "DDL",
+            "videoUrl": "https://drive.google.com/open?id=1vzHY4pkT2VKpi7WxTPfIQubJ5RfWq9ut&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "DML Commands",
+        "lessons": [
+          {
+            "title": "DML",
+            "videoUrl": "https://drive.google.com/open?id=1NIa5NL7WO_umJZRSd3rPqYmKBsO8RaUd&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "DQL Commands",
+        "lessons": [
+          {
+            "title": "DQL",
+            "videoUrl": "https://drive.google.com/open?id=1sOpwRkkq_PQ1P0WWvhOFP-hysHSjhsp_&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "TCL Commands",
+        "lessons": [
+          {
+            "title": "TCL",
+            "videoUrl": "https://drive.google.com/open?id=1X1FyPrzn8LQ2F1jLXdqXJaBFqN4zRK3-&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "DCL Commands",
+        "lessons": [
+          {
+            "title": "DCL",
+            "videoUrl": "https://drive.google.com/open?id=1ezHFY1QvH5c7m_yVrpZekH1HSdGRoJ3e&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Aggregate Functions & Grouping",
+        "lessons": [
+          {
+            "title": "Aggregate Functions",
+            "videoUrl": "https://drive.google.com/open?id=1hPArtWlzDg686yTyS2fQ3C-rhciKoWxr&usp=drive_copy"
+          },
+          {
+            "title": "Group By Clause",
+            "videoUrl": "https://drive.google.com/open?id=1Z6BcL4YWAy1FtBSGoFdgrOg_t44Shj8w&usp=drive_copy"
+          },
+          {
+            "title": "Having Clause",
+            "videoUrl": "https://drive.google.com/open?id=1eguizHcKkbJsOuEpvigptqnUbN0Exxx8&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Joins",
+        "lessons": [
+          {
+            "title": "JOINS",
+            "videoUrl": "https://drive.google.com/open?id=1LPldOShvsT6LZGTAcbVV7iImt10W2BBa&usp=drive_copy"
+          },
+          {
+            "title": "Types of joins",
+            "videoUrl": "https://drive.google.com/open?id=1ROn5eqKKXooftWq1HEJf8SjK1YtiFlmL&usp=drive_copy"
+          },
+          {
+            "title": "Joining Multiple Tables",
+            "videoUrl": "https://drive.google.com/open?id=1UvroxnLqKKBZ0WsObxR6cv9A6N31w-58&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "SQL Functions",
+        "lessons": [
+          {
+            "title": "String Funtions",
+            "videoUrl": "https://drive.google.com/open?id=1UBRNVfTZAPlrPJPxbxk9kvku7xhBDrl3&usp=drive_copy"
+          },
+          {
+            "title": "Number Functions",
+            "videoUrl": "https://drive.google.com/open?id=1jRiu4-nw0WX-nAN5j1ERYk5O1s3xD189&usp=drive_copy"
+          },
+          {
+            "title": "DateTime Functions",
+            "videoUrl": "https://drive.google.com/open?id=1MipWzAaA4QUcdlwLx6A2uRXauSG_oWv8&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Subqueries",
+        "lessons": [
+          {
+            "title": "SubQuery",
+            "videoUrl": "https://drive.google.com/open?id=1qG0eRJnYPZwzCHqQqg8r0LBtUhijjqwP&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Views",
+        "lessons": [
+          {
+            "title": "Views",
+            "videoUrl": "https://drive.google.com/open?id=1cFf6SdupprjM84Eso91d47avTPVOgTz-&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Synonyms",
+        "lessons": [
+          {
+            "title": "Synonyms",
+            "videoUrl": "https://drive.google.com/open?id=1JSKtELFeSA1Jv0V5-z0GnXHjjjye1ImB&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Indexes",
+        "lessons": [
+          {
+            "title": "Index",
+            "videoUrl": "https://drive.google.com/open?id=1tVUvYO1lu4IrpdH1NW1RhFn26DXm0XZc&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Merge Query",
+        "lessons": [
+          {
+            "title": "Merge Query",
+            "videoUrl": "https://drive.google.com/open?id=17M5fAFYeamFCv8kTGejCXzShr8iq80_i&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Statistics",
+    "slug": "statistics",
+    "code": "EDF-STA",
+    "color": "#8E44AD",
+    "description": "Essential statistics for data analysis, probability, estimation, and regression.",
+    "modules": [
+      {
+        "title": "Introduction to Statistics",
+        "lessons": [
+          {
+            "title": "Introduction To Statistics",
+            "videoUrl": "https://drive.google.com/open?id=134XfUa31ehUFv0fjGwAvBw-G0f17Wayl&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Types of Data",
+        "lessons": [
+          {
+            "title": "Types OF Data",
+            "videoUrl": "https://drive.google.com/open?id=1oKVuRtOEUelRONnsQ-ZKw4XTJqutI0cB&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Data Visualization Techniques",
+        "lessons": [
+          {
+            "title": "Data Visualization Techniques",
+            "videoUrl": "https://drive.google.com/open?id=1r6-AaAE428SeRZZGz6bw2NLjetLXLcss&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Descriptive Statistics",
+        "lessons": [
+          {
+            "title": "Descriptive Satistics",
+            "videoUrl": "https://drive.google.com/open?id=1nd9zxG1IgWni8969SjyOFYZcD56yQ8pt&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Measures of Dispersion",
+        "lessons": [
+          {
+            "title": "Measures Of Dispersion",
+            "videoUrl": "https://drive.google.com/open?id=10dTFGf4EXMQxf8Z4oYoX0WWHg8IGCkzL&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Probability & Distributions",
+        "lessons": [
+          {
+            "title": "Probability Concepts,6.2 Probability Distributions",
+            "videoUrl": "https://drive.google.com/open?id=12ovUzQDWxXBwIhNKpXDzsUsyqAaUOsYV&usp=drive_copy"
+          },
+          {
+            "title": "Normal Distribution",
+            "videoUrl": "https://drive.google.com/open?id=17mMSi_lBPSnvl99GXwg5EmlCae8iZ9Kt&usp=drive_copy"
+          },
+          {
+            "title": "Central Limit theorm",
+            "videoUrl": "https://drive.google.com/open?id=1KhBQQtQ4BJYSLaDqCuxtYEUKWujhx9wr&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Estimates",
+        "lessons": [
+          {
+            "title": "Estimates",
+            "videoUrl": "https://drive.google.com/open?id=1_1j66nUIpV6MrD0ccfH8kUi7FxGOEOO3&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Correlation & Regression",
+        "lessons": [
+          {
+            "title": "Correraltion And Regression",
+            "videoUrl": "https://drive.google.com/open?id=196hKLlKIz4DY49-v5K_ZwOLHwpo3GYEa&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Tableau",
+    "slug": "tableau",
+    "code": "EDF-TBL",
+    "color": "#16A085",
+    "description": "Data visualization and analytics with Tableau, from connections to advanced charts.",
+    "modules": [
+      {
+        "title": "Introduction to Tableau",
+        "lessons": [
+          {
+            "title": "Intro To Tableau",
+            "videoUrl": "https://drive.google.com/open?id=1HVfrgfmfvE-KeQ2uGkVj9w-3AyIHMUuH&usp=drive_copy"
+          },
+          {
+            "title": "Features Of Tableau",
+            "videoUrl": "https://drive.google.com/open?id=1OiR7NB9rxpxFznBbc7hsvtULsagwXPoj&usp=drive_copy"
+          },
+          {
+            "title": "Introduction to Tableau Products",
+            "videoUrl": "https://drive.google.com/open?id=1RjL6mA7BrRl4Lmy8WmUL-Q7wS4MixCTo&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Desktop",
+            "videoUrl": "https://drive.google.com/open?id=1h9b7Qw4XAHK0w5RugS4FcLSZUczElAI0&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Server",
+            "videoUrl": "https://drive.google.com/open?id=1Mq8kyc0sw3XlUpWQTYc5eRUnNESYb__A&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Online",
+            "videoUrl": "https://drive.google.com/open?id=1pJtT1sLKM4OuON-7sOzRSqFa17jbDLAG&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Reader",
+            "videoUrl": "https://drive.google.com/open?id=1BnORX9Q-qt7-Xd0l_7yuZ4Yy4s_DqfVV&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Public",
+            "videoUrl": "https://drive.google.com/open?id=1DSUHbo-2ykoKjzcyryLQvlEDLcPLSNYj&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Desktop Versions",
+            "videoUrl": "https://drive.google.com/open?id=163OKf2sIQe4TlrusXG7CkJ6QA-0U-6mY&usp=drive_copy"
+          },
+          {
+            "title": "Installation",
+            "videoUrl": "https://drive.google.com/open?id=1ndfARBekG0p3EjeDeNkpWiaUCyLdSA18&usp=drive_copy"
+          },
+          {
+            "title": "Interface Introduction",
+            "videoUrl": "https://drive.google.com/open?id=1D0qpSPdD2uSmz5fuPgVgP-7eXiJMjT2O&usp=drive_copy"
+          },
+          {
+            "title": "Ways Of Saving Workbook",
+            "videoUrl": "https://drive.google.com/open?id=1z_4ZZxpoQWR6BFCU_xGnKotby6PmtDPh&usp=drive_copy"
+          },
+          {
+            "title": "Connections In Tableau",
+            "videoUrl": "https://drive.google.com/open?id=1iFfxeccpPR19GXp6LNtPg-iMgEYL0qC8&usp=drive_copy"
+          },
+          {
+            "title": "Live Connections",
+            "videoUrl": "https://drive.google.com/open?id=1COpo02K6ok5mTN98G-AGa5oW6xCO6h6j&usp=drive_copy"
+          },
+          {
+            "title": "Extract Connections",
+            "videoUrl": "https://drive.google.com/open?id=1CvBHXp383GuLXnh5GQR6fDxrfEi9x5f1&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Public (Part 2)",
+            "videoUrl": "https://drive.google.com/open?id=1v6-NXmE9IeI3XruSFy4hJ_R8UYwYYSSI&usp=drive_copy"
+          },
+          {
+            "title": "Tableau Public Installation",
+            "videoUrl": "https://drive.google.com/open?id=1GKLtVqZmxajF0DrY7IgHRFN5nML3FFST&usp=drive_copy"
+          },
+          {
+            "title": "Comprision between Tableau Desktop and Tableau Public",
+            "videoUrl": "https://drive.google.com/open?id=1_Lhn4uP1fuqHKgNKYImem5CE9rAYIJkH&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Connections & Filters",
+        "lessons": [
+          {
+            "title": "Connectivity In Tableau",
+            "videoUrl": "https://drive.google.com/open?id=1bLul14mcW55pZBigkyaKGcJl-hbwVP3t&usp=drive_copy"
+          },
+          {
+            "title": "Multiple Connections In Tableau",
+            "videoUrl": "https://drive.google.com/open?id=1pPgAAHuVbqHpbvNb_ldPkGIaYLOFZ7Mq&usp=drive_copy"
+          },
+          {
+            "title": "Connecting to Oracle",
+            "videoUrl": "https://drive.google.com/open?id=1xoxi4v706E6R-VTiUPqFQ7kR7gquJltm&usp=drive_copy"
+          },
+          {
+            "title": "Desktop Only Filters",
+            "videoUrl": "https://drive.google.com/open?id=1wzVYKCkkH_mjYBj19lFeT2QYvCgK6llS&usp=drive_copy"
+          },
+          {
+            "title": "Data Source Filters",
+            "videoUrl": "https://drive.google.com/open?id=19Vfn8lNm0hK47nFrdQe_yr8EYh6sL_L-&usp=drive_copy"
+          },
+          {
+            "title": "Extract Filters",
+            "videoUrl": "https://drive.google.com/open?id=1OVnNvmXWwb1ySgnyfrePrtiuSNXT40_d&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Data Handling in Tableau",
+        "lessons": [
+          {
+            "title": "Tableau Public Data Handling",
+            "videoUrl": "https://drive.google.com/open?id=1iAYR1EMod77uoP4CXGnQbEMsXSl7mXi8&usp=drive_copy"
+          },
+          {
+            "title": "Data Source Page",
+            "videoUrl": "https://drive.google.com/open?id=111CpVdatZA5NY8L9fL5IYB7jkmo2s82R&usp=drive_copy"
+          },
+          {
+            "title": "Canvas",
+            "videoUrl": "https://drive.google.com/open?id=1vBvGlAHws6NW1Scxqj9tm231OApBQ0aY&usp=drive_copy"
+          },
+          {
+            "title": "Relationships(Logical Layer)",
+            "videoUrl": "https://drive.google.com/open?id=149ZYx84QmdYu6SjTdANdOonl7ApfaDNl&usp=drive_copy"
+          },
+          {
+            "title": "Joins",
+            "videoUrl": "https://drive.google.com/open?id=16YJHl7_yrlvOXYkl_5V_A7uVU9kxVcTf&usp=drive_copy"
+          },
+          {
+            "title": "Data Grid",
+            "videoUrl": "https://drive.google.com/open?id=10yfOlFeCUk2YJd9psfyytxgbQG0Ps-LZ&usp=drive_copy"
+          },
+          {
+            "title": "Meta Data Grid",
+            "videoUrl": "https://drive.google.com/open?id=1zecIJTj2nwKhnRhD50uljJftHiQRTLrh&usp=drive_copy"
+          },
+          {
+            "title": "Hiding and Unhiding",
+            "videoUrl": "https://drive.google.com/open?id=140E51mUcHgMRZ0h-6sqKMgUL3Mvb4nva&usp=drive_copy"
+          },
+          {
+            "title": "Aliases",
+            "videoUrl": "https://drive.google.com/open?id=1W2a4HtKAYD-5KoBc-ZR7HohOHsWDIMQb&usp=drive_copy"
+          },
+          {
+            "title": "Sorting",
+            "videoUrl": "https://drive.google.com/open?id=1ZizLQmA8nHBcXkzvAB47QvirdZjy1KsR&usp=drive_copy"
+          },
+          {
+            "title": "Data Types",
+            "videoUrl": "https://drive.google.com/open?id=1azIJM7_mhdRK_gUjuTW2-xnfeWZZxQUj&usp=drive_copy"
+          },
+          {
+            "title": "String",
+            "videoUrl": "https://drive.google.com/open?id=1fDoDCHrd0UBrOitVAgZlS0Eu8iswg6xY&usp=drive_copy"
+          },
+          {
+            "title": "Number",
+            "videoUrl": "https://drive.google.com/open?id=19kV_fbLou3NVpfx4Nqspx5nEH1Xodf6j&usp=drive_copy"
+          },
+          {
+            "title": "Date",
+            "videoUrl": "https://drive.google.com/open?id=1YyCGvi9mkhsr3hXm5ioKD6vaQh3IlcF_&usp=drive_copy"
+          },
+          {
+            "title": "Geographical",
+            "videoUrl": "https://drive.google.com/open?id=1NLibL5AniloSJWu12fMCz9YwkSporrXi&usp=drive_copy"
+          },
+          {
+            "title": "Boolean",
+            "videoUrl": "https://drive.google.com/open?id=1WDSIXez8sevPhLfVLlJ0E7iIT6ViMB3G&usp=drive_copy"
+          },
+          {
+            "title": "Data Classification",
+            "videoUrl": "https://drive.google.com/open?id=12bwuojnFbdqoZfOxowdhXT9vnMtx101O&usp=drive_copy"
+          },
+          {
+            "title": "Data Interpreter",
+            "videoUrl": "https://drive.google.com/open?id=18LZmtgd76H1zkJsG_FWau9SRzYh8w1AX&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Visualizations & Charts",
+        "lessons": [
+          {
+            "title": "Basic Visualization",
+            "videoUrl": "https://drive.google.com/open?id=1_hQfx3MQuFK4qbTkpk7Y2nRnnhYew0Ut&usp=drive_copy"
+          },
+          {
+            "title": "Creating charts Using Dimensions & Measures",
+            "videoUrl": "https://drive.google.com/open?id=1MqJ9B6FAdWACOyFBTvpAthy3bsqFXxwS&usp=drive_copy"
+          },
+          {
+            "title": "Formatting",
+            "videoUrl": "https://drive.google.com/open?id=1MVaWOudnaRzCSOMZvDdrv7wJlPkkvsqF&usp=drive_copy"
+          },
+          {
+            "title": "Swapping And Sorting",
+            "videoUrl": "https://drive.google.com/open?id=1PHofCBqZqKfRMTb7VMBsOoXqECy2QlGN&usp=drive_copy"
+          },
+          {
+            "title": "Basic Charts",
+            "videoUrl": "https://drive.google.com/open?id=1VWUYAXjAjKjGNwtdx3jXEhAajDHO5aD2&usp=drive_copy"
+          },
+          {
+            "title": "Intermediate Charts",
+            "videoUrl": "https://drive.google.com/open?id=1Cr4Pb3TP1qOvxbNwCs7A8wt4i8AMgRrG&usp=drive_copy"
+          },
+          {
+            "title": "Advanced Charts",
+            "videoUrl": "https://drive.google.com/open?id=1Gfba4kH8EVdvL3_VURpMT5l-aJwhyEk2&usp=drive_copy"
+          }
+        ]
+      },
+      {
+        "title": "Filters & Parameters",
+        "lessons": [
+          {
+            "title": "Filters and parametres",
+            "videoUrl": "https://drive.google.com/open?id=1mtwjG25NRIq1-nUHg-Tc5Y8Q0Uz2X1_1&usp=drive_copy"
+          }
+        ]
+      }
+    ]
+  }
+]

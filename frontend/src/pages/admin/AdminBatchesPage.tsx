@@ -36,6 +36,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Checkbox } from "@/components/ui/checkbox"
 import { formatDate, fullName, getInitials } from "@/lib/format"
 import type { Batch, BatchDetail, Course, Mentor, Student } from "@/lib/types"
 
@@ -47,6 +48,7 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 interface BatchFormState {
   name: string
   courseId: string
+  courseIds: string[]
   mentorId: string
   startDate: string
   endDate: string
@@ -60,6 +62,7 @@ interface BatchFormState {
 const emptyForm: BatchFormState = {
   name: "",
   courseId: "",
+  courseIds: [],
   mentorId: "",
   startDate: "",
   endDate: "",
@@ -131,6 +134,7 @@ function BatchFormDialog({ open, onOpenChange, batch, courses, mentors, onSaved 
         ? {
             name: batch.name,
             courseId: batch.courseId,
+            courseIds: (((batch as unknown as { courseIds?: string[] }).courseIds?.length ? (batch as unknown as { courseIds?: string[] }).courseIds : [batch.courseId]) ?? [batch.courseId]).filter(Boolean) as string[],
             mentorId: batch.mentorId ?? "",
             startDate: batch.startDate ? batch.startDate.slice(0, 10) : "",
             endDate: batch.endDate ? batch.endDate.slice(0, 10) : "",
@@ -153,8 +157,8 @@ function BatchFormDialog({ open, onOpenChange, batch, courses, mentors, onSaved 
     }))
 
   const handleSubmit = async () => {
-    if (!form.name.trim() || !form.courseId) {
-      toast.error("Name and course are required.")
+    if (!form.name.trim() || form.courseIds.length === 0) {
+      toast.error("Name and at least one course are required.")
       return
     }
     if (form.startDate && form.endDate && form.startDate > form.endDate) {
@@ -165,7 +169,8 @@ function BatchFormDialog({ open, onOpenChange, batch, courses, mentors, onSaved 
     try {
       const payload = {
         name: form.name,
-        courseId: form.courseId,
+        courseId: form.courseIds[0],
+        courseIds: form.courseIds,
         capacity: Number(form.capacity) || 30,
         status: form.status,
         mentorId: form.mentorId || null,
@@ -202,44 +207,50 @@ function BatchFormDialog({ open, onOpenChange, batch, courses, mentors, onSaved 
             <Label htmlFor="name">Batch name</Label>
             <Input id="name" value={form.name} placeholder="e.g. Morning Batch A" onChange={(e) => set("name", e.target.value)} />
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Course</Label>
-              <Select value={form.courseId} onValueChange={(v) => set("courseId", v ?? "")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select course">
-                    {courses.find((course) => course.id === form.courseId)?.title}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {courses.map((course) => (
-                    <SelectItem key={course.id} value={course.id}>
-                      {course.title} ({course.code})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="space-y-2">
+            <Label>Courses</Label>
+            <div className="max-h-44 space-y-2 overflow-auto rounded-md border p-3">
+              {courses.map((course) => {
+                const checked = form.courseIds.includes(course.id)
+                return (
+                  <label key={course.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={(v) => {
+                        const next = v
+                          ? [...new Set([...form.courseIds, course.id])]
+                          : form.courseIds.filter((id) => id !== course.id)
+                        setForm((prev) => ({ ...prev, courseIds: next, courseId: next[0] ?? "" }))
+                      }}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{course.title}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{course.code}</span>
+                  </label>
+                )
+              })}
+              {courses.length === 0 ? <p className="text-xs text-muted-foreground">No courses yet.</p> : null}
             </div>
-            <div className="space-y-2">
-              <Label>Mentor</Label>
-              <Select value={form.mentorId} onValueChange={(v) => set("mentorId", v ?? "")}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select mentor">
-                    {selectedMentor
-                      ? fullName(selectedMentor.user.firstName, selectedMentor.user.lastName)
-                      : undefined}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">None</SelectItem>
-                  {mentors.map((mentor) => (
-                    <SelectItem key={mentor.id} value={mentor.id}>
-                      {fullName(mentor.user.firstName, mentor.user.lastName)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <p className="text-xs text-muted-foreground">Students in this batch can access all selected courses. Other courses remain view-only.</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Mentor</Label>
+            <Select value={form.mentorId} onValueChange={(v) => set("mentorId", v ?? "")}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select mentor">
+                  {selectedMentor
+                    ? fullName(selectedMentor.user.firstName, selectedMentor.user.lastName)
+                    : undefined}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">None</SelectItem>
+                {mentors.map((mentor) => (
+                  <SelectItem key={mentor.id} value={mentor.id}>
+                    {fullName(mentor.user.firstName, mentor.user.lastName)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>Class days</Label>
