@@ -320,52 +320,6 @@ export const gradeSubmission = asyncHandler(async (req: Request, res: Response) 
   res.json({ success: true, message: 'Submission graded.', data: graded });
 });
 
-// ---------------- Notifications ----------------
-export const getNotifications = asyncHandler(async (req: Request, res: Response) => {
-  const mentorId = requireMentorId(req);
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
-  const [total, notifications] = await Promise.all([
-    prisma.notification.count({ where: { recipientId: mentorId } }),
-    prisma.notification.findMany({
-      where: { recipientId: mentorId },
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: { createdAt: 'desc' },
-    }),
-  ]);
-  const unread = await prisma.notification.count({
-    where: { recipientId: mentorId, isRead: false },
-  });
-  res.json({
-    success: true,
-    data: notifications,
-    meta: { page, limit, total, totalPages: Math.ceil(total / limit) || 1, unread },
-  });
-});
-
-export const markNotificationRead = asyncHandler(async (req: Request, res: Response) => {
-  const mentorId = requireMentorId(req);
-  const notification = await prisma.notification.findFirst({
-    where: { id: req.params.id, recipientId: mentorId },
-  });
-  if (!notification) throw ApiError.notFound('Notification not found.');
-  const updated = await prisma.notification.update({
-    where: { id: notification.id },
-    data: { isRead: true },
-  });
-  res.json({ success: true, data: updated });
-});
-
-export const markAllNotificationsRead = asyncHandler(async (req: Request, res: Response) => {
-  const mentorId = requireMentorId(req);
-  await prisma.notification.updateMany({
-    where: { recipientId: mentorId, isRead: false },
-    data: { isRead: true },
-  });
-  res.json({ success: true, message: 'All notifications marked as read.' });
-});
-
 // ---------------- Reports ----------------
 export const getReports = asyncHandler(async (req: Request, res: Response) => {
   const mentorId = requireMentorId(req);

@@ -72,7 +72,7 @@ export const createApp = (): Express => {
     const origin = req.headers.origin;
     if (origin) {
       const sameOrigin = origin === `${req.protocol}://${req.get('host')}`;
-      let localDevOrigin = false;
+      let localDevOrigin: boolean;
       try {
         const url = new URL(origin);
         localDevOrigin =

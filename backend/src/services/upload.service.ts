@@ -64,7 +64,12 @@ const getExtension = (mimetype: string, originalName = ''): string => {
     'audio/ogg': 'ogg',
   };
   if (map[mimetype]) return map[mimetype];
-  const fromName = originalName.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') ?? '';
+  const fromName =
+    originalName
+      .split('.')
+      .pop()
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, '') ?? '';
   return fromName || 'bin';
 };
 

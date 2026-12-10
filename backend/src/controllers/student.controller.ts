@@ -11,6 +11,7 @@ import * as feeService from '../services/fee.service';
 import * as accessService from '../services/access.service';
 import * as courseService from '../services/course.service';
 import { storeUpload } from '../services/upload.service';
+import { createNotification } from '../services/notification.service';
 
 const requireStudentId = (req: Request): string => {
   if (!req.user?.studentId) throw ApiError.forbidden('Student profile not found.');
@@ -292,7 +293,6 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
     ? await prisma.mentor.findUnique({ where: { id: batch.mentorId }, select: { userId: true } })
     : null;
   if (mentor) {
-    const { createNotification } = await import('../services/notification.service');
     await createNotification({
       userId: mentor.userId,
       title: `New message from student`,

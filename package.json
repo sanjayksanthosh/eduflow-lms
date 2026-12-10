@@ -30,7 +30,12 @@
     "docker:down": "docker compose down"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@types/react": "^19.3.3",
+    "concurrently": "^10.1.0",
+    "typescript": "^6.0.3"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "4.62.4"
   },
   "overrides": {
     "@types/express": "^4.17.21",

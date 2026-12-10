@@ -7,7 +7,8 @@ const limits = {
   fileSize: 50 * 1024 * 1024, // 50 MB
 };
 
-const ALLOWED_EXT = /\.(jpe?g|png|webp|gif|heic|heif|bmp|svg|pdf|txt|csv|doc|docx|xls|xlsx|ppt|pptx|zip|rar|7z|mp4|mov|avi|mkv|webm|mp3|wav|m4a|aac|ogg)$/i;
+const ALLOWED_EXT =
+  /\.(jpe?g|png|webp|gif|heic|heif|bmp|svg|pdf|txt|csv|doc|docx|xls|xlsx|ppt|pptx|zip|rar|7z|mp4|mov|avi|mkv|webm|mp3|wav|m4a|aac|ogg)$/i;
 
 const isAllowedUpload = (file: Express.Multer.File) => {
   const mime = (file.mimetype || '').toLowerCase();
@@ -15,10 +16,29 @@ const isAllowedUpload = (file: Express.Multer.File) => {
   if (/^(image|video|audio)\//.test(mime)) return true;
   if (/^text\//.test(mime)) return true;
   if (mime === 'application/pdf') return true;
-  if (mime === 'application/zip' || mime === 'application/x-zip-compressed' || mime === 'application/x-rar-compressed' || mime === 'application/vnd.rar' || mime === 'application/x-7z-compressed') return true;
-  if (mime === 'application/msword' || mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') return true;
-  if (mime === 'application/vnd.ms-excel' || mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') return true;
-  if (mime === 'application/vnd.ms-powerpoint' || mime === 'application/vnd.openxmlformats-officedocument.presentationml.presentation') return true;
+  if (
+    mime === 'application/zip' ||
+    mime === 'application/x-zip-compressed' ||
+    mime === 'application/x-rar-compressed' ||
+    mime === 'application/vnd.rar' ||
+    mime === 'application/x-7z-compressed'
+  )
+    return true;
+  if (
+    mime === 'application/msword' ||
+    mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  )
+    return true;
+  if (
+    mime === 'application/vnd.ms-excel' ||
+    mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  )
+    return true;
+  if (
+    mime === 'application/vnd.ms-powerpoint' ||
+    mime === 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  )
+    return true;
   if (mime === 'application/octet-stream' && ALLOWED_EXT.test(name)) return true; // some browsers/clients send generic mime
   if (ALLOWED_EXT.test(name)) return true;
   return false;
