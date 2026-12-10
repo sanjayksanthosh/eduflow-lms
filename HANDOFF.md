@@ -17,14 +17,14 @@ API quirks, and the final validated state.
 | --- | --- |
 | GitHub repo | `https://github.com/sanjayksanthosh/eduflow-lms.git` |
 | Branch | `main` |
-| Vercel project | `eduflow-lms` |
+| Vercel project | `eduflow-v2` |
 | Vercel scope/team | `sanjayksanthoshs-projects` |
 | Production alias | `https://eduflow-v2-six.vercel.app` |
 | Last verified deployment | `https://eduflow-ppjcrowhz-sanjayksanthoshs-projects.vercel.app` |
 | Last verified deployment ID | `dpl_4YuyvbwAyKj71V796V3sQUZJa1Cj` |
 | Git integration on Vercel | **Not connected** — deploy from repo root with the Vercel CLI |
 | Deployment protection | Disabled |
-| Inspector | `https://vercel.com/sanjayksanthoshs-projects/eduflow-lms/4YuyvbwAyKj71V796V3sQUZJa1Cj` |
+| Inspector | `https://vercel.com/sanjayksanthoshs-projects/eduflow-v2/4YuyvbwAyKj71V796V3sQUZJa1Cj` |
 
 Single-origin routing:
 
