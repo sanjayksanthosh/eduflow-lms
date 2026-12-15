@@ -19,7 +19,6 @@ import { MentorDashboardPage } from "@/pages/mentor/MentorDashboardPage"
 import { MentorBatchesPage } from "@/pages/mentor/MentorBatchesPage"
 import { MentorAttendancePage } from "@/pages/mentor/MentorAttendancePage"
 import { MentorAssignmentsPage } from "@/pages/mentor/MentorAssignmentsPage"
-import MentorSlotsPage from "@/pages/mentor/MentorSlotsPage"
 import { MentorNotificationsPage } from "@/pages/mentor/MentorNotificationsPage"
 import { MentorAnnouncementsPage } from "@/pages/mentor/MentorAnnouncementsPage"
 import { MentorMessagesPage } from "@/pages/mentor/MentorMessagesPage"
@@ -32,7 +31,6 @@ import { StudentAnnouncementsPage } from "@/pages/student/StudentAnnouncementsPa
 import { StudentNotificationsPage } from "@/pages/student/StudentNotificationsPage"
 import { StudentProfilePage } from "@/pages/student/StudentProfilePage"
 import { StudentMessagesPage } from "@/pages/student/StudentMessagesPage"
-import StudentProjectsPage from "@/pages/student/StudentProjectsPage"
 import { MentorReportsPage } from "@/pages/mentor/MentorReportsPage"
 import { AdminReportsPage } from "@/pages/admin/AdminReportsPage"
 import { ProfilePage } from "@/pages/shared/ProfilePage"
@@ -75,7 +73,6 @@ export default function App() {
             <Route path="/mentor/batches" element={<MentorBatchesPage />} />
             <Route path="/mentor/attendance" element={<MentorAttendancePage />} />
             <Route path="/mentor/assignments" element={<MentorAssignmentsPage />} />
-            <Route path="/mentor/slots" element={<MentorSlotsPage />} />
             <Route
               path="/mentor/notifications"
               element={<MentorNotificationsPage />}
@@ -95,7 +92,6 @@ export default function App() {
             <Route path="/student/fees" element={<StudentFeesPage />} />
             <Route path="/student/attendance" element={<StudentAttendancePage />} />
             <Route path="/student/assignments" element={<StudentAssignmentsPage />} />
-            <Route path="/student/projects" element={<StudentProjectsPage />} />
             <Route path="/student/announcements" element={<StudentAnnouncementsPage />} />
             <Route path="/student/notifications" element={<StudentNotificationsPage />} />
             <Route path="/student/messages" element={<StudentMessagesPage />} />
