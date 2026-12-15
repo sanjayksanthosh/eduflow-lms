@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import * as mentor from '../controllers/mentor.controller';
+import * as slotController from '../controllers/slot.controller';
+import * as projectController from '../controllers/project.controller';
 import { authenticate, authorize } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { uploadAny } from '../middleware/upload';
@@ -436,5 +438,15 @@ router.delete('/announcements/:id', mentor.deleteAnnouncement);
  */
 router.get('/batches/:batchId/messages', mentor.listMessages);
 router.post('/batches/:batchId/messages', mentor.sendMessage);
+
+// ---------------- Slots (project discussion / mock interview) ----------------
+router.post('/slots', slotController.createSlot);
+router.get('/slots', slotController.listMySlots);
+router.patch('/slots/:id', slotController.updateSlot);
+router.delete('/slots/:id', slotController.deleteSlot);
+
+// ---------------- Project submissions (review) ----------------
+router.get('/project-submissions', projectController.listForMentor);
+router.patch('/project-submissions/:id/review', projectController.review);
 
 export default router;

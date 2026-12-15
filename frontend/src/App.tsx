@@ -73,6 +73,7 @@ export default function App() {
             <Route path="/mentor/batches" element={<MentorBatchesPage />} />
             <Route path="/mentor/attendance" element={<MentorAttendancePage />} />
             <Route path="/mentor/assignments" element={<MentorAssignmentsPage />} />
+            <Route path="/mentor/slots" element={<MentorSlotsPage />} />
             <Route
               path="/mentor/notifications"
               element={<MentorNotificationsPage />}

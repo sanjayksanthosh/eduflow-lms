@@ -43,6 +43,9 @@ model User {
   activityLogs         ActivityLog[]
   passwordResets       PasswordReset[]
   recordedFeePayments  FeePayment[]  @relation("FeePaymentRecorder")
+  mentorSlots          MentorSlot[]   @relation("MentorSlots")
+  slotBookings         SlotBooking[]  @relation("StudentSlotBookings")
+  projectSubmissions   ProjectSubmission[] @relation("StudentProjectSubmissions")
 
   @@index([role])
   @@index([status])
@@ -158,6 +161,7 @@ model Batch {
   announcements Announcement[]  @relation("BatchAnnouncements")
   enrollments   CourseEnrollment[]
   chatMessages  Message[]
+  projectSubmissions ProjectSubmission[]
 
   @@index([mentorId])
   @@index([status])
@@ -180,6 +184,7 @@ model Course {
   batches     Batch[]
   enrollments CourseEnrollment[]
   assignments Assignment[]
+  projectSubmissions ProjectSubmission[]
 }
 
 model Module {
@@ -401,4 +406,72 @@ model Settings {
   id        String   @id @default("default") @map("_id")
   data      Json
   updatedAt DateTime @updatedAt
+}
+
+model MentorSlot {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  mentorId    String   @db.ObjectId
+  type        String   // PROJECT_DISCUSSION | MOCK_INTERVIEW
+  title       String
+  description String?
+  startsAt    DateTime
+  endsAt      DateTime
+  mode        String   @default("ONLINE") // ONLINE | OFFLINE
+  meetingLink String?
+  location    String?
+  capacity    Int      @default(1)
+  status      String   @default("OPEN") // OPEN | CANCELLED | COMPLETED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  mentor   User          @relation("MentorSlots", fields: [mentorId], references: [id])
+  bookings SlotBooking[]
+
+  @@index([mentorId])
+  @@index([startsAt])
+  @@index([status])
+}
+
+model SlotBooking {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  slotId    String   @db.ObjectId
+  studentId String   @db.ObjectId
+  status    String   @default("BOOKED") // BOOKED | CANCELLED | COMPLETED | NO_SHOW
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  slot    MentorSlot @relation(fields: [slotId], references: [id])
+  student User       @relation("StudentSlotBookings", fields: [studentId], references: [id])
+
+  @@index([slotId])
+  @@index([studentId])
+}
+
+model ProjectSubmission {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  studentId   String   @db.ObjectId
+  courseId    String?  @db.ObjectId
+  batchId     String?  @db.ObjectId
+  mentorId    String?  @db.ObjectId
+  title       String
+  description String?
+  projectUrl  String?
+  fileUrl     String?
+  fileName    String?
+  fileType    String?
+  status      String   @default("SUBMITTED") // SUBMITTED | REVIEWED | APPROVED | REJECTED
+  feedback    String?
+  submittedAt DateTime @default(now())
+  reviewedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  student User    @relation("StudentProjectSubmissions", fields: [studentId], references: [id])
+  course  Course? @relation(fields: [courseId], references: [id])
+  batch   Batch?  @relation(fields: [batchId], references: [id])
+
+  @@index([studentId])
+  @@index([courseId])
+  @@index([batchId])
 }

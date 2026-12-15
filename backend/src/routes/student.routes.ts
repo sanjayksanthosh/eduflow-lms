@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import * as student from '../controllers/student.controller';
+import * as slotController from '../controllers/slot.controller';
+import * as projectController from '../controllers/project.controller';
 import { authenticate, authorize } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { upload } from '../middleware/upload';
@@ -405,5 +407,15 @@ router.patch('/notifications/read-all', student.markAllNotificationsRead);
 router.get('/messages', student.listMessages);
 router.post('/messages', student.sendMessage);
 router.post('/chat/attachment', upload.single('file'), student.uploadChatAttachment);
+
+// ---------------- Slots (project discussion / mock interview) ----------------
+router.get('/slots', slotController.listOpenSlots);
+router.post('/slots/:id/book', slotController.bookSlot);
+router.get('/slot-bookings', slotController.myBookings);
+router.patch('/slot-bookings/:id/cancel', slotController.cancelBooking);
+
+// ---------------- Project submissions ----------------
+router.post('/projects', upload.single('file'), projectController.submitProject);
+router.get('/projects', projectController.mySubmissions);
 
 export default router;

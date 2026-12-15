@@ -34,12 +34,8 @@ String absoluteApiUrl(String url) =>
 String defaultApiUrl() {
   if (configuredApiUrl.isNotEmpty) return configuredApiUrl;
   if (kIsWeb) return 'https://eduflow-v2-six.vercel.app/api';
-  switch (defaultTargetPlatform) {
-    case TargetPlatform.android:
-      return 'http://10.0.2.2:5000/api';
-    default:
-      return 'https://eduflow-v2-six.vercel.app/api';
-  }
+  // Default to production API for mobile builds; use --dart-define=EDUFLOW_API_URL for local/dev overrides.
+  return 'https://eduflow-v2-six.vercel.app/api';
 }
 
 class AuthTokens {
