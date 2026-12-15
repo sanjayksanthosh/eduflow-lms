@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import api from '@/lib/api';
+import { api } from '@/lib/api';
 
 type Slot = {
   id: string; type: string; title: string; description?: string | null; startsAt: string; endsAt: string;
