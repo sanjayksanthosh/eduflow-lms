@@ -7,6 +7,7 @@ import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
 import '../../viewmodels/mentor_batches_view_model.dart';
 import '../shared/batch_detail_screen.dart';
+import 'mentor_batch_chat_screen.dart';
 
 /// A dedicated batch destination for mentors. Tapping a batch now opens the
 /// batch itself instead of silently landing on the students list.
@@ -56,6 +57,7 @@ class _MentorBatchesScreenState extends State<MentorBatchesScreen> {
               mentorName: detail.mentorName ?? batch.mentorName,
             );
           },
+          onOpenChat: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MentorBatchChatScreen(repo: widget.repo, batchId: batch.id, batchName: batch.name))),
         ),
       ),
     );

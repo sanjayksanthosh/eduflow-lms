@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/feedback.dart';
 import '../../core/format.dart';
@@ -121,6 +122,45 @@ class _StudentAssignmentScreenState extends State<StudentAssignmentScreen> {
                                 assignment.instructions!,
                                 style: AppTextStyles.body.copyWith(
                                   fontSize: 13.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (assignment.attachmentUrl != null &&
+                              assignment.attachmentUrl!.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.lg),
+                            SectionHeader('Attachment'),
+                            SoftCard(
+                              padding: const EdgeInsets.all(18),
+                              child: InkWell(
+                                onTap: () async {
+                                  final uri = Uri.tryParse(assignment.attachmentUrl!);
+                                  if (uri == null) return;
+                                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                },
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.attach_file_outlined,
+                                      size: 18,
+                                      color: AppColors.accent,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        assignment.attachmentName ??
+                                            'Open attachment',
+                                        style: AppTextStyles.body.copyWith(
+                                          fontSize: 13.5,
+                                        ),
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.open_in_new,
+                                      size: 16,
+                                      color: AppColors.muted,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

@@ -170,6 +170,19 @@ class MentorRepository implements NotificationsRepository {
     return ChatMessage.fromJson(asMap(result.data));
   }
 
+  Future<Map<String, dynamic>> uploadChatAttachment({
+    required String filename,
+    required List<int> bytes,
+  }) async {
+    final result = await _api.uploadFileMultipart(
+      '/mentor/chat/attachment',
+      fieldName: 'file',
+      filename: filename,
+      bytes: bytes,
+    );
+    return asMap(result.data);
+  }
+
   // Slots (project discussion / mock interview)
   Future<List<MentorSlotItem>> slots() async {
     final result = await _api.get('/mentor/slots');

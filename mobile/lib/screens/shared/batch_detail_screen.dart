@@ -18,6 +18,7 @@ class BatchDetailScreen extends StatefulWidget {
     this.onDelete,
     this.onAssignStudents,
     this.onRemoveStudent,
+    this.onOpenChat,
   });
 
   final BatchRow batch;
@@ -26,6 +27,7 @@ class BatchDetailScreen extends StatefulWidget {
   final Future<void> Function()? onDelete;
   final Future<bool> Function(List<StudentRow> existing)? onAssignStudents;
   final Future<void> Function(StudentRow student)? onRemoveStudent;
+  final VoidCallback? onOpenChat;
 
   @override
   State<BatchDetailScreen> createState() => _BatchDetailScreenState();
@@ -136,6 +138,12 @@ class _BatchDetailScreenState extends State<BatchDetailScreen> {
                             style: AppTextStyles.section.copyWith(fontSize: 16),
                           ),
                         ),
+                        if (widget.onOpenChat != null)
+                          IconButton(
+                            tooltip: 'Batch chat',
+                            onPressed: widget.onOpenChat,
+                            icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.accent),
+                          ),
                         if (widget.canManage && widget.onDelete != null)
                           IconButton(
                             tooltip: 'Delete batch',

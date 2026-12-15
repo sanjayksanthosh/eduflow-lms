@@ -849,6 +849,8 @@ class Assignment {
     this.batchId,
     this.courseId,
     this.instructions,
+    this.attachmentUrl,
+    this.attachmentName,
     this.lateSubmissionAllowed = false,
   });
 
@@ -867,6 +869,8 @@ class Assignment {
   final String? batchId;
   final String? courseId;
   final String? instructions;
+  final String? attachmentUrl;
+  final String? attachmentName;
   final bool lateSubmissionAllowed;
 
   factory Assignment.fromJson(Map<String, dynamic> json) {
@@ -903,6 +907,8 @@ class Assignment {
           ? (course['id'] == null ? null : asString(course['id']))
           : asString(json['courseId']),
       instructions: json['instructions'] as String?,
+      attachmentUrl: json['attachmentUrl'] as String?,
+      attachmentName: json['attachmentName'] as String?,
       lateSubmissionAllowed: asBool(json['lateSubmissionAllowed']),
     );
   }

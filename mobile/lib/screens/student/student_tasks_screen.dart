@@ -249,6 +249,29 @@ class _AssignmentTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (assignment.attachmentUrl != null &&
+                  assignment.attachmentUrl!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.attach_file_outlined,
+                      size: 14,
+                      color: AppColors.muted,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        assignment.attachmentName ??
+                            'Assignment attachment',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption.copyWith(fontSize: 11.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(width: 8),
               if (graded)
                 PillTag(
