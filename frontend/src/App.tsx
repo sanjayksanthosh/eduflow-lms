@@ -95,6 +95,7 @@ export default function App() {
             <Route path="/student/fees" element={<StudentFeesPage />} />
             <Route path="/student/attendance" element={<StudentAttendancePage />} />
             <Route path="/student/assignments" element={<StudentAssignmentsPage />} />
+            <Route path="/student/projects" element={<StudentProjectsPage />} />
             <Route path="/student/announcements" element={<StudentAnnouncementsPage />} />
             <Route path="/student/notifications" element={<StudentNotificationsPage />} />
             <Route path="/student/messages" element={<StudentMessagesPage />} />
