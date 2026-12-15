@@ -9,7 +9,10 @@ enum AppSection {
   batches,
   courses,
   tasks,
+  slots,
+  projects,
   attendance,
   fees,
+  more,
   profile,
 }

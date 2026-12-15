@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/feedback.dart';
@@ -146,6 +147,29 @@ class _StudentAssignmentScreenState extends State<StudentAssignmentScreen> {
                                         'Add a short note or a link to your work',
                                   ),
                                 ),
+                                const SizedBox(height: 12),
+                                if (!graded) ...[
+                                  OutlinedButton.icon(
+                                    onPressed: () async {
+                                      final res = await FilePicker.platform.pickFiles(withData: true);
+                                      if (res == null || res.files.isEmpty) return;
+                                      final f = res.files.single;
+                                      vm.setPickedFile(path: f.path, name: f.name, bytes: f.bytes);
+                                    },
+                                    icon: const Icon(Icons.attach_file),
+                                    label: Text(vm.pickedFileName ?? (submission?.fileName != null ? 'Replace file (${submission!.fileName})' : 'Attach file / image (optional)')),
+                                  ),
+                                  if (vm.pickedFileName != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Row(children: [
+                                        const Icon(Icons.check_circle_outline, size: 16, color: AppColors.positive),
+                                        const SizedBox(width: 6),
+                                        Expanded(child: Text('Selected: ${vm.pickedFileName}', style: AppTextStyles.caption)),
+                                        TextButton(onPressed: vm.clearPickedFile, child: const Text('Remove')),
+                                      ]),
+                                    ),
+                                ],
                                 if (graded) ...[
                                   const SizedBox(height: AppSpacing.md),
                                   Container(

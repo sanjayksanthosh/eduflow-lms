@@ -1132,24 +1132,31 @@ class _BatchFormDialogState extends State<_BatchFormDialog> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: saving ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  PrimaryButton(
-                    label: widget.batch == null
-                        ? 'Create batch'
-                        : 'Save changes',
-                    busy: saving,
-                    onPressed: saving ? null : _save,
-                  ),
-                ],
+            const Divider(height: 1),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: saving ? null : () => Navigator.pop(context),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: PrimaryButton(
+                        label: widget.batch == null
+                            ? 'Save batch'
+                            : 'Save changes',
+                        busy: saving,
+                        onPressed: saving ? null : _save,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -1287,26 +1294,33 @@ class _AssignStudentsDialogState extends State<_AssignStudentsDialog> {
                     ),
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: saving
-                          ? null
-                          : () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 8),
-                    PrimaryButton(
-                      label: _vm.selected.isEmpty
-                          ? 'Assign students'
-                          : 'Assign (${_vm.selected.length})',
-                      busy: saving,
-                      onPressed: _vm.canSave ? _save : null,
-                    ),
-                  ],
+              const Divider(height: 1),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: saving
+                              ? null
+                              : () => Navigator.pop(context),
+                          child: const Text('Cancel'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: PrimaryButton(
+                          label: _vm.selected.isEmpty
+                              ? 'Assign students'
+                              : 'Assign (${_vm.selected.length})',
+                          busy: saving,
+                          onPressed: _vm.canSave ? _save : null,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -1510,24 +1524,31 @@ class _MentorFormDialogState extends State<_MentorFormDialog> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: saving ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  PrimaryButton(
-                    label: widget.mentor == null
-                        ? 'Create mentor'
-                        : 'Save changes',
-                    busy: saving,
-                    onPressed: saving ? null : _save,
-                  ),
-                ],
+            const Divider(height: 1),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: saving ? null : () => Navigator.pop(context),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: PrimaryButton(
+                        label: widget.mentor == null
+                            ? 'Save mentor'
+                            : 'Save changes',
+                        busy: saving,
+                        onPressed: saving ? null : _save,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

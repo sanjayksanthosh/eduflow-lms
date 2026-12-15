@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as admin from '../controllers/admin.controller';
+import * as calendar from '../controllers/calendar.controller';
 import { authenticate, authorize } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { uploadImage, upload, uploadVideo, uploadAny } from '../middleware/upload';
@@ -48,6 +49,7 @@ router.use(authenticate, authorize('ADMIN'));
  *       200: { description: Dashboard data }
  */
 router.get('/dashboard', admin.getDashboard);
+router.get('/calendar', calendar.getCalendar);
 
 // ---------------- Students ----------------
 /**

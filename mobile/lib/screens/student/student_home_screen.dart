@@ -14,6 +14,7 @@ import '../shared/course_showcase_card.dart';
 import 'student_batch_detail_screen.dart';
 import 'student_course_detail_screen.dart';
 import 'student_course_preview_screen.dart';
+import '../shared/academic_calendar_screen.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   const StudentHomeScreen({
@@ -261,6 +262,21 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                         ),
                       ],
                     ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(
+                  'Academic calendar',
+                  subtitle: 'Important dates and announcements',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AcademicCalendarScreen(loader: () => widget.repo.calendar(), title: 'Academic Calendar'))),
+                ),
+                SoftCard(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AcademicCalendarScreen(loader: () => widget.repo.calendar(), title: 'Academic Calendar'))),
+                  child: const ListTile(
+                    leading: Icon(Icons.calendar_month_outlined, color: AppColors.accent),
+                    title: Text('View academic calendar'),
+                    subtitle: Text('Holidays and announcements shown by date'),
+                    trailing: Icon(Icons.chevron_right_rounded),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),

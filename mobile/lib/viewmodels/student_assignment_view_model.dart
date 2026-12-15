@@ -18,10 +18,27 @@ class StudentAssignmentViewModel extends BaseViewModel {
   final TextEditingController _noteController;
 
   bool saving = false;
+  String? pickedFilePath;
+  String? pickedFileName;
+  List<int>? pickedFileBytes;
 
   TextEditingController get noteController => _noteController;
 
   Assignment get currentAssignment => assignment;
+
+  void setPickedFile({String? path, String? name, List<int>? bytes}) {
+    pickedFilePath = path;
+    pickedFileName = name;
+    pickedFileBytes = bytes;
+    notifyListeners();
+  }
+
+  void clearPickedFile() {
+    pickedFilePath = null;
+    pickedFileName = null;
+    pickedFileBytes = null;
+    notifyListeners();
+  }
 
   Future<bool> submit() async {
     if (saving) return false;
@@ -29,11 +46,18 @@ class StudentAssignmentViewModel extends BaseViewModel {
     error = null;
     notifyListeners();
     try {
-      await repo.submitAssignment(assignment.id, _noteController.text.trim());
+      await repo.submitAssignment(
+        assignment.id,
+        content: _noteController.text.trim(),
+        filePath: pickedFilePath,
+        fileName: pickedFileName,
+        fileBytes: pickedFileBytes,
+      );
       error = null;
       return true;
-    } on Object {
-      fail('Could not submit your assignment. Please try again.');
+    } on Object catch (e) {
+      error = e.toString();
+      notifyListeners();
       return false;
     } finally {
       saving = false;

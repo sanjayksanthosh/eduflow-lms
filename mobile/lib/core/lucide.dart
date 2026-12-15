@@ -109,10 +109,16 @@ lucide.LucideAnimatedIconData appSectionIconData(AppSection section) {
       return AppIcons.book;
     case AppSection.tasks:
       return AppIcons.tasks;
+    case AppSection.slots:
+      return AppIcons.calendar;
+    case AppSection.projects:
+      return AppIcons.book;
     case AppSection.attendance:
       return AppIcons.calendar;
     case AppSection.fees:
       return AppIcons.fees;
+    case AppSection.more:
+      return AppIcons.tasks;
     case AppSection.profile:
       return AppIcons.user;
   }

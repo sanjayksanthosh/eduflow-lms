@@ -24,6 +24,7 @@ class ShellViewModel extends BaseViewModel {
           AppSection.students,
           AppSection.mentors,
           AppSection.batches,
+          AppSection.more,
           AppSection.profile,
         ];
       case 'MENTOR':
@@ -33,12 +34,14 @@ class ShellViewModel extends BaseViewModel {
           AppSection.students,
           AppSection.attendance,
           AppSection.tasks,
+          AppSection.slots,
           AppSection.profile,
         ];
       default:
         return const [
           AppSection.overview,
           AppSection.batches,
+          AppSection.projects,
           AppSection.tasks,
           AppSection.attendance,
           AppSection.fees,

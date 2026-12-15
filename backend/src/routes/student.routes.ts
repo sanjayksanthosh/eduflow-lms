@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as student from '../controllers/student.controller';
+import * as calendar from '../controllers/calendar.controller';
 import * as slotController from '../controllers/slot.controller';
 import * as projectController from '../controllers/project.controller';
 import { authenticate, authorize } from '../middleware/auth';
@@ -319,6 +320,7 @@ router.post(
  *         $ref: '#/components/responses/Forbidden'
  */
 router.get('/announcements', student.getAnnouncements);
+router.get('/calendar', calendar.getCalendar);
 
 // ---------------- Notifications ----------------
 /**

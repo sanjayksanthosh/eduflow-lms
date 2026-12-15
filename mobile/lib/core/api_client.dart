@@ -199,9 +199,11 @@ class ApiClient {
   Future<ApiResult<dynamic>> uploadFileMultipart(
     String path, {
     required String fieldName,
-    required String filename,
-    required List<int> bytes,
+    String? filename,
+    List<int>? bytes,
+    String? filePath,
     String? mimeType,
+    Map<String, String>? fields,
   }) async {
     final uri = await _uri(path, null);
     final request = http.MultipartRequest('POST', uri);
@@ -209,7 +211,12 @@ class ApiClient {
       'Accept': 'application/json',
       if (accessToken != null) 'Authorization': 'Bearer $accessToken',
     });
-    request.files.add(http.MultipartFile.fromBytes(fieldName, bytes, filename: filename));
+    if (fields != null) request.fields.addAll(fields);
+    if (filePath != null && filePath.isNotEmpty) {
+      request.files.add(await http.MultipartFile.fromPath(fieldName, filePath, filename: filename));
+    } else {
+      request.files.add(http.MultipartFile.fromBytes(fieldName, bytes ?? const <int>[], filename: filename ?? 'upload.bin'));
+    }
 
     late http.StreamedResponse streamed;
     try {
@@ -229,7 +236,7 @@ class ApiClient {
     if (response.statusCode == 401 && refreshToken != null) {
       final refreshed = await _refresh();
       if (refreshed) {
-        return uploadFileMultipart(path, fieldName: fieldName, filename: filename, bytes: bytes, mimeType: mimeType);
+        return uploadFileMultipart(path, fieldName: fieldName, filename: filename, bytes: bytes, filePath: filePath, mimeType: mimeType, fields: fields);
       }
     }
 

@@ -48,8 +48,30 @@ class StudentRepository implements NotificationsRepository {
     return asMaps(result.data).map(Assignment.fromJson).toList();
   }
 
-  Future<void> submitAssignment(String id, String content) =>
-      _api.post('/student/assignments/$id/submit', {'content': content});
+  Future<void> submitAssignment(
+    String id, {
+    String? content,
+    String? filePath,
+    String? fileName,
+    List<int>? fileBytes,
+  }) async {
+    final hasFile =
+        (filePath != null && filePath.isNotEmpty) || (fileBytes != null && fileBytes.isNotEmpty);
+    if (hasFile) {
+      await _api.uploadFileMultipart(
+        '/student/assignments/$id/submit',
+        fieldName: 'file',
+        filePath: filePath,
+        filename: fileName,
+        bytes: fileBytes,
+        fields: {
+          if (content != null && content.isNotEmpty) 'content': content,
+        },
+      );
+    } else {
+      await _api.post('/student/assignments/$id/submit', {'content': content ?? ''});
+    }
+  }
 
   Future<AttendanceHistory> attendance() async {
     final result = await _api.get('/student/attendance');
@@ -61,6 +83,11 @@ class StudentRepository implements NotificationsRepository {
     return asMaps(result.data)
         .map((item) => Notice.fromJson(item, contentKey: 'content'))
         .toList();
+  }
+
+  Future<AcademicCalendarData> calendar() async {
+    final result = await _api.get('/student/calendar');
+    return AcademicCalendarData.fromJson(asMap(result.data));
   }
 
   @override
@@ -116,6 +143,51 @@ class StudentRepository implements NotificationsRepository {
   Future<Map<String, dynamic>> myBatch() async {
     final result = await _api.get('/student/batch');
     return asMap(result.data);
+  }
+
+  // Slots
+  Future<List<MentorSlotItem>> openSlots() async {
+    final result = await _api.get('/student/slots');
+    return asMaps(result.data).map(MentorSlotItem.fromJson).toList();
+  }
+
+  Future<void> bookSlot(String slotId) => _api.post('/student/slots/$slotId/book', {});
+  Future<List<SlotBookingItem>> mySlotBookings() async {
+    final result = await _api.get('/student/slot-bookings');
+    return asMaps(result.data).map(SlotBookingItem.fromJson).toList();
+  }
+  Future<void> cancelSlotBooking(String id) => _api.patch('/student/slot-bookings/$id/cancel');
+
+  // Project submissions
+  Future<List<ProjectSubmissionItem>> myProjects() async {
+    final result = await _api.get('/student/projects');
+    return asMaps(result.data).map(ProjectSubmissionItem.fromJson).toList();
+  }
+
+  Future<void> submitProject({
+    required String title,
+    String? description,
+    String? projectUrl,
+    String? filePath,
+  }) async {
+    if (filePath != null && filePath.isNotEmpty) {
+      await _api.uploadFileMultipart(
+        '/student/projects',
+        fieldName: 'file',
+        filePath: filePath,
+        fields: {
+          'title': title,
+          if (description != null && description.isNotEmpty) 'description': description,
+          if (projectUrl != null && projectUrl.isNotEmpty) 'projectUrl': projectUrl,
+        },
+      );
+    } else {
+      await _api.post('/student/projects', {
+        'title': title,
+        if (description != null && description.isNotEmpty) 'description': description,
+        if (projectUrl != null && projectUrl.isNotEmpty) 'projectUrl': projectUrl,
+      });
+    }
   }
 
   Future<Map<String, dynamic>> profile() async {

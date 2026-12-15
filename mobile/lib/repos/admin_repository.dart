@@ -184,11 +184,107 @@ class AdminRepository implements NotificationsRepository {
         .toList();
   }
 
-  Future<List<Notice>> announcements() async {
-    final result = await _api.get('/admin/announcements', {'limit': 20});
-    return asMaps(result.data)
-        .map((item) => Notice.fromJson(item, contentKey: 'content'))
-        .toList();
+  Future<Paged<AnnouncementRow>> announcements({int page = 1, String target = ''}) async {
+    final result = await _api.get('/admin/announcements', {
+      'page': page,
+      'limit': 20,
+      if (target.isNotEmpty) 'target': target,
+    });
+    return Paged(
+      asMaps(result.data).map(AnnouncementRow.fromJson).toList(),
+      total: asInt(result.meta?['total']),
+      page: asInt(result.meta?['page'], 1),
+      totalPages: asInt(result.meta?['totalPages'], 1),
+    );
+  }
+
+  Future<void> createAnnouncement(Map<String, dynamic> payload) => _api.post('/admin/announcements', payload);
+  Future<void> updateAnnouncement(String id, Map<String, dynamic> payload) => _api.patch('/admin/announcements/$id', payload);
+  Future<void> deleteAnnouncement(String id) => _api.delete('/admin/announcements/$id');
+
+  // Fees
+  Future<FeeOverviewData> feeOverview() async {
+    final result = await _api.get('/admin/fees/overview');
+    return FeeOverviewData.fromJson(asMap(result.data));
+  }
+
+  Future<Paged<FeeRow>> fees({int page = 1, String search = '', String status = ''}) async {
+    final result = await _api.get('/admin/fees', {
+      'page': page,
+      'limit': 20,
+      if (search.isNotEmpty) 'search': search,
+      if (status.isNotEmpty && status != 'ALL') 'status': status,
+    });
+    return Paged(
+      asMaps(result.data).map(FeeRow.fromJson).toList(),
+      total: asInt(result.meta?['total']),
+      page: asInt(result.meta?['page'], 1),
+      totalPages: asInt(result.meta?['totalPages'], 1),
+    );
+  }
+
+  Future<List<FeePayment>> feeHistory(String studentId) async {
+    final result = await _api.get('/admin/students/$studentId/payments');
+    return asMaps(result.data).map(FeePayment.fromJson).toList();
+  }
+
+  // Reports
+  Future<Map<String, dynamic>> attendanceReport({String? batchId, String? from, String? to}) async {
+    final result = await _api.get('/admin/reports/attendance', {
+      if (batchId != null && batchId.isNotEmpty && batchId != 'all') 'batchId': batchId,
+      if (from != null && from.isNotEmpty) 'from': from,
+      if (to != null && to.isNotEmpty) 'to': to,
+    });
+    return asMap(result.data);
+  }
+
+  Future<List<Map<String, dynamic>>> performanceReport({String? batchId}) async {
+    final result = await _api.get('/admin/reports/performance', {
+      if (batchId != null && batchId.isNotEmpty && batchId != 'all') 'batchId': batchId,
+    });
+    return asMaps(asMap(result.data)['rows']);
+  }
+
+  Future<List<Map<String, dynamic>>> assignmentReport({String? batchId}) async {
+    final result = await _api.get('/admin/reports/assignments', {
+      if (batchId != null && batchId.isNotEmpty && batchId != 'all') 'batchId': batchId,
+    });
+    return asMaps(asMap(result.data)['rows']);
+  }
+
+  Future<List<Map<String, dynamic>>> batchReport() async {
+    final result = await _api.get('/admin/reports/batches');
+    return asMaps(asMap(result.data)['rows']);
+  }
+
+  Future<List<Map<String, dynamic>>> mentorReport() async {
+    final result = await _api.get('/admin/reports/mentors');
+    return asMaps(asMap(result.data)['rows']);
+  }
+
+  // Calendar
+  Future<AcademicCalendarData> calendar() async {
+    final result = await _api.get('/admin/calendar');
+    return AcademicCalendarData.fromJson(asMap(result.data));
+  }
+
+  // Settings
+  Future<AppSettingsData> settings() async {
+    final result = await _api.get('/admin/settings');
+    return AppSettingsData.fromJson(asMap(result.data));
+  }
+
+  Future<void> saveSettings(Map<String, dynamic> payload) => _api.put('/admin/settings', payload);
+
+  // Activity logs
+  Future<Paged<ActivityLogRow>> activityLogs({int page = 1}) async {
+    final result = await _api.get('/admin/activity-logs', {'page': page, 'limit': 20});
+    return Paged(
+      asMaps(result.data).map(ActivityLogRow.fromJson).toList(),
+      total: asInt(result.meta?['total']),
+      page: asInt(result.meta?['page'], 1),
+      totalPages: asInt(result.meta?['totalPages'], 1),
+    );
   }
 
   @override

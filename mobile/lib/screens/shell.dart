@@ -15,6 +15,7 @@ import '../viewmodels/shell_view_model.dart';
 import 'admin/admin_batches_screen.dart';
 import 'admin/admin_home_screen.dart';
 import 'admin/admin_students_screen.dart';
+import 'admin/admin_more_screen.dart';
 import 'mentor/assignment_detail_screen.dart';
 import 'mentor/assignment_editor_screen.dart';
 import 'mentor/mentor_attendance_screen.dart';
@@ -22,6 +23,7 @@ import 'mentor/mentor_batches_screen.dart';
 import 'mentor/mentor_home_screen.dart';
 import 'mentor/mentor_students_screen.dart';
 import 'mentor/mentor_tasks_screen.dart';
+import 'mentor/mentor_slots_screen.dart';
 import 'shared/batch_detail_screen.dart';
 import 'shared/notifications_sheet.dart';
 import 'shared/profile_screen.dart';
@@ -30,6 +32,7 @@ import 'student/student_batch_detail_screen.dart';
 import 'student/student_fees_screen.dart';
 import 'student/student_home_screen.dart';
 import 'student/student_tasks_screen.dart';
+import 'student/student_projects_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.user});
@@ -122,6 +125,12 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
           _Tab(
+            AppSection.more,
+            'More',
+            AppIcons.tasks,
+            AdminMoreScreen(repo: repositories.admin),
+          ),
+          _Tab(
             AppSection.profile,
             'Profile',
             AppIcons.user,
@@ -172,6 +181,12 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
           _Tab(
+            AppSection.slots,
+            'Slots',
+            AppIcons.calendar,
+            MentorSlotsScreen(repo: repositories.mentor),
+          ),
+          _Tab(
             AppSection.profile,
             'Profile',
             AppIcons.user,
@@ -197,6 +212,12 @@ class _AppShellState extends State<AppShell> {
             'My Batch',
             AppIcons.layers,
             StudentBatchDetailScreen(repo: repositories.student),
+          ),
+          _Tab(
+            AppSection.projects,
+            'Projects',
+            AppIcons.tasks,
+            StudentProjectsScreen(repo: repositories.student),
           ),
           _Tab(
             AppSection.tasks,

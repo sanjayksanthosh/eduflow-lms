@@ -125,6 +125,11 @@ class MentorRepository implements NotificationsRepository {
         .toList();
   }
 
+  Future<AcademicCalendarData> calendar() async {
+    final result = await _api.get('/mentor/calendar');
+    return AcademicCalendarData.fromJson(asMap(result.data));
+  }
+
   @override
   Future<List<Notice>> notifications() async {
     final result = await _api.get('/mentor/notifications', {'limit': 20});
@@ -164,4 +169,24 @@ class MentorRepository implements NotificationsRepository {
     });
     return ChatMessage.fromJson(asMap(result.data));
   }
+
+  // Slots (project discussion / mock interview)
+  Future<List<MentorSlotItem>> slots() async {
+    final result = await _api.get('/mentor/slots');
+    return asMaps(result.data).map(MentorSlotItem.fromJson).toList();
+  }
+
+  Future<void> createSlot(Map<String, dynamic> payload) => _api.post('/mentor/slots', payload);
+  Future<void> deleteSlot(String id) => _api.delete('/mentor/slots/$id');
+
+  Future<List<ProjectSubmissionItem>> projectSubmissions() async {
+    final result = await _api.get('/mentor/project-submissions');
+    return asMaps(result.data).map(ProjectSubmissionItem.fromJson).toList();
+  }
+
+  Future<void> reviewProjectSubmission(String id, {String? status, String? feedback}) =>
+      _api.patch('/mentor/project-submissions/$id/review', {
+        if (status != null) 'status': status,
+        if (feedback != null) 'feedback': feedback,
+      });
 }

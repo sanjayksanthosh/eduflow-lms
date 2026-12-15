@@ -281,6 +281,7 @@ class Notice {
 class StudentRow {
   const StudentRow({
     required this.id,
+    required this.userId,
     required this.admissionNumber,
     required this.name,
     required this.email,
@@ -292,6 +293,7 @@ class StudentRow {
   });
 
   final String id;
+  final String userId;
   final String admissionNumber;
   final String name;
   final String email;
@@ -309,6 +311,7 @@ class StudentRow {
     final batch = asMap(json['batch']);
     return StudentRow(
       id: asString(json['id']),
+      userId: asString(json['userId']),
       admissionNumber: asString(json['admissionNumber']),
       name: '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim(),
       email: asString(user['email']),
@@ -1349,4 +1352,259 @@ class ChatMessage {
       attachmentUrl: json['attachmentUrl'] as String?,
     );
   }
+}
+
+class MentorSlotItem {
+  const MentorSlotItem({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.description,
+    required this.startsAt,
+    required this.endsAt,
+    required this.mode,
+    required this.meetingLink,
+    required this.location,
+    required this.capacity,
+    required this.status,
+    required this.mentorName,
+    required this.bookedCount,
+  });
+
+  final String id;
+  final String type;
+  final String title;
+  final String? description;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final String mode;
+  final String? meetingLink;
+  final String? location;
+  final int capacity;
+  final String status;
+  final String mentorName;
+  final int bookedCount;
+
+  factory MentorSlotItem.fromJson(Map<String, dynamic> json) {
+    final mentor = json['mentor'] as Map<String, dynamic>?;
+    final bookings = (json['bookings'] as List?) ?? const [];
+    return MentorSlotItem(
+      id: (json['id'] ?? '').toString(),
+      type: (json['type'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      description: json['description']?.toString(),
+      startsAt: DateTime.tryParse((json['startsAt'] ?? '').toString()),
+      endsAt: DateTime.tryParse((json['endsAt'] ?? '').toString()),
+      mode: (json['mode'] ?? 'ONLINE').toString(),
+      meetingLink: json['meetingLink']?.toString(),
+      location: json['location']?.toString(),
+      capacity: (json['capacity'] is num) ? (json['capacity'] as num).toInt() : 1,
+      status: (json['status'] ?? 'OPEN').toString(),
+      mentorName: mentor == null ? '' : '${mentor['firstName'] ?? ''} ${mentor['lastName'] ?? ''}'.trim(),
+      bookedCount: bookings.where((b) => (b as Map)['status'] == 'BOOKED').length,
+    );
+  }
+}
+
+class SlotBookingItem {
+  const SlotBookingItem({required this.id, required this.status, required this.slot});
+
+  final String id;
+  final String status;
+  final MentorSlotItem? slot;
+
+  factory SlotBookingItem.fromJson(Map<String, dynamic> json) {
+    final slotJson = json['slot'] as Map<String, dynamic>?;
+    return SlotBookingItem(
+      id: (json['id'] ?? '').toString(),
+      status: (json['status'] ?? '').toString(),
+      slot: slotJson == null ? null : MentorSlotItem.fromJson(slotJson),
+    );
+  }
+}
+
+class ProjectSubmissionItem {
+  const ProjectSubmissionItem({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.projectUrl,
+    required this.fileUrl,
+    required this.fileName,
+    required this.status,
+    required this.feedback,
+    required this.submittedAt,
+  });
+
+  final String id;
+  final String title;
+  final String? description;
+  final String? projectUrl;
+  final String? fileUrl;
+  final String? fileName;
+  final String status;
+  final String? feedback;
+  final DateTime? submittedAt;
+
+  factory ProjectSubmissionItem.fromJson(Map<String, dynamic> json) {
+    return ProjectSubmissionItem(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      description: json['description']?.toString(),
+      projectUrl: json['projectUrl']?.toString(),
+      fileUrl: json['fileUrl']?.toString(),
+      fileName: json['fileName']?.toString(),
+      status: (json['status'] ?? 'SUBMITTED').toString(),
+      feedback: json['feedback']?.toString(),
+      submittedAt: DateTime.tryParse((json['submittedAt'] ?? '').toString()),
+    );
+  }
+}
+
+class FeeOverviewData {
+  const FeeOverviewData({required this.totalCollected, required this.totalOutstanding, required this.totalFee, required this.paidStudents, required this.partialStudents, required this.unpaidStudents});
+  final double totalCollected;
+  final double totalOutstanding;
+  final double totalFee;
+  final int paidStudents;
+  final int partialStudents;
+  final int unpaidStudents;
+  factory FeeOverviewData.fromJson(Map<String, dynamic> j) => FeeOverviewData(
+    totalCollected: asDouble(j['totalCollected']),
+    totalOutstanding: asDouble(j['totalOutstanding']),
+    totalFee: asDouble(j['totalFee']),
+    paidStudents: asInt(j['paidStudents']),
+    partialStudents: asInt(j['partialStudents']),
+    unpaidStudents: asInt(j['unpaidStudents']),
+  );
+}
+
+class FeeRow {
+  const FeeRow({required this.summary, this.firstName = '', this.lastName = '', this.email = ''});
+  final FeeSummary summary;
+  final String firstName;
+  final String lastName;
+  final String email;
+  String get name => ('$firstName $lastName').trim().isEmpty ? summary.admissionNumber : ('$firstName $lastName').trim();
+  factory FeeRow.fromJson(Map<String, dynamic> j) {
+    final u = asMap(j['user']);
+    return FeeRow(
+      summary: FeeSummary.fromJson(j),
+      firstName: asString(u['firstName']),
+      lastName: asString(u['lastName']),
+      email: asString(u['email']),
+    );
+  }
+}
+
+class AnnouncementRow {
+  const AnnouncementRow({required this.id, required this.title, required this.content, required this.target, this.batchId, this.studentId, this.scheduledAt, this.createdAt});
+  final String id;
+  final String title;
+  final String content;
+  final String target;
+  final String? batchId;
+  final String? studentId;
+  final String? scheduledAt;
+  final String? createdAt;
+  factory AnnouncementRow.fromJson(Map<String, dynamic> j) => AnnouncementRow(
+    id: asString(j['id']),
+    title: asString(j['title']),
+    content: asString(j['content']),
+    target: asString(j['target'], 'ALL'),
+    batchId: j['batchId']?.toString(),
+    studentId: j['studentId']?.toString(),
+    scheduledAt: j['scheduledAt']?.toString(),
+    createdAt: j['createdAt']?.toString(),
+  );
+}
+
+class ActivityLogRow {
+  const ActivityLogRow({required this.id, required this.type, required this.description, this.ip, this.createdAt, this.userName, this.userEmail, this.userRole});
+  final String id;
+  final String type;
+  final String description;
+  final String? ip;
+  final String? createdAt;
+  final String? userName;
+  final String? userEmail;
+  final String? userRole;
+  factory ActivityLogRow.fromJson(Map<String, dynamic> j) {
+    final u = asMap(j['user']);
+    final name = ('${asString(u['firstName'])} ${asString(u['lastName'])}').trim();
+    return ActivityLogRow(
+      id: asString(j['id']),
+      type: asString(j['type']),
+      description: asString(j['description']),
+      ip: j['ip']?.toString(),
+      createdAt: j['createdAt']?.toString(),
+      userName: name.isEmpty ? null : name,
+      userEmail: u['email']?.toString(),
+      userRole: u['role']?.toString(),
+    );
+  }
+}
+
+class AppSettingsData {
+  const AppSettingsData({required this.instituteName, this.address = '', this.theme = 'light', this.academicYear = '', this.semester = '', this.holidays = const []});
+  final String instituteName;
+  final String address;
+  final String theme;
+  final String academicYear;
+  final String semester;
+  final List<String> holidays;
+  factory AppSettingsData.fromJson(Map<String, dynamic> j) => AppSettingsData(
+    instituteName: asString(j['instituteName'], 'EduFlow'),
+    address: asString(j['address']),
+    theme: asString(j['theme'], 'light'),
+    academicYear: asString(j['academicYear']),
+    semester: asString(j['semester']),
+    holidays: (j['holidays'] is List ? (j['holidays'] as List) : const []).map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList(),
+  );
+  Map<String, dynamic> toJson() => {
+    'instituteName': instituteName,
+    'address': address,
+    'theme': theme,
+    'academicYear': academicYear,
+    'semester': semester,
+    'holidays': holidays,
+  };
+}
+
+class CalendarEvent {
+  const CalendarEvent({required this.id, required this.title, required this.content, required this.target, this.date, this.batchName});
+  final String id;
+  final String title;
+  final String content;
+  final String target;
+  final DateTime? date;
+  final String? batchName;
+  factory CalendarEvent.fromJson(Map<String, dynamic> j) {
+    final raw = j['scheduledAt'] ?? j['publishedAt'] ?? j['createdAt'];
+    final batch = asMap(j['batch']);
+    return CalendarEvent(
+      id: asString(j['id']),
+      title: asString(j['title']),
+      content: asString(j['content']),
+      target: asString(j['target']),
+      date: asDate(raw),
+      batchName: batch['name']?.toString(),
+    );
+  }
+}
+
+class AcademicCalendarData {
+  const AcademicCalendarData({required this.instituteName, required this.academicYear, required this.semester, required this.holidays, required this.announcements});
+  final String instituteName;
+  final String academicYear;
+  final String semester;
+  final List<DateTime> holidays;
+  final List<CalendarEvent> announcements;
+  factory AcademicCalendarData.fromJson(Map<String, dynamic> j) => AcademicCalendarData(
+    instituteName: asString(j['instituteName']),
+    academicYear: asString(j['academicYear']),
+    semester: asString(j['semester']),
+    holidays: (j['holidays'] is List ? (j['holidays'] as List) : const []).map((e) => DateTime.tryParse(e.toString())).whereType<DateTime>().toList(),
+    announcements: asMaps(j['announcements']).map(CalendarEvent.fromJson).toList(),
+  );
 }

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as mentor from '../controllers/mentor.controller';
+import * as calendar from '../controllers/calendar.controller';
 import * as slotController from '../controllers/slot.controller';
 import * as projectController from '../controllers/project.controller';
 import { authenticate, authorize } from '../middleware/auth';
@@ -39,6 +40,7 @@ router.use(authenticate, authorize('MENTOR'));
  *         $ref: '#/components/responses/Forbidden'
  */
 router.get('/dashboard', mentor.getDashboard);
+router.get('/calendar', calendar.getCalendar);
 
 // ---------------- Notifications ----------------
 router.get('/notifications', mentor.getNotifications);

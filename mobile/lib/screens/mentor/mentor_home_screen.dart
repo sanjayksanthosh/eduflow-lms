@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../repos/mentor_repository.dart';
 import '../../viewmodels/mentor_home_view_model.dart';
+import '../shared/academic_calendar_screen.dart';
 
 class MentorHomeScreen extends StatefulWidget {
   const MentorHomeScreen({
@@ -265,6 +266,17 @@ class _MentorHomeScreenState extends State<MentorHomeScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader('Academic calendar', subtitle: 'Important dates and announcements'),
+                SoftCard(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AcademicCalendarScreen(loader: () => widget.repo.calendar(), title: 'Academic Calendar'))),
+                  child: const ListTile(
+                    leading: Icon(Icons.calendar_month_outlined, color: AppColors.accent),
+                    title: Text('View academic calendar'),
+                    subtitle: Text('Holidays and announcements shown by date'),
+                    trailing: Icon(Icons.chevron_right_rounded),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
