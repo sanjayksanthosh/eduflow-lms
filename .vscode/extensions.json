@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "Prisma.prisma",
+    "ms-azuretools.vscode-docker",
+    "dart-code.dart-code",
+    "dart-code.flutter",
+    "humao.rest-client",
+    "mikestead.dotenv"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter (web, localhost API :5001)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/mobile",
+      "toolArgs": [
+        "--web-port=8081",
+        "--dart-define=EDUFLOW_API_URL=http://localhost:5001/api"
+      ]
+    }
+  ]
+}

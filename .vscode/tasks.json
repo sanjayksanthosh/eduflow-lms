@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install dependencies (root)",
+      "type": "shell",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: dev (port 5001)",
+      "type": "shell",
+      "command": "PORT=5001 npm run dev -w backend",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend (React): dev (port 5173)",
+      "type": "shell",
+      "command": "VITE_API_URL_PROXY_TARGET=http://localhost:5001 npm run dev -w frontend",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Mobile (Flutter web): run on :8081 (API localhost:5001)",
+      "type": "shell",
+      "command": "cd mobile && flutter pub get && flutter run -d web-server --web-hostname=127.0.0.1 --web-port=8081 --dart-define=EDUFLOW_API_URL=http://localhost:5001/api",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: typecheck",
+      "type": "shell",
+      "command": "npm run typecheck -w backend",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}
