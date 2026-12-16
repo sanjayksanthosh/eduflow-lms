@@ -8,7 +8,11 @@ mobile/build/*
 coverage/
 /public/
 .env
-.env.local
+.env.*
+!.env.example
+!.env.local.example
+backend/.env.local
+frontend/.env.local
 *.log
 .DS_Store
 Thumbs.db
@@ -16,22 +20,7 @@ backend/prisma/*.db
 backend/prisma/dev.db
 frontend/.vite/
 *.tsbuildinfo
-
 backend/uploads/
-.vercel
-.env*
-# Shared Atlas configuration: intentionally tracked so fresh clones use the
-# same database. Override locally with backend/.env.local if needed.
-!backend/.env
-
-# Frontend env contains only the public API URL (no secrets).
-!frontend/.env
-!frontend/.env.example
-
-# Frontend env contains only the public API URL (no secrets).
-!frontend/.env
-!frontend/.env.example
-
-# iOS signing secrets used by Codemagic
-ios_distribution_private_key*.pem
-*.p8
+.vercel/*
+!.vercel/project.json
+!.vercel/README.txt

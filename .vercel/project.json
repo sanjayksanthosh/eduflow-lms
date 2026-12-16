@@ -1,0 +1,16 @@
+{
+  "projectId": "prj_GNqn1hCxWhN8AePTIbTMSRhHuIYF",
+  "orgId": "team_sBNarcWHgR0c0Gcl5muE3Ga7",
+  "projectName": "eduflow-v2",
+  "settings": {
+    "createdAt": 1796894960448,
+    "framework": null,
+    "devCommand": null,
+    "installCommand": null,
+    "buildCommand": null,
+    "outputDirectory": null,
+    "rootDirectory": null,
+    "directoryListing": false,
+    "nodeVersion": "26.x"
+  }
+}
