@@ -7,12 +7,6 @@ mobile/build/*
 !mobile/build/web-prod/**
 coverage/
 /public/
-.env
-.env.*
-!.env.example
-!.env.local.example
-backend/.env.local
-frontend/.env.local
 *.log
 .DS_Store
 Thumbs.db
@@ -21,6 +15,3 @@ backend/prisma/dev.db
 frontend/.vite/
 *.tsbuildinfo
 backend/uploads/
-.vercel/*
-!.vercel/project.json
-!.vercel/README.txt
