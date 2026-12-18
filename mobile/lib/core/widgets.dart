@@ -98,30 +98,41 @@ class SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: gradient == null ? color : null,
-        gradient: gradient == null
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: gradient!,
-              ),
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor),
-        boxShadow: shadow ? AppShadows.soft : null,
-      ),
-      child: child,
+    final decoration = BoxDecoration(
+      color: gradient == null ? color : null,
+      gradient: gradient == null
+          ? null
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradient!,
+            ),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: borderColor),
+      boxShadow: shadow ? AppShadows.soft : null,
     );
-    if (onTap == null) return card;
+
+    if (onTap == null) {
+      return Material(
+        color: Colors.transparent,
+        child: Ink(
+          padding: padding,
+          decoration: decoration,
+          child: child,
+        ),
+      );
+    }
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
-        child: card,
+        child: Ink(
+          padding: padding,
+          decoration: decoration,
+          child: child,
+        ),
       ),
     );
   }

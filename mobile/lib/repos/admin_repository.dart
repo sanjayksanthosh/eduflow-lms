@@ -1,4 +1,4 @@
-import '../core/api_client.dart';
+﻿import '../core/api_client.dart';
 import '../models/models.dart';
 import 'notifications_repository.dart';
 
@@ -300,4 +300,17 @@ class AdminRepository implements NotificationsRepository {
   @override
   Future<void> markAllNotificationsRead() =>
       _api.patch('/admin/notifications/read-all');
+
+  // Slot assignment approvals
+  Future<List<Map<String, dynamic>>> slotApprovals() async {
+    final result = await _api.get('/admin/slot-approvals');
+    return asMaps(result.data);
+  }
+
+  Future<void> approveSlotAssignment(String bookingId) =>
+      _api.patch('/admin/slot-approvals/$bookingId/approve');
+
+  Future<void> rejectSlotAssignment(String bookingId, {String? reason}) =>
+      _api.patch('/admin/slot-approvals/$bookingId/reject', { if (reason != null && reason.isNotEmpty) 'reason': reason });
 }
+

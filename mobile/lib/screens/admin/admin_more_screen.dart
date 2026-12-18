@@ -8,6 +8,7 @@ import 'admin_reports_screen.dart';
 import 'admin_activity_logs_screen.dart';
 import 'admin_settings_screen.dart';
 import '../shared/academic_calendar_screen.dart';
+import 'admin_slot_approvals_screen.dart';
 
 class AdminMoreScreen extends StatelessWidget {
   const AdminMoreScreen({super.key, required this.repo});
