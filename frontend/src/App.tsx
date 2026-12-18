@@ -18,6 +18,7 @@ import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage"
 import { MentorDashboardPage } from "@/pages/mentor/MentorDashboardPage"
 import { MentorBatchesPage } from "@/pages/mentor/MentorBatchesPage"
 import { MentorAttendancePage } from "@/pages/mentor/MentorAttendancePage"
+import { MentorSlotsPage } from "@/pages/mentor/MentorSlotsPage"
 import { MentorAssignmentsPage } from "@/pages/mentor/MentorAssignmentsPage"
 import { MentorNotificationsPage } from "@/pages/mentor/MentorNotificationsPage"
 import { MentorAnnouncementsPage } from "@/pages/mentor/MentorAnnouncementsPage"
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/mentor" element={<MentorDashboardPage />} />
             <Route path="/mentor/batches" element={<MentorBatchesPage />} />
             <Route path="/mentor/attendance" element={<MentorAttendancePage />} />
+            <Route path="/mentor/slots" element={<MentorSlotsPage />} />
             <Route path="/mentor/assignments" element={<MentorAssignmentsPage />} />
             <Route
               path="/mentor/notifications"
