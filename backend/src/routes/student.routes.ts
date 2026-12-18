@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import * as student from '../controllers/student.controller';
 import * as calendar from '../controllers/calendar.controller';
 import * as slotController from '../controllers/slot.controller';
@@ -414,6 +414,7 @@ router.post('/chat/attachment', upload.single('file'), student.uploadChatAttachm
 router.get('/slots', slotController.listOpenSlots);
 router.post('/slots/:id/book', slotController.bookSlot);
 router.get('/slot-bookings', slotController.myBookings);
+router.patch('/slot-bookings/:id/confirm', slotController.confirmBooking);
 router.patch('/slot-bookings/:id/cancel', slotController.cancelBooking);
 
 // ---------------- Project submissions ----------------
@@ -421,3 +422,4 @@ router.post('/projects', upload.single('file'), projectController.submitProject)
 router.get('/projects', projectController.mySubmissions);
 
 export default router;
+

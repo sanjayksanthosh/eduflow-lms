@@ -1,5 +1,6 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import * as admin from '../controllers/admin.controller';
+import * as slotController from '../controllers/slot.controller';
 import * as calendar from '../controllers/calendar.controller';
 import { authenticate, authorize } from '../middleware/auth';
 import { validate } from '../middleware/validate';
@@ -1168,4 +1169,11 @@ router.put('/settings', admin.updateSettings);
  */
 router.get('/activity-logs', admin.getActivityLogs);
 
+// Slot assignment approvals
+router.get('/slot-approvals', slotController.listPendingSlotApprovals);
+router.patch('/slot-approvals/:id/approve', slotController.approveSlotBooking);
+router.patch('/slot-approvals/:id/reject', slotController.rejectSlotBooking);
+
 export default router;
+
+

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
@@ -23,6 +23,14 @@ class _MentorSlotsScreenState extends State<MentorSlotsScreen> {
 
   void _reload() => setState(() => _future = widget.repo.slots());
 
+  String _fmt(DateTime? d) => d == null ? '' : DateFormat('MMM d, h:mm a').format(d);
+  String _studentLabel(Map<String, dynamic> st) {
+    final u = (st['user'] as Map?) ?? const {};
+    final name = ('${u['firstName'] ?? ''} ${u['lastName'] ?? ''}').trim();
+    final adm = (st['admissionNumber'] ?? '').toString();
+    return name.isEmpty ? adm : (adm.isEmpty ? name : '$name ($adm)');
+  }
+
   Future<void> _create() async {
     final type = ValueNotifier<String>('PROJECT_DISCUSSION');
     final mode = ValueNotifier<String>('ONLINE');
@@ -33,6 +41,9 @@ class _MentorSlotsScreenState extends State<MentorSlotsScreen> {
     final capacity = TextEditingController(text: '1');
     DateTime start = DateTime.now().add(const Duration(hours: 1));
     DateTime end = DateTime.now().add(const Duration(hours: 2));
+    List<Map<String, dynamic>> students = const [];
+    String? selectedStudentId;
+    try { students = await widget.repo.slotStudents(); } catch (_) {}
 
     final ok = await showModalBottomSheet<bool>(
       context: context,
@@ -67,11 +78,24 @@ class _MentorSlotsScreenState extends State<MentorSlotsScreen> {
             }, child: Text('End: ${DateFormat('MM/dd HH:mm').format(end)}'))),
           ]),
           DropdownButtonFormField<String>(value: mode.value, items: const [DropdownMenuItem(value: 'ONLINE', child: Text('Online')), DropdownMenuItem(value: 'OFFLINE', child: Text('Offline'))], onChanged: (v)=> setM(()=> mode.value = v ?? mode.value), decoration: const InputDecoration(labelText: 'Mode')),
-          TextField(controller: link, decoration: const InputDecoration(labelText: 'Meeting link (optional)')),
-          TextField(controller: location, decoration: const InputDecoration(labelText: 'Location (optional)')),
+          TextField(controller: link, decoration: const InputDecoration(labelText: 'Meeting link (online)')),
+          TextField(controller: location, decoration: const InputDecoration(labelText: 'Location (offline)')),
           TextField(controller: capacity, decoration: const InputDecoration(labelText: 'Capacity'), keyboardType: TextInputType.number),
+          DropdownButtonFormField<String?>(
+            value: selectedStudentId,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Assign to student (recommended)'),
+            items: [
+              const DropdownMenuItem<String?>(value: null, child: Text('No student selected')),
+              for (final st in students)
+                DropdownMenuItem<String?>(value: (st['userId'] ?? st['id']).toString(), child: Text(_studentLabel(st), overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: (v) => setM(() => selectedStudentId = v),
+          ),
+          const SizedBox(height: 6),
+          const Text('Admin approval is required. After approval, the student will be notified and can confirm the slot.', style: TextStyle(fontSize: 12, color: Colors.black54)),
           const SizedBox(height: 12),
-          SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Create'))),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Create & notify'))),
         ]))),
       ),
     );
@@ -79,18 +103,57 @@ class _MentorSlotsScreenState extends State<MentorSlotsScreen> {
     if (title.text.trim().isEmpty) return;
     try {
       await widget.repo.createSlot({
-      'type': type.value,
-      'title': title.text.trim(),
-      'description': desc.text.trim(),
-      'startsAt': start.toIso8601String(),
-      'endsAt': end.toIso8601String(),
-      'mode': mode.value,
-      'meetingLink': link.text.trim(),
-      'location': location.text.trim(),
+        'type': type.value,
+        'title': title.text.trim(),
+        'description': desc.text.trim(),
+        'startsAt': start.toIso8601String(),
+        'endsAt': end.toIso8601String(),
+        'mode': mode.value,
+        'meetingLink': link.text.trim(),
+        'location': location.text.trim(),
         'capacity': int.tryParse(capacity.text) ?? 1,
+        if (selectedStudentId != null) 'studentId': selectedStudentId,
       });
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Slot created')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(selectedStudentId != null ? 'Slot created; sent for admin approval' : 'Slot created')));
+      _reload();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
+
+  Future<void> _assign(MentorSlotItem slot) async {
+    List<Map<String, dynamic>> students = const [];
+    try { students = await widget.repo.slotStudents(); } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      return;
+    }
+    String? selectedStudentId;
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(
+      title: const Text('Assign student'),
+      content: DropdownButtonFormField<String?>(
+        value: selectedStudentId,
+        isExpanded: true,
+        items: [
+          const DropdownMenuItem<String?>(value: null, child: Text('Select student')),
+          for (final st in students)
+            DropdownMenuItem<String?>(value: (st['userId'] ?? st['id']).toString(), child: Text(_studentLabel(st), overflow: TextOverflow.ellipsis)),
+        ],
+        onChanged: (v) => setD(() => selectedStudentId = v),
+        decoration: const InputDecoration(labelText: 'Student'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Assign')),
+      ],
+    )));
+    if (ok != true || selectedStudentId == null) return;
+    try {
+      await widget.repo.assignSlot(slot.id, selectedStudentId!);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Student assigned; awaiting admin approval')));
       _reload();
     } catch (e) {
       if (!mounted) return;
@@ -104,7 +167,7 @@ class _MentorSlotsScreenState extends State<MentorSlotsScreen> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          return const LoadingView(message: 'Loading slots…');
+          return const LoadingView(message: 'Loading slots...');
         }
         if (snap.hasError) {
           return ErrorView(snap.error.toString(), onRetry: _reload);
@@ -119,18 +182,37 @@ class _MentorSlotsScreenState extends State<MentorSlotsScreen> {
             children: [
               Row(children: [
                 Expanded(child: Text('Interview / Project Slots', style: AppTextStyles.section.copyWith(fontSize: 18))),
-                FilledButton(onPressed: _create, child: const Text('Create')),
+                FilledButton(
+                  onPressed: _create,
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                  child: const Text('Create'),
+                ),
               ]),
               const SizedBox(height: 12),
               if (slots.isEmpty)
-                const SoftCard(child: Padding(padding: EdgeInsets.all(16), child: Text('No slots yet. Create one for project discussion or mock interview.'))),
+                const SoftCard(child: Padding(padding: EdgeInsets.all(16), child: Text('No slots yet. Create one and assign a student for project discussion or mock interview.'))),
               for (final s in slots) ...[
-                SoftCard(child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  title: Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('${s.type.replaceAll('_', ' ')} · ${s.mode}\n${s.startsAt != null ? DateFormat('MMM d, h:mm a').format(s.startsAt!) : ''} - ${s.endsAt != null ? DateFormat('h:mm a').format(s.endsAt!) : ''}\nBooked: ${s.bookedCount}/${s.capacity}  Status: ${s.status}${(s.meetingLink ?? '').isNotEmpty ? "\nLink: ${s.meetingLink}" : ''}'),
-                  isThreeLine: true,
-                  trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async { await widget.repo.deleteSlot(s.id); _reload(); }),
+                SoftCard(child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600))),
+                      IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async { await widget.repo.deleteSlot(s.id); _reload(); }),
+                    ]),
+                    Text('${s.type.replaceAll('_', ' ')} • ${s.mode} • ${s.status}'),
+                    Text('${_fmt(s.startsAt)} - ${s.endsAt != null ? DateFormat('h:mm a').format(s.endsAt!) : ''}'),
+                    if ((s.meetingLink ?? '').isNotEmpty) Text('Link: ${s.meetingLink}'),
+                    if ((s.location ?? '').isNotEmpty) Text('Location: ${s.location}'),
+                    Text('Requests/Booked: ${s.bookedCount}/${s.capacity}'),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      OutlinedButton.icon(onPressed: () => _assign(s), icon: const Icon(Icons.person_add_alt_1), label: const Text('Assign student')),
+                    ]),
+                    if (s.bookedCount > 0) ...[
+                      const SizedBox(height: 6),
+                      const Text('Assigned students will appear after refresh if included by API.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                    ],
+                  ]),
                 )),
                 const SizedBox(height: 10),
               ],

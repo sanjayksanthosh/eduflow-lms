@@ -189,7 +189,13 @@ class MentorRepository implements NotificationsRepository {
     return asMaps(result.data).map(MentorSlotItem.fromJson).toList();
   }
 
+  Future<List<Map<String, dynamic>>> slotStudents() async {
+    final result = await _api.get('/mentor/slot-students');
+    return asMaps(result.data);
+  }
+
   Future<void> createSlot(Map<String, dynamic> payload) => _api.post('/mentor/slots', payload);
+  Future<void> assignSlot(String slotId, String studentId) => _api.post('/mentor/slots/$slotId/assign', {'studentId': studentId});
   Future<void> deleteSlot(String id) => _api.delete('/mentor/slots/$id');
 
   Future<List<ProjectSubmissionItem>> projectSubmissions() async {

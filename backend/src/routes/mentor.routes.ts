@@ -444,6 +444,8 @@ router.post('/batches/:batchId/messages', mentor.sendMessage);
 // ---------------- Slots (project discussion / mock interview) ----------------
 router.post('/slots', slotController.createSlot);
 router.get('/slots', slotController.listMySlots);
+router.get('/slot-students', slotController.listMentorStudents);
+router.post('/slots/:id/assign', slotController.assignSlot);
 router.patch('/slots/:id', slotController.updateSlot);
 router.delete('/slots/:id', slotController.deleteSlot);
 

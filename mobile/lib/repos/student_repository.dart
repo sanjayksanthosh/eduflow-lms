@@ -1,4 +1,4 @@
-import '../core/api_client.dart';
+﻿import '../core/api_client.dart';
 import '../models/models.dart';
 import 'notifications_repository.dart';
 
@@ -151,7 +151,7 @@ class StudentRepository implements NotificationsRepository {
     return asMaps(result.data).map(MentorSlotItem.fromJson).toList();
   }
 
-  Future<void> bookSlot(String slotId) => _api.post('/student/slots/$slotId/book', {});
+  Future<void> confirmSlotBooking(String id) => _api.patch('/student/slot-bookings/$id/confirm');
   Future<List<SlotBookingItem>> mySlotBookings() async {
     final result = await _api.get('/student/slot-bookings');
     return asMaps(result.data).map(SlotBookingItem.fromJson).toList();
@@ -195,3 +195,5 @@ class StudentRepository implements NotificationsRepository {
     return asMap(result.data);
   }
 }
+
+

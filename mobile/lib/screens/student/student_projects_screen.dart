@@ -71,29 +71,63 @@ class _StudentProjectsScreenState extends State<StudentProjectsScreen> {
     }
   }
 
+  String _statusLabel(String s) {
+    switch (s) {
+      case 'PENDING_ADMIN_APPROVAL': return 'Waiting for admin approval';
+      case 'PENDING_STUDENT_CONFIRMATION': return 'Approved - please confirm';
+      case 'BOOKED': return 'Confirmed';
+      case 'CANCELLED': return 'Cancelled';
+      case 'COMPLETED': return 'Completed';
+      default: return s.replaceAll('_', ' ');
+    }
+  }
+
+  void _showBookingDetails(SlotBookingItem b) {
+    final s = b.slot;
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (ctx) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(s?.title ?? 'Slot details', style: Theme.of(ctx).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text('Status: ${_statusLabel(b.status)}'),
+        if (s != null) ...[
+          Text('Type: ${s.type.replaceAll('_', ' ')}'),
+          Text('Mode: ${s.mode}'),
+          Text('Time: ${s.startsAt != null ? DateFormat('MMM d, yyyy h:mm a').format(s.startsAt!) : '-'}${s.endsAt != null ? ' - ${DateFormat('h:mm a').format(s.endsAt!)}' : ''}'),
+          Text('Mentor: ${s.mentorName.isEmpty ? 'Mentor' : s.mentorName}'),
+          if ((s.meetingLink ?? '').isNotEmpty) Text('Meeting link: ${s.meetingLink}'),
+          if ((s.location ?? '').isNotEmpty) Text('Location: ${s.location}'),
+          if ((s.description ?? '').isNotEmpty) Text('Details: ${s.description}'),
+        ],
+        const SizedBox(height: 12),
+        if (b.status == 'PENDING_STUDENT_CONFIRMATION')
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: () async {
+            Navigator.pop(ctx);
+            await widget.repo.confirmSlotBooking(b.id);
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Slot confirmed')));
+            _reload();
+          }, child: const Text('Accept / Confirm slot'))),
+        const SizedBox(height: 8),
+        SizedBox(width: double.infinity, child: OutlinedButton(onPressed: ()=>Navigator.pop(ctx), child: const Text('Close'))),
+      ]),
+    ));
+  }
+
   Widget _slotsTab() => FutureBuilder<List<MentorSlotItem>>(
     future: _slots,
     builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.waiting) return const LoadingView(message: 'Loading slots…');
+      if (snap.connectionState == ConnectionState.waiting) return const LoadingView(message: 'Loading slots...');
       if (snap.hasError) return ErrorView(snap.error.toString(), onRetry: _reload);
       final slots = snap.data ?? const [];
       return ListView(padding: const EdgeInsets.all(16), children: [
-        if (slots.isEmpty) const SoftCard(child: Padding(padding: EdgeInsets.all(16), child: Text('No open slots right now.'))),
+        const SoftCard(child: Padding(padding: EdgeInsets.all(12), child: Text('Mentors assign slots to specific students. After admin approval, your slot appears in "My Bookings" for you to confirm. You will only see slots assigned to you.'))),
+        const SizedBox(height: 10),
+        if (slots.isEmpty) const SoftCard(child: Padding(padding: EdgeInsets.all(16), child: Text('No slot information right now.'))),
         for (final s in slots) Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(child: ListTile(
           title: Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text('${s.type.replaceAll('_', ' ')} · ${s.mode}\n${s.startsAt != null ? DateFormat('MMM d, h:mm a').format(s.startsAt!) : ''} - ${s.endsAt != null ? DateFormat('h:mm a').format(s.endsAt!) : ''}\nMentor: ${s.mentorName} · ${s.bookedCount}/${s.capacity} booked${(s.meetingLink ?? '').isNotEmpty ? "\n${s.meetingLink}" : ''}'),
+          subtitle: Text('${s.type.replaceAll('_', ' ')} • ${s.mode}\n${s.startsAt != null ? DateFormat('MMM d, h:mm a').format(s.startsAt!) : ''} - ${s.endsAt != null ? DateFormat('h:mm a').format(s.endsAt!) : ''}\nMentor: ${s.mentorName.isEmpty ? "Mentor" : s.mentorName}\nAssigned by mentor • admin approval required'),
           isThreeLine: true,
-          trailing: FilledButton(onPressed: () async {
-            try {
-              await widget.repo.bookSlot(s.id);
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Slot booked')));
-              _reload();
-            } catch (e) {
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-            }
-          }, child: const Text('Book')),
         ))),
       ]);
     },
@@ -102,18 +136,21 @@ class _StudentProjectsScreenState extends State<StudentProjectsScreen> {
   Widget _bookingsTab() => FutureBuilder<List<SlotBookingItem>>(
     future: _bookings,
     builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.waiting) return const LoadingView(message: 'Loading bookings…');
+      if (snap.connectionState == ConnectionState.waiting) return const LoadingView(message: 'Loading bookings...');
       if (snap.hasError) return ErrorView(snap.error.toString(), onRetry: _reload);
       final bookings = snap.data ?? const [];
       return ListView(padding: const EdgeInsets.all(16), children: [
-        if (bookings.isEmpty) const SoftCard(child: Padding(padding: EdgeInsets.all(16), child: Text('No bookings yet.'))),
+        if (bookings.isEmpty) const SoftCard(child: Padding(padding: EdgeInsets.all(16), child: Text('No slots assigned to you yet. After mentor assigns and admin approves, your slot will appear here.'))),
         for (final b in bookings) Padding(padding: const EdgeInsets.only(bottom: 10), child: SoftCard(child: ListTile(
+          onTap: () => _showBookingDetails(b),
           title: Text(b.slot?.title ?? 'Slot', style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text('${b.status}\n${b.slot?.startsAt != null ? DateFormat('MMM d, h:mm a').format(b.slot!.startsAt!) : ''} ${(b.slot?.meetingLink ?? '')}'),
+          subtitle: Text('${_statusLabel(b.status)}\n${b.slot?.startsAt != null ? DateFormat('MMM d, h:mm a').format(b.slot!.startsAt!) : ''} • ${b.slot?.mode ?? ''}\n${(b.slot?.meetingLink ?? '').isNotEmpty ? b.slot!.meetingLink! : ((b.slot?.location ?? '').isNotEmpty ? b.slot!.location! : (b.slot?.mentorName ?? ''))}\nTap to view details'),
           isThreeLine: true,
-          trailing: b.status == 'BOOKED'
-              ? TextButton(onPressed: () async { await widget.repo.cancelSlotBooking(b.id); _reload(); }, child: const Text('Cancel'))
-              : null,
+          trailing: b.status == 'PENDING_STUDENT_CONFIRMATION'
+              ? TextButton(onPressed: () async { await widget.repo.confirmSlotBooking(b.id); _reload(); }, child: const Text('Accept'))
+              : b.status == 'BOOKED'
+                  ? TextButton(onPressed: () async { await widget.repo.cancelSlotBooking(b.id); _reload(); }, child: const Text('Cancel'))
+                  : const Icon(Icons.chevron_right),
         ))),
       ]);
     },
@@ -122,7 +159,7 @@ class _StudentProjectsScreenState extends State<StudentProjectsScreen> {
   Widget _projectsTab() => FutureBuilder<List<ProjectSubmissionItem>>(
     future: _projects,
     builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.waiting) return const LoadingView(message: 'Loading projects…');
+      if (snap.connectionState == ConnectionState.waiting) return const LoadingView(message: 'Loading projects...');
       if (snap.hasError) return ErrorView(snap.error.toString(), onRetry: _reload);
       final items = snap.data ?? const [];
       return ListView(padding: const EdgeInsets.all(16), children: [
@@ -143,7 +180,12 @@ class _StudentProjectsScreenState extends State<StudentProjectsScreen> {
       child: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Row(children: [
           Expanded(child: Text('Projects & Interviews', style: AppTextStyles.section.copyWith(fontSize: 18))),
-          FilledButton.icon(onPressed: _submitProject, icon: const Icon(Icons.upload_file), label: const Text('Submit')),
+          FilledButton.icon(
+            onPressed: _submitProject,
+            icon: const Icon(Icons.upload_file),
+            label: const Text('Submit'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 14)),
+          ),
         ])),
         const TabBar(tabs: [Tab(text: 'Slots'), Tab(text: 'My Bookings'), Tab(text: 'My Projects')]),
         Expanded(child: TabBarView(children: [_slotsTab(), _bookingsTab(), _projectsTab()])),
