@@ -31,6 +31,7 @@ export const NAV_ITEMS: Record<Role, NavEntry[]> = {
     { to: "/admin/mentors", label: "Mentors", icon: UserCheck },
     { to: "/admin/batches", label: "Batches", icon: BookOpen },
     { to: "/admin/courses", label: "Courses", icon: Library },
+    { to: "/admin/slots", label: "Slots", icon: CalendarDays },
     { to: "/admin/notifications", label: "Notifications", icon: Bell },
     { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
     { section: "Analytics" },

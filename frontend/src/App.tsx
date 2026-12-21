@@ -15,6 +15,7 @@ import { AdminFeesPage } from "@/pages/admin/AdminFeesPage"
 import { AdminAnnouncementsPage } from "@/pages/admin/AdminAnnouncementsPage"
 import { AdminActivityLogsPage } from "@/pages/admin/AdminActivityLogsPage"
 import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage"
+import { AdminSlotApprovalsPage } from "@/pages/admin/AdminSlotApprovalsPage"
 import { MentorDashboardPage } from "@/pages/mentor/MentorDashboardPage"
 import { MentorBatchesPage } from "@/pages/mentor/MentorBatchesPage"
 import { MentorAttendancePage } from "@/pages/mentor/MentorAttendancePage"
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="/admin/mentors" element={<AdminMentorsPage />} />
             <Route path="/admin/batches" element={<AdminBatchesPage />} />
             <Route path="/admin/courses" element={<AdminCoursesPage />} />
+            <Route path="/admin/slots" element={<AdminSlotApprovalsPage />} />
             <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
             <Route path="/admin/fees" element={<AdminFeesPage />} />
             <Route
