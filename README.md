@@ -1,4 +1,4 @@
-# Asquare Campus
+﻿# Asquare Campus
 
 
 
@@ -40,26 +40,22 @@ A modern Learning Management System with role-based dashboards for **Admin**,
 
 The sign-in screen is a screenshot of the running app; the dashboard images are the
 
-design previews in `design/` that the role dashboards are built from. Mobile layouts
-
-live in the same folders (`*_mobile`).
+design previews in `design/` that the role dashboards are built from.
 
 
 
 ## Project structure
 
-
-
+```
+backend/    Express API (src), Prisma schema + seed
+frontend/   React SPA (src)
+src/        Vercel Express entrypoint
+scripts/    Vercel static-asset preparation
+vercel.json Vercel config (web + API on one domain)
+render.yaml Render blueprint (alternative production deploy)
 ```
 
-backend/   Express API (src), Prisma schema + seed
-frontend/  React SPA (src)
-mobile/    Flutter app for Android, iOS and web (one codebase, all 3 roles)
-src/       Vercel Express entrypoint
-scripts/   Vercel static-asset preparation
-vercel.json  Vercel config (React + Flutter web + API on one domain)
-render.yaml  Render blueprint (alternative production deploy)
-```
+> The Flutter mobile app lives in a separate repo: `asquare-campus-mobile`.
 
 
 
@@ -84,7 +80,7 @@ change it to `http://localhost:5000/api` and restart Vite.
 
 Prerequisites: Node.js >= 20, npm 10+, and a running MongoDB replica set
 (`rs0`) on `127.0.0.1:27017` (the Prisma MongoDB connector requires a replica
-set). If you do not have MongoDB, install Docker Desktop — the setup script
+set). If you do not have MongoDB, install Docker Desktop â€” the setup script
 starts a local replica set for you with `docker compose`.
 
 ### One command for a fresh PC
@@ -182,65 +178,22 @@ The suite covers the parts that do not need a database:
 | `backend/src/utils/password.test.ts` | bcrypt hashing and verification |
 | `backend/src/services/query-shape.test.ts` | relation-safe student/mentor search and unassigned-student dashboard queries |
 
-## Flutter app (all three roles)
+## Mobile app
 
-`mobile/` is a single Flutter app used by admins, mentors and students. The
-bottom navigation is built from the signed-in user's role (`ADMIN`, `MENTOR`,
-`STUDENT`), resolved from `GET /api/auth/me`.
+The Flutter mobile app (admin/mentor/student, one codebase) is maintained in a
+separate repo: `asquare-campus-mobile`.
 
-Prerequisites: Flutter SDK 3.x with Dart 3.10+ (the web build needs a Chrome
-device). The app talks to the same Express API as the web dashboard.
-
-```bash
-cd mobile
-flutter pub get
-flutter test
-flutter analyze
-
-# Web (port 19010 is already allowed by backend CORS_ORIGINS)
-flutter run -d chrome --web-port=19010 \
-  --dart-define=EDUFLOW_API_URL=http://localhost:5000/api
-
-# Android emulator / iOS simulator
-flutter run --dart-define=EDUFLOW_API_URL=http://10.0.2.2:5000/api
-```
-
-The API URL can also be changed at runtime from **Profile -> Server URL** on
-the device, which is handy when the backend is not on localhost. Defaults are
-`http://localhost:5000/api` on web and `http://10.0.2.2:5000/api` on mobile.
-
-For iOS TestFlight builds via Codemagic, see [`IOS_CODEMAGIC.md`](IOS_CODEMAGIC.md).
-
-### End-to-end workflow
-
-1. **Admin** signs in, opens **Students**, taps **+ Add student**, fills in the
-   name, email, temporary password, batch and status. The account is created
-   through `POST /api/admin/students` and appears in the directory immediately.
-   From a student's detail sheet the admin can change batch/status, reset the
-   password, and view attendance, assignments and marks.
-2. **Student** signs in with the credentials the admin provided (demo:
-   `student.alice@asquare-campus.app` / `Student@123`). **Home** shows progress, marks,
-   attendance, today's/next class and upcoming work; **Courses** opens course
-   lessons as read-only because completion is recorded by the mentor; **Tasks**
-   shows assignments and submissions; **Attendance** shows the daily record.
-   No second app is needed.
-3. **Mentor** signs in and sees **Students** (all assigned students with
-   attendance %, marks and progress, plus a detail view with per-student
-   history), **Attendance** (batch/date sheet that can be saved), and **Tasks**
-   (assignments, submissions, grading and announcements). The React dashboard
-   exposes the same workflows at http://localhost:5173.
-
-Tokens are persisted with `shared_preferences` so a reload keeps the user
-signed in; a 401 triggers a refresh-token retry, then sign-out. For production
-use `flutter_secure_storage` (or platform keychain/keystore) instead.
+- Local backend API base: `http://localhost:5000/api` (default on web/desktop).
+- Android emulator uses `http://10.0.2.2:5000/api` automatically.
+- Override for a device/LAN build: `--dart-define=EDUFLOW_API_URL=http://YOUR_LAN_IP:5000/api`.
 
 ## Production deployment (Vercel + MongoDB Atlas)
 
 See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the full guide. In short,
-`vercel.json` deploys the Express API at `/api`, the React dashboard at `/`, and
-the prebuilt Flutter web app at `/mobile/` on one Vercel domain. Add your Atlas
-`DATABASE_URL` and JWT secrets in Vercel, run `npm run db:push` and
-`npm run db:seed` once against Atlas, then deploy from the repo root.
+`vercel.json` deploys the Express API at `/api` and the React dashboard at `/`
+on one Vercel domain. Add your Atlas `DATABASE_URL` and JWT secrets in Vercel,
+run `npm run db:push` and `npm run db:seed` once against Atlas, then deploy
+from the repo root.
 
 ## Production deployment (Render + MongoDB Atlas, alternative)
 
@@ -362,9 +315,9 @@ git push -u origin main
   secret is shorter than 32 characters, a secret still contains a placeholder, or
   both JWT secrets are identical.
 - Health probes:
-  - `GET /api/health/live` — process is serving HTTP (no database call).
-  - `GET /api/health/ready` — MongoDB is reachable; returns `503` when it is not.
-  - `GET /api/health` — backwards-compatible aggregate used by existing monitors.
+  - `GET /api/health/live` â€” process is serving HTTP (no database call).
+  - `GET /api/health/ready` â€” MongoDB is reachable; returns `503` when it is not.
+  - `GET /api/health` â€” backwards-compatible aggregate used by existing monitors.
 - Set `API_DOCS_ENABLED=false` to hide Swagger UI in production.
 - Set `CORS_ORIGINS` for custom domains. Same-origin requests work without it.
 - Configure `CLOUDINARY_*` for durable uploads. On Vercel and Render, local
@@ -387,9 +340,10 @@ git push -u origin main
 
 <video src="https://raw.githubusercontent.com/sanjayksanthosh/asquare-campus/master/docs/video/asquare-campus-brag.mp4" poster="https://raw.githubusercontent.com/sanjayksanthosh/asquare-campus/master/docs/video/asquare-campus-brag.jpg" controls width="100%"></video>
 
-[Download the MP4](docs/video/asquare-campus-brag.mp4) · [Poster](docs/video/asquare-campus-brag.jpg)
+[Download the MP4](docs/video/asquare-campus-brag.mp4) Â· [Poster](docs/video/asquare-campus-brag.jpg)
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT â€” see [LICENSE](LICENSE).
+
 
