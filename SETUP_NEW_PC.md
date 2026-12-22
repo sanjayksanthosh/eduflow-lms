@@ -14,7 +14,7 @@ This repo is a monorepo (backend + frontend + Flutter mobile) with optional Verc
 
 ```bash
 git clone <your-repo-url>
-cd "eduflow-lms"
+cd "asquare-campus"
 
 # Install JS dependencies (root + workspaces)
 npm install

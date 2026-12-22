@@ -1,9 +1,9 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
 import type { ApiResponse, TokenResponse } from "@/lib/types"
 
-export const ACCESS_TOKEN_KEY = "eduflow.accessToken"
-export const REFRESH_TOKEN_KEY = "eduflow.refreshToken"
-export const USER_KEY = "eduflow.user"
+export const ACCESS_TOKEN_KEY = "asquare_campus.accessToken"
+export const REFRESH_TOKEN_KEY = "asquare_campus.refreshToken"
+export const USER_KEY = "asquare_campus.user"
 
 // Defaults to the same-origin backend so the frontend works on any domain.
 // Override with VITE_API_URL in .env for local backend development.

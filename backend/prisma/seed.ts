@@ -17,14 +17,14 @@ const SALT_ROUNDS = 12;
  * Set ADMIN_EMAIL / ADMIN_PASSWORD env vars before running in production.
  */
 async function main() {
-  const email = process.env.ADMIN_EMAIL ?? 'admin@eduflow.app';
+  const email = process.env.ADMIN_EMAIL ?? 'admin@asquare-campus.app';
   const password = process.env.ADMIN_PASSWORD ?? 'Admin@123';
 
   if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD) {
     throw new Error('ADMIN_PASSWORD env var is required to seed in production.');
   }
 
-  console.log('Seeding EduFlow LMS database (admin, demo roles + settings)...');
+  console.log('Seeding Asquare Campus database (admin, demo roles + settings)...');
 
   await prisma.user.upsert({
     where: { email },
@@ -42,8 +42,8 @@ async function main() {
 
   // Demo role accounts matching README.md, so all three dashboards can be shown.
   const demoUsers = [
-    { email: 'mentor.john@eduflow.app', password: 'Mentor@123', firstName: 'John', lastName: 'Mentor', role: 'MENTOR' },
-    { email: 'student.alice@eduflow.app', password: 'Student@123', firstName: 'Alice', lastName: 'Student', role: 'STUDENT' },
+    { email: 'mentor.john@asquare-campus.app', password: 'Mentor@123', firstName: 'John', lastName: 'Mentor', role: 'MENTOR' },
+    { email: 'student.alice@asquare-campus.app', password: 'Student@123', firstName: 'Alice', lastName: 'Student', role: 'STUDENT' },
   ];
   for (const demo of demoUsers) {
     const user = await prisma.user.upsert({
@@ -80,10 +80,10 @@ async function main() {
   // the same models the app uses, so every role opens on real API data.
   const adminUser = await prisma.user.findUniqueOrThrow({ where: { email } });
   const mentorUser = await prisma.user.findUniqueOrThrow({
-    where: { email: 'mentor.john@eduflow.app' },
+    where: { email: 'mentor.john@asquare-campus.app' },
   });
   const studentUser = await prisma.user.findUniqueOrThrow({
-    where: { email: 'student.alice@eduflow.app' },
+    where: { email: 'student.alice@asquare-campus.app' },
   });
   const mentorProfile = await prisma.mentor.findUniqueOrThrow({
     where: { userId: mentorUser.id },
@@ -93,11 +93,11 @@ async function main() {
   });
 
   const course = await prisma.course.upsert({
-    where: { slug: 'eduflow-foundations' },
+    where: { slug: 'asquare-campus-foundations' },
     update: { title: 'Learning Foundations', color: '#2F5F9E' },
     create: {
       title: 'Learning Foundations',
-      slug: 'eduflow-foundations',
+      slug: 'asquare-campus-foundations',
       code: 'EDF-101',
       description: 'The shared orientation course for the demo cohort.',
       color: '#2F5F9E',
@@ -309,7 +309,7 @@ async function main() {
     create: {
       id: 'default',
       data: {
-        instituteName: 'EduFlow Institute',
+        instituteName: 'Asquare Campus Institute',
         logo: null,
         address: '',
         theme: 'light',

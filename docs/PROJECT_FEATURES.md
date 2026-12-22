@@ -1,4 +1,4 @@
-# EduFlow LMS — All Modules & Every Feature
+# Asquare Campus — All Modules & Every Feature
 
 > A shareable reference: if someone asks *"what does this product do?"*, this
 > document lists every feature in every module, across all three surfaces
@@ -7,9 +7,9 @@
 
 ---
 
-## 1. What is EduFlow LMS?
+## 1. What is Asquare Campus?
 
-EduFlow LMS is a modern **Learning Management System** with role-based
+Asquare Campus is a modern **Learning Management System** with role-based
 dashboards for **Admin**, **Mentor**, and **Student**. One backend serves
 three frontends:
 
@@ -24,11 +24,11 @@ three frontends:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@eduflow.app` | `Admin@123` |
-| Mentor | `mentor.john@eduflow.app` | `Mentor@123` |
-| Student | `student.alice@eduflow.app` | `Student@123` |
+| Admin | `admin@asquare-campus.app` | `Admin@123` |
+| Mentor | `mentor.john@asquare-campus.app` | `Mentor@123` |
+| Student | `student.alice@asquare-campus.app` | `Student@123` |
 
-Live deployment: `https://eduflow-v2-six.vercel.app`
+Live deployment: `https://asquare-campus-v2-six.vercel.app`
 
 ---
 
@@ -152,7 +152,7 @@ Full detail lives in [`ADMIN_FEATURES.md`](ADMIN_FEATURES.md) and
 | Batches | — |
 | Mentors | — |
 - Export formats: **CSV, Excel (xlsx), PDF** + JSON
-- Color-coded percentages on screen; files named `eduflow-<report>-YYYY-MM-DD.<ext>`
+- Color-coded percentages on screen; files named `asquare-campus-<report>-YYYY-MM-DD.<ext>`
 
 ### 4.12 Settings
 - Institute name, address, academic year, semester, **holidays**, theme, logo

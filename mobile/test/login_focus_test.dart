@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:eduflow_mobile/core/api_client.dart';
-import 'package:eduflow_mobile/core/theme.dart';
-import 'package:eduflow_mobile/screens/login_screen.dart';
-import 'package:eduflow_mobile/viewmodels/auth_view_model.dart';
+import 'package:asquare_campus_mobile/core/api_client.dart';
+import 'package:asquare_campus_mobile/core/theme.dart';
+import 'package:asquare_campus_mobile/screens/login_screen.dart';
+import 'package:asquare_campus_mobile/viewmodels/auth_view_model.dart';
 
 void main() {
   testWidgets('password field receives focus while email is focused', (
@@ -25,7 +25,7 @@ void main() {
 
     await tester.tap(fields.at(0));
     await tester.pump();
-    await tester.enterText(fields.at(0), 'admin@eduflow.app');
+    await tester.enterText(fields.at(0), 'admin@asquare-campus.app');
     await tester.pump();
 
     expect(

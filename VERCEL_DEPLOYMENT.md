@@ -23,7 +23,7 @@ production Flutter build call `/api` without CORS or hardcoded backend hosts.
 - `scripts/prepare-vercel-public.mjs` copies `frontend/dist` to `/` and
   `mobile/build/web-prod` to `/mobile/`.
 - `mobile/build/web-prod` is prebuilt with `--base-href=/mobile/` and an absolute
-  `EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api`. A root-relative
+  `EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api`. A root-relative
   `/api` would resolve against the `/mobile/` base tag and hit `/mobile/api`.
   Keep the bundle in Git if you deploy through Git integration.
 - The React service worker excludes `/mobile/` from its navigation fallback, and
@@ -40,7 +40,7 @@ Prisma's MongoDB connector needs a replica set; Atlas already provides one.
 1. Create an M0+ cluster and a database user.
 2. Allow network access from `0.0.0.0/0` (Vercel egress addresses are dynamic).
 3. Copy the SRV connection string, for example:
-   `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/eduflow?retryWrites=true&w=majority`.
+   `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/asquare-campus?retryWrites=true&w=majority`.
 
 ## 2. Vercel environment variables
 
@@ -100,9 +100,9 @@ for Flutter web. Sign in with:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@eduflow.app` | `Admin@123` |
-| Mentor | `mentor.john@eduflow.app` | `Mentor@123` |
-| Student | `student.alice@eduflow.app` | `Student@123` |
+| Admin | `admin@asquare-campus.app` | `Admin@123` |
+| Mentor | `mentor.john@asquare-campus.app` | `Mentor@123` |
+| Student | `student.alice@asquare-campus.app` | `Student@123` |
 
 ## Flutter bundle updates
 
@@ -113,7 +113,7 @@ the production bundle locally before deploying:
 cd mobile
 flutter build web --release --no-wasm-dry-run \
   --base-href=/mobile/ \
-  --dart-define=EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api \
+  --dart-define=EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api \
   --output=build/web-prod
 ```
 

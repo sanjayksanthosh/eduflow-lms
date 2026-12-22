@@ -388,7 +388,7 @@ class _ShellHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
       child: Row(
         children: [
-          const EduFlowMark(size: 40),
+          const Asquare CampusMark(size: 40),
           const SizedBox(width: 11),
           Expanded(
             child: Text(

@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -33,9 +33,9 @@ String absoluteApiUrl(String url) =>
 
 String defaultApiUrl() {
   if (configuredApiUrl.isNotEmpty) return configuredApiUrl;
-  if (kIsWeb) return 'https://eduflow-v2-six.vercel.app/api';
+  if (kIsWeb) return 'https://lms.asquaretechnologiesweb.com/api';
   // Default to production API for mobile builds; use --dart-define=EDUFLOW_API_URL for local/dev overrides.
-  return 'https://eduflow-v2-six.vercel.app/api';
+  return 'https://lms.asquaretechnologiesweb.com/api';
 }
 
 class AuthTokens {
@@ -50,7 +50,7 @@ class AuthTokens {
   final Map<String, dynamic> user;
 }
 
-/// Thin wrapper around the EduFlow REST API.
+/// Thin wrapper around the Asquare Campus REST API.
 ///
 /// The access token is attached to every request and a 401 automatically
 /// triggers one refresh-token attempt before the error is surfaced.
@@ -60,9 +60,9 @@ class ApiClient {
   final http.Client _http;
   late SharedPreferences _prefs;
 
-  static const _baseKey = 'eduflow.baseUrl';
-  static const _accessKey = 'eduflow.accessToken';
-  static const _refreshKey = 'eduflow.refreshToken';
+  static const _baseKey = 'asquare_campus.baseUrl';
+  static const _accessKey = 'asquare_campus.accessToken';
+  static const _refreshKey = 'asquare_campus.refreshToken';
 
   String baseUrl = absoluteApiUrl(defaultApiUrl());
   String? accessToken;
@@ -375,3 +375,4 @@ class ApiClient {
     await clearTokens();
   }
 }
+

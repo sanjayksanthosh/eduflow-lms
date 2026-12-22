@@ -14,8 +14,8 @@ import 'screens/shell.dart';
 import 'screens/splash_screen.dart';
 import 'viewmodels/auth_view_model.dart';
 
-class EduFlowApp extends StatelessWidget {
-  const EduFlowApp({super.key});
+class Asquare CampusApp extends StatelessWidget {
+  const Asquare CampusApp({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,9 +1,9 @@
 {
-  "name": "eduflow-lms",
+  "name": "asquare-campus",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "EduFlow LMS - A modern Learning Management System",
+  "description": "Asquare Campus - A modern Learning Management System",
   "workspaces": [
     "backend",
     "frontend"

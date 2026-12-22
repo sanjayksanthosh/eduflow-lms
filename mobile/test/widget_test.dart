@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:eduflow_mobile/core/format.dart';
-import 'package:eduflow_mobile/models/models.dart';
+import 'package:asquare_campus_mobile/core/format.dart';
+import 'package:asquare_campus_mobile/models/models.dart';
 
 void main() {
   test('parses the login payload and derives a display name', () {
     final user = AuthUser.fromLogin({
       'id': 'u1',
-      'email': 'student.alice@eduflow.app',
+      'email': 'student.alice@asquare-campus.app',
       'firstName': 'Alice',
       'lastName': 'Martins',
       'role': 'STUDENT',

@@ -200,7 +200,7 @@ export const createStudent = async (input: CreateStudentInput) => {
 
   await sendEmail({
     to: user.email,
-    subject: 'Welcome to EduFlow!',
+    subject: 'Welcome to Asquare Campus!',
     html: emailTemplates.welcome(
       `${user.firstName} ${user.lastName}`,
       user.email,

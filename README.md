@@ -1,4 +1,4 @@
-# EduFlow LMS
+# Asquare Campus
 
 
 
@@ -77,7 +77,7 @@ npm run dev
 
 Open http://localhost:5173. The frontend reads `VITE_API_URL` from
 `frontend/.env` (defaults to
-`https://eduflow-v2-six.vercel.app/api`). To point at a local backend,
+`https://asquare-campus-v2-six.vercel.app/api`). To point at a local backend,
 change it to `http://localhost:5000/api` and restart Vite.
 
 ## Local development (full stack)
@@ -90,8 +90,8 @@ starts a local replica set for you with `docker compose`.
 ### One command for a fresh PC
 
 ```bash
-git clone https://github.com/sanjayksanthosh/eduflow-lms.git
-cd eduflow-lms
+git clone https://github.com/sanjayksanthosh/asquare-campus.git
+cd asquare-campus
 npm run setup:dev
 ```
 
@@ -128,11 +128,11 @@ Demo accounts (seeded):
 
 | ------- | ------------------------- | ---------- |
 
-| Admin   | admin@eduflow.app         | Admin@123  |
+| Admin   | admin@asquare-campus.app         | Admin@123  |
 
-| Mentor  | mentor.john@eduflow.app   | Mentor@123 |
+| Mentor  | mentor.john@asquare-campus.app   | Mentor@123 |
 
-| Student | student.alice@eduflow.app | Student@123 |
+| Student | student.alice@asquare-campus.app | Student@123 |
 
 
 
@@ -219,7 +219,7 @@ For iOS TestFlight builds via Codemagic, see [`IOS_CODEMAGIC.md`](IOS_CODEMAGIC.
    From a student's detail sheet the admin can change batch/status, reset the
    password, and view attendance, assignments and marks.
 2. **Student** signs in with the credentials the admin provided (demo:
-   `student.alice@eduflow.app` / `Student@123`). **Home** shows progress, marks,
+   `student.alice@asquare-campus.app` / `Student@123`). **Home** shows progress, marks,
    attendance, today's/next class and upcoming work; **Courses** opens course
    lessons as read-only because completion is recorded by the mentor; **Tasks**
    shows assignments and submissions; **Attendance** shows the daily record.
@@ -257,7 +257,7 @@ the prebuilt Flutter web app at `/mobile/` on one Vercel domain. Add your Atlas
 
 4. Copy the connection string, e.g.
 
-   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/eduflow?retryWrites=true&w=majority`.
+   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/asquare-campus?retryWrites=true&w=majority`.
 
 
 
@@ -271,7 +271,7 @@ git init && git add -A && git commit -m "chore: initial commit"
 
 git branch -M main
 
-git remote add origin git@github.com:<you>/eduflow-lms.git
+git remote add origin git@github.com:<you>/asquare-campus.git
 
 git push -u origin main
 
@@ -385,9 +385,9 @@ git push -u origin main
 
 ## Demo video
 
-<video src="https://raw.githubusercontent.com/sanjayksanthosh/eduflow-lms/master/docs/video/eduflow-brag.mp4" poster="https://raw.githubusercontent.com/sanjayksanthosh/eduflow-lms/master/docs/video/eduflow-brag.jpg" controls width="100%"></video>
+<video src="https://raw.githubusercontent.com/sanjayksanthosh/asquare-campus/master/docs/video/asquare-campus-brag.mp4" poster="https://raw.githubusercontent.com/sanjayksanthosh/asquare-campus/master/docs/video/asquare-campus-brag.jpg" controls width="100%"></video>
 
-[Download the MP4](docs/video/eduflow-brag.mp4) · [Poster](docs/video/eduflow-brag.jpg)
+[Download the MP4](docs/video/asquare-campus-brag.mp4) · [Poster](docs/video/asquare-campus-brag.jpg)
 
 ## License
 

@@ -3,5 +3,5 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 
 void main() {
-  runApp(const EduFlowApp());
+  runApp(const Asquare CampusApp());
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// EduFlow "Academy OS" design tokens.
+/// Asquare Campus "Academy OS" design tokens.
 ///
 /// Brand pink `#ED1965`, a white canvas, soft pink surfaces and a dark
 /// neutral ink. Type pairs Montserrat (display) with Nunito Sans (body).

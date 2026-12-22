@@ -1,7 +1,7 @@
 // Self-heal for browsers that installed the pre-fix React service worker.
 // That worker used the SPA fallback for /mobile/ and served the React shell.
 (function () {
-  var key = 'eduflow-mobile-sw-retry';
+  var key = 'asquare-campus-mobile-sw-retry';
   var retried = false;
   try {
     retried = sessionStorage.getItem(key) === '1';

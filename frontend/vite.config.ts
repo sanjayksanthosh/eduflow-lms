@@ -15,9 +15,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.png", "brand.png"],
       manifest: {
-        name: "EduFlow LMS",
-        short_name: "EduFlow",
-        description: "EduFlow LMS, the workspace for admins, mentors and students.",
+        name: "Asquare Campus",
+        short_name: "Asquare Campus",
+        description: "Asquare Campus, the workspace for admins, mentors and students.",
         theme_color: "#d8105a",
         background_color: "#f7f5f8",
         display: "standalone",

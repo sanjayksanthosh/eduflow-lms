@@ -1,4 +1,4 @@
-# EduFlow LMS — Handoff / Clone Guide
+# Asquare Campus — Handoff / Clone Guide
 
 This is the single source of truth for another PC or another OpenCode session.
 It records the live deployment, demo logins, build/deploy commands, role flows,
@@ -15,16 +15,16 @@ API quirks, and the final validated state.
 
 | Item | Value |
 | --- | --- |
-| GitHub repo | `https://github.com/sanjayksanthosh/eduflow-lms.git` |
+| GitHub repo | `https://github.com/sanjayksanthosh/asquare-campus.git` |
 | Branch | `main` |
-| Vercel project | `eduflow-v2` |
+| Vercel project | `asquare-campus-v2` |
 | Vercel scope/team | `sanjayksanthoshs-projects` |
-| Production alias | `https://eduflow-v2-six.vercel.app` |
-| Last verified deployment | `https://eduflow-ppjcrowhz-sanjayksanthoshs-projects.vercel.app` |
+| Production alias | `https://asquare-campus-v2-six.vercel.app` |
+| Last verified deployment | `https://asquare-campus-ppjcrowhz-sanjayksanthoshs-projects.vercel.app` |
 | Last verified deployment ID | `dpl_4YuyvbwAyKj71V796V3sQUZJa1Cj` |
 | Git integration on Vercel | **Not connected** — deploy from repo root with the Vercel CLI |
 | Deployment protection | Disabled |
-| Inspector | `https://vercel.com/sanjayksanthoshs-projects/eduflow-v2/4YuyvbwAyKj71V796V3sQUZJa1Cj` |
+| Inspector | `https://vercel.com/sanjayksanthoshs-projects/asquare-campus-v2/4YuyvbwAyKj71V796V3sQUZJa1Cj` |
 
 Single-origin routing:
 
@@ -50,9 +50,9 @@ Use these on either React (`/`) or Flutter web (`/mobile/`):
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@eduflow.app` | `Admin@123` |
-| Mentor | `mentor.john@eduflow.app` | `Mentor@123` |
-| Student | `student.alice@eduflow.app` | `Student@123` |
+| Admin | `admin@asquare-campus.app` | `Admin@123` |
+| Mentor | `mentor.john@asquare-campus.app` | `Mentor@123` |
+| Student | `student.alice@asquare-campus.app` | `Student@123` |
 
 API login details:
 
@@ -61,7 +61,7 @@ API login details:
 - Example:
 
 ```json
-{ "identifier": "student.alice@eduflow.app", "password": "Student@123" }
+{ "identifier": "student.alice@asquare-campus.app", "password": "Student@123" }
 ```
 
 Production demo data created during QA:
@@ -92,7 +92,7 @@ Open http://localhost:5173. The frontend is configured through
 `frontend/.env` with:
 
 ```env
-VITE_API_URL=https://eduflow-v2-six.vercel.app/api
+VITE_API_URL=https://asquare-campus-v2-six.vercel.app/api
 ```
 
 No local backend or MongoDB is needed for this mode. `VITE_API_URL` is a public
@@ -106,8 +106,8 @@ already running, install Docker Desktop; the setup script starts a local
 replica set automatically.
 
 ```bash
-git clone https://github.com/sanjayksanthosh/eduflow-lms.git
-cd eduflow-lms
+git clone https://github.com/sanjayksanthosh/asquare-campus.git
+cd asquare-campus
 npm run setup:dev
 ```
 
@@ -203,8 +203,8 @@ Quick path: `npm run setup` (or `npm run setup:dev`) as described in section 3.
 The manual equivalent is:
 
 ```bash
-git clone https://github.com/sanjayksanthosh/eduflow-lms.git
-cd eduflow-lms
+git clone https://github.com/sanjayksanthosh/asquare-campus.git
+cd asquare-campus
 npm install                          # also runs prisma generate
 cp .env.example backend/.env          # fill real local values
 npm run db:push                       # needs MongoDB replica set
@@ -242,7 +242,7 @@ at `mobile/build/web-prod`, built with:
 cd mobile
 flutter build web --release --no-wasm-dry-run \
   --base-href=/mobile/ \
-  --dart-define=EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api \
+  --dart-define=EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api \
   --output=build/web-prod
 cd ..
 ```
@@ -272,9 +272,9 @@ Important deployment detail:
 Verify after deploy:
 
 ```bash
-curl https://eduflow-v2-six.vercel.app/api/health
-curl -I https://eduflow-v2-six.vercel.app/
-curl -I https://eduflow-v2-six.vercel.app/mobile/
+curl https://asquare-campus-v2-six.vercel.app/api/health
+curl -I https://asquare-campus-v2-six.vercel.app/
+curl -I https://asquare-campus-v2-six.vercel.app/mobile/
 ```
 
 Expected: health `200` with `"database":"up"`, React `200 text/html`, Flutter
@@ -286,7 +286,7 @@ Expected: health `200` with `"database":"up"`, React `200 text/html`, Flutter
 
 - One Vercel project serves React, Flutter web, and Express on one origin.
 - Flutter web uses `<base href="/mobile/">`, so the API URL must be absolute:
-  `https://eduflow-v2-six.vercel.app/api`. A root-relative `/api` would
+  `https://asquare-campus-v2-six.vercel.app/api`. A root-relative `/api` would
   hit `/mobile/api`.
 - The shell uses role-based destinations from `GET /api/auth/me`.
 - Batch detail, admin batch detail, course detail, assignment detail, and
@@ -384,15 +384,15 @@ Key files:
   Program membership ($99/year).
 - Codemagic config: [`codemagic.yaml`](codemagic.yaml).
 - Guide: [`IOS_CODEMAGIC.md`](IOS_CODEMAGIC.md).
-- Bundle ID: `com.sanjayksanthosh.eduflow`.
-- Codemagic secret group: `eduflow_appstore`.
+- Bundle ID: `com.sanjayksanthosh.asquare-campus`.
+- Codemagic secret group: `asquare-campus_appstore`.
 - Required Codemagic secrets: `APP_STORE_CONNECT_PRIVATE_KEY`,
   `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_ISSUER_ID`,
   `CERTIFICATE_PRIVATE_KEY`.
 - `ios_distribution_private_key.pem` and `*.p8` are gitignored and must be
   provided securely on the build machine. Do not commit or share them.
 - `codemagic.yaml` builds with
-  `EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api`.
+  `EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api`.
 
 ---
 
@@ -403,7 +403,7 @@ Key files:
 - Production Flutter build — succeeded.
 - `npm run build:backend` — succeeded.
 - Vercel production deploy — succeeded; alias pointed to
-  `eduflow-ppjcrowhz-sanjayksanthoshs-projects.vercel.app`.
+  `asquare-campus-ppjcrowhz-sanjayksanthoshs-projects.vercel.app`.
 - `/`, `/mobile/`, `/api/health` — all `200`.
 - React assets including `/mobile-sw-guard.js`, favicons, brand images — `200`
   with correct MIME types.

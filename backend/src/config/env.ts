@@ -87,7 +87,7 @@ export const env = {
     port: intFromEnv(process.env.SMTP_PORT, 587),
     user: process.env.SMTP_USER ?? '',
     pass: process.env.SMTP_PASS ?? '',
-    from: process.env.MAIL_FROM ?? 'EduFlow LMS <no-reply@eduflow.app>',
+    from: process.env.MAIL_FROM ?? 'Asquare Campus <no-reply@asquare-campus.app>',
   },
   corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:19010')
     .split(',')

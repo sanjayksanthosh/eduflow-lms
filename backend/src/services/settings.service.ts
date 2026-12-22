@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 
 const DEFAULT_SETTINGS = {
-  instituteName: 'EduFlow Institute',
+  instituteName: 'Asquare Campus Institute',
   logo: null,
   address: '',
   theme: 'light',

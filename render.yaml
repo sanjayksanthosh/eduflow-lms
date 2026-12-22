@@ -1,4 +1,4 @@
-# Render Blueprint for EduFlow LMS
+# Render Blueprint for Asquare Campus
 #
 # Deploys the Node.js backend which also serves the built React frontend
 # (see backend/src/app.ts production static/SPA serving) and points at an
@@ -21,7 +21,7 @@
 
 services:
   - type: web
-    name: eduflow
+    name: asquare-campus
     runtime: node
     plan: free
     region: oregon

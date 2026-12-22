@@ -1,11 +1,11 @@
-# EduFlow Frontend
+# Asquare Campus Frontend
 
-React 19 + Vite + TypeScript dashboard for EduFlow LMS.
+React 19 + Vite + TypeScript dashboard for Asquare Campus.
 
 ## Run standalone (uses the live Vercel backend)
 
 This frontend is preconfigured to call the deployed backend at
-`https://eduflow-v2-six.vercel.app/api`, so you can clone just the
+`https://asquare-campus-v2-six.vercel.app/api`, so you can clone just the
 `frontend/` folder onto another PC and run it without a local backend.
 
 ```bash
@@ -20,9 +20,9 @@ Demo logins:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@eduflow.app` | `Admin@123` |
-| Mentor | `mentor.john@eduflow.app` | `Mentor@123` |
-| Student | `student.alice@eduflow.app` | `Student@123` |
+| Admin | `admin@asquare-campus.app` | `Admin@123` |
+| Mentor | `mentor.john@asquare-campus.app` | `Mentor@123` |
+| Student | `student.alice@asquare-campus.app` | `Student@123` |
 
 ## Use a local backend instead
 

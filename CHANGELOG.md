@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to EduFlow LMS.
+All notable changes to Asquare Campus.
 
 ## [Unreleased]
 

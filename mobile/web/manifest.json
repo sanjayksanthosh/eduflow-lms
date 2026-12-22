@@ -1,11 +1,11 @@
 {
-    "name": "EduFlow LMS",
-    "short_name": "EduFlow",
+    "name": "Asquare Campus",
+    "short_name": "Asquare Campus",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F7F5F8",
     "theme_color": "#D8105A",
-    "description": "EduFlow LMS - one workspace for admins, mentors and students.",
+    "description": "Asquare Campus - one workspace for admins, mentors and students.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -129,7 +129,7 @@ export const createApp = (): Express => {
       '/api/docs',
       swaggerUi.serve,
       swaggerUi.setup(swaggerSpec, {
-        customSiteTitle: 'EduFlow LMS API Docs',
+        customSiteTitle: 'Asquare Campus API Docs',
       })
     );
   }

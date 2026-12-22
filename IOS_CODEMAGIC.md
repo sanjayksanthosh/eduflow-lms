@@ -13,11 +13,11 @@ You need:
 - A Codemagic account connected to GitHub.
 - Access to this GitHub repo:
 
-  `https://github.com/sanjayksanthosh/eduflow-lms.git`
+  `https://github.com/sanjayksanthosh/asquare-campus.git`
 
 - An App Store Connect app record with this exact bundle ID:
 
-  `com.sanjayksanthosh.eduflow`
+  `com.sanjayksanthosh.asquare-campus`
 
 If you want a different bundle ID, change it in both places before creating the
 App Store Connect app record:
@@ -33,9 +33,9 @@ choose carefully.
 1. Open <https://appstoreconnect.apple.com/apps>.
 2. Click **My Apps** → **+** → **New App**.
 3. Platform: **iOS**.
-4. Name: **EduFlow LMS**.
+4. Name: **Asquare Campus**.
 5. Primary language: your preferred language.
-6. Bundle ID: `com.sanjayksanthosh.eduflow`.
+6. Bundle ID: `com.sanjayksanthosh.asquare-campus`.
 7. Create the app.
 
 ## 2. Create an App Store Connect API key
@@ -71,7 +71,7 @@ Treat this like a password. Do not commit it or share it.
 
 In Codemagic, open the app → **Environment variables** → create a group named:
 
-`eduflow_appstore`
+`asquare-campus_appstore`
 
 Add these four secret variables to that group:
 
@@ -100,22 +100,22 @@ handoff. The signing secrets are not in Git; see [`HANDOFF.md`](HANDOFF.md).
 
 1. Open <https://codemagic.io/apps>.
 2. Click **Add application**.
-3. Connect `https://github.com/sanjayksanthosh/eduflow-lms.git`.
+3. Connect `https://github.com/sanjayksanthosh/asquare-campus.git`.
 4. Finish adding the app.
 5. In app settings, click **Check for configuration** to scan `codemagic.yaml`.
-6. Confirm the workflow `EduFlow iOS - TestFlight` appears.
+6. Confirm the workflow `Asquare Campus iOS - TestFlight` appears.
 
 ## 7. Start the build
 
 1. Click **Start new build**.
 2. Select branch `main`.
-3. Select workflow `EduFlow iOS - TestFlight`.
+3. Select workflow `Asquare Campus iOS - TestFlight`.
 4. Start the build.
 
 The app is built with:
 
 ```text
-EDUFLOW_API_URL=https://eduflow-v2-six.vercel.app/api
+EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api
 ```
 
 Update `API_URL` in `codemagic.yaml` if the production Vercel alias ever
@@ -129,7 +129,7 @@ After a successful build:
 2. Find the uploaded build.
 3. Add your own Apple ID under **Internal Testing**.
 4. On your iPhone, open **TestFlight**.
-5. Accept the invite and install **EduFlow LMS**.
+5. Accept the invite and install **Asquare Campus**.
 
 `submit_to_testflight` is set to `false`, so there is no Apple beta review wait
 for internal testing. If you later want to distribute to external testers, set

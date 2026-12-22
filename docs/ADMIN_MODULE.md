@@ -1,7 +1,7 @@
 # Admin Module — Features, Functions & Behaviour
 
 This document describes everything available to the `ADMIN` role across the three
-surfaces of EduFlow LMS:
+surfaces of Asquare Campus:
 
 | Surface | Location | Admin entry point |
 | --- | --- | --- |
@@ -9,8 +9,8 @@ surfaces of EduFlow LMS:
 | React web | `frontend/src/pages/admin/` | `http://localhost:5173/admin` |
 | Flutter web/app | `mobile/lib/screens/admin/` | `/mobile/` → *Overview* tab |
 
-Live deployment: `https://eduflow-v2-six.vercel.app` (React at `/`, Flutter at `/mobile/`).
-Seeded admin account: `admin@eduflow.app` / `Admin@123`.
+Live deployment: `https://asquare-campus-v2-six.vercel.app` (React at `/`, Flutter at `/mobile/`).
+Seeded admin account: `admin@asquare-campus.app` / `Admin@123`.
 
 ---
 
@@ -264,7 +264,7 @@ otherwise all active users (ALL), students of the batch (BATCH) or the single st
 
 Every report supports `?format=json|csv|xlsx|pdf` (`admin.controller.ts:331-408`).
 JSON returns `{ success, data: { title, generatedAt, filters/filter, count/total, rows } }`;
-other formats stream a file named `eduflow-<name>-YYYY-MM-DD.<ext>`.
+other formats stream a file named `asquare-campus-<name>-YYYY-MM-DD.<ext>`.
 
 Report contents (`report.service.ts`):
 
@@ -287,7 +287,7 @@ Report contents (`report.service.ts`):
 | PUT | `/admin/settings` | `updateSettings` |
 
 Stored as one JSON document with id `default` (`backend/prisma/schema.prisma:349`).
-Defaults (`settings.service.ts:4-12`): `instituteName: "EduFlow Institute"`, `logo: null`,
+Defaults (`settings.service.ts:4-12`): `instituteName: "Asquare Campus Institute"`, `logo: null`,
 `address: ""`, `theme: "light"`, `academicYear: <current year>`, `semester: "Semester 1"`,
 `holidays: []`. First read creates the row; PUT replaces the whole document
 (React sends all fields except `logo`).

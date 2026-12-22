@@ -1,5 +1,5 @@
-name: eduflow_mobile
-description: "EduFlow LMS - one Flutter app for admins, mentors and students."
+name: asquare_campus_mobile
+description: "Asquare Campus - one Flutter app for admins, mentors and students."
 publish_to: 'none'
 version: 1.0.0+1
 

@@ -1,4 +1,4 @@
-# eduflow_mobile
+# asquare_campus_mobile
 
 A new Flutter project.
 

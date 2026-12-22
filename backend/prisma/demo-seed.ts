@@ -11,19 +11,19 @@ async function main() {
   const hash = (p: string) => bcrypt.hash(p, SALT);
 
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@eduflow.app' },
+    where: { email: 'admin@asquare-campus.app' },
     update: {},
-    create: { email: 'admin@eduflow.app', passwordHash: await hash('Admin@123'), firstName: 'System', lastName: 'Administrator', role: 'ADMIN', status: 'ACTIVE' },
+    create: { email: 'admin@asquare-campus.app', passwordHash: await hash('Admin@123'), firstName: 'System', lastName: 'Administrator', role: 'ADMIN', status: 'ACTIVE' },
   });
   const mentorUser = await prisma.user.upsert({
-    where: { email: 'mentor.john@eduflow.app' },
+    where: { email: 'mentor.john@asquare-campus.app' },
     update: {},
-    create: { email: 'mentor.john@eduflow.app', passwordHash: await hash('Mentor@123'), firstName: 'John', lastName: 'Mentor', role: 'MENTOR', status: 'ACTIVE' },
+    create: { email: 'mentor.john@asquare-campus.app', passwordHash: await hash('Mentor@123'), firstName: 'John', lastName: 'Mentor', role: 'MENTOR', status: 'ACTIVE' },
   });
   const studentUser = await prisma.user.upsert({
-    where: { email: 'student.alice@eduflow.app' },
+    where: { email: 'student.alice@asquare-campus.app' },
     update: {},
-    create: { email: 'student.alice@eduflow.app', passwordHash: await hash('Student@123'), firstName: 'Alice', lastName: 'Student', role: 'STUDENT', status: 'ACTIVE' },
+    create: { email: 'student.alice@asquare-campus.app', passwordHash: await hash('Student@123'), firstName: 'Alice', lastName: 'Student', role: 'STUDENT', status: 'ACTIVE' },
   });
 
   const mentor = await prisma.mentor.upsert({
@@ -144,7 +144,7 @@ async function main() {
   }
 
   const notes = [
-    { title: 'Welcome to EduFlow', body: 'Your academy dashboard is ready.' },
+    { title: 'Welcome to Asquare Campus', body: 'Your academy dashboard is ready.' },
     { title: 'New assignment posted', body: 'Build a Responsive Landing Page is now available.' },
   ];
   for (const n of notes) {

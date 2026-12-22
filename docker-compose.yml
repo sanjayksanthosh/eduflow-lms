@@ -1,4 +1,4 @@
-# Local MongoDB replica set for EduFlow LMS.
+# Local MongoDB replica set for Asquare Campus.
 #
 # The backend uses Prisma transactions, which require a replica set (a
 # standalone mongod is not enough). `npm run docker:up` starts MongoDB on

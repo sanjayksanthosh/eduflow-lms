@@ -106,7 +106,7 @@ export const createMentor = async (input: CreateMentorInput) => {
 
   await sendEmail({
     to: user.email,
-    subject: 'Welcome to EduFlow!',
+    subject: 'Welcome to Asquare Campus!',
     html: emailTemplates.welcome(
       `${user.firstName} ${user.lastName}`.trim(),
       user.email,

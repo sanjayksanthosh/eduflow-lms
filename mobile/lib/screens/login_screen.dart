@@ -10,9 +10,9 @@ import '../core/widgets.dart';
 import '../viewmodels/auth_view_model.dart';
 
 const demos = [
-  ('Admin', 'admin@eduflow.app', 'Admin@123'),
-  ('Mentor', 'mentor.john@eduflow.app', 'Mentor@123'),
-  ('Student', 'student.alice@eduflow.app', 'Student@123'),
+  ('Admin', 'admin@asquare-campus.app', 'Admin@123'),
+  ('Mentor', 'mentor.john@asquare-campus.app', 'Mentor@123'),
+  ('Student', 'student.alice@asquare-campus.app', 'Student@123'),
 ];
 
 // Demo shortcuts and server settings are development conveniences only.
@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const EduFlowMark(size: 56),
+        const Asquare CampusMark(size: 56),
         const SizedBox(height: 36),
         Text(
           'Welcome\nback.',

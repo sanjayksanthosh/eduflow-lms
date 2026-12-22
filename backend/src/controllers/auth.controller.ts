@@ -12,8 +12,8 @@ import { createNotification } from '../services/notification.service';
 import { ACTIVITY_TYPE, BLOCKING_USER_STATUSES, USER_STATUS } from '../constants/enums';
 import type { LoginInput } from '../validators/auth.schema';
 
-const ACCESS_TOKEN_COOKIE = 'eduflow_access';
-const REFRESH_TOKEN_COOKIE = 'eduflow_refresh';
+const ACCESS_TOKEN_COOKIE = 'asquare-campus_access';
+const REFRESH_TOKEN_COOKIE = 'asquare-campus_refresh';
 
 const getClientIp = (req: Request): string => {
   const forwarded = req.headers['x-forwarded-for'];
@@ -256,7 +256,7 @@ export const forgotPassword = asyncHandler(async (req: Request, res: Response) =
 
   await sendEmail({
     to: user.email,
-    subject: 'Reset your EduFlow password',
+    subject: 'Reset your Asquare Campus password',
     html: emailTemplates.resetPassword(user.firstName, resetLink),
   });
 

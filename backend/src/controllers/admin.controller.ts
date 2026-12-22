@@ -428,7 +428,7 @@ export const deleteAnnouncement = asyncHandler(async (req: Request, res: Respons
 });
 
 // ---------------- Reports ----------------
-const reportFilename = (name: string) => `eduflow-${name}-${new Date().toISOString().slice(0, 10)}`;
+const reportFilename = (name: string) => `asquare-campus-${name}-${new Date().toISOString().slice(0, 10)}`;
 
 export const attendanceReport = asyncHandler(async (req: Request, res: Response) => {
   const report = await reportService.attendanceReport(
@@ -443,7 +443,7 @@ export const attendanceReport = asyncHandler(async (req: Request, res: Response)
       reportFilename('attendance'),
       'Attendance Report',
       report.rows,
-      'EduFlow LMS'
+      'Asquare Campus'
     );
   }
   res.json({ success: true, data: report });
@@ -462,7 +462,7 @@ export const performanceReport = asyncHandler(async (req: Request, res: Response
       reportFilename('performance'),
       'Student Performance Report',
       report.rows,
-      'EduFlow LMS'
+      'Asquare Campus'
     );
   }
   res.json({ success: true, data: report });
@@ -479,7 +479,7 @@ export const assignmentReport = asyncHandler(async (req: Request, res: Response)
       reportFilename('assignments'),
       'Assignment Report',
       report.rows,
-      'EduFlow LMS'
+      'Asquare Campus'
     );
   }
   res.json({ success: true, data: report });
@@ -491,7 +491,7 @@ export const batchReport = asyncHandler(async (_req: Request, res: Response) => 
   if (format === 'csv') return exportCsv(res, reportFilename('batches'), report.rows);
   if (format === 'xlsx') return exportExcel(res, reportFilename('batches'), report.rows);
   if (format === 'pdf') {
-    return exportPdf(res, reportFilename('batches'), 'Batch Report', report.rows, 'EduFlow LMS');
+    return exportPdf(res, reportFilename('batches'), 'Batch Report', report.rows, 'Asquare Campus');
   }
   res.json({ success: true, data: report });
 });
@@ -502,7 +502,7 @@ export const mentorReport = asyncHandler(async (_req: Request, res: Response) =>
   if (format === 'csv') return exportCsv(res, reportFilename('mentors'), report.rows);
   if (format === 'xlsx') return exportExcel(res, reportFilename('mentors'), report.rows);
   if (format === 'pdf') {
-    return exportPdf(res, reportFilename('mentors'), 'Mentor Report', report.rows, 'EduFlow LMS');
+    return exportPdf(res, reportFilename('mentors'), 'Mentor Report', report.rows, 'Asquare Campus');
   }
   res.json({ success: true, data: report });
 });

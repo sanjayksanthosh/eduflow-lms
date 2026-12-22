@@ -1,11 +1,11 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "EduFlow LMS — Complete Backend API",
+    "title": "Asquare Campus — Complete Backend API",
     "version": "1.0.0",
-    "description": "Every REST endpoint exposed by the EduFlow LMS backend (health, auth, admin, mentor, student, profile and search). All protected endpoints require a Bearer JWT from POST /api/auth/login; role requirements are noted per operation.",
+    "description": "Every REST endpoint exposed by the Asquare Campus backend (health, auth, admin, mentor, student, profile and search). All protected endpoints require a Bearer JWT from POST /api/auth/login; role requirements are noted per operation.",
     "contact": {
-      "name": "EduFlow LMS"
+      "name": "Asquare Campus"
     }
   },
   "servers": [
@@ -14,7 +14,7 @@
       "description": "Local development"
     },
     {
-      "url": "https://eduflow-v2-six.vercel.app/api",
+      "url": "https://asquare-campus-v2-six.vercel.app/api",
       "description": "Production (Vercel)"
     }
   ],

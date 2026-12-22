@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:eduflow_mobile/core/api_client.dart';
-import 'package:eduflow_mobile/core/theme.dart';
-import 'package:eduflow_mobile/repos/mentor_repository.dart';
-import 'package:eduflow_mobile/screens/mentor/mentor_attendance_screen.dart';
+import 'package:asquare_campus_mobile/core/api_client.dart';
+import 'package:asquare_campus_mobile/core/theme.dart';
+import 'package:asquare_campus_mobile/repos/mentor_repository.dart';
+import 'package:asquare_campus_mobile/screens/mentor/mentor_attendance_screen.dart';
 
 MockClient _mockApi(List<http.Request> requests) {
   return MockClient((request) async {
@@ -51,7 +51,7 @@ MockClient _mockApi(List<http.Request> requests) {
                 'id': 's1',
                 'name': 'Alice Student',
                 'admissionNumber': 'EDF-2026-0001',
-                'email': 'student.alice@eduflow.app',
+                'email': 'student.alice@asquare-campus.app',
                 'attendance': {'status': 'PRESENT'},
               },
             ],

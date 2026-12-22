@@ -39,7 +39,7 @@ export const uploadFile = async (
     const result = await cloudinary.uploader.upload(
       `data:${options.resourceType ?? 'auto'};base64,${buffer.toString('base64')}`,
       {
-        folder: `eduflow/${options.folder}`,
+        folder: `asquare-campus/${options.folder}`,
         resource_type: options.resourceType ?? 'auto',
         public_id: options.publicId,
         transformation: options.transformation as never,

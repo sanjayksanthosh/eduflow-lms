@@ -1560,7 +1560,7 @@ class AppSettingsData {
   final String semester;
   final List<String> holidays;
   factory AppSettingsData.fromJson(Map<String, dynamic> j) => AppSettingsData(
-    instituteName: asString(j['instituteName'], 'EduFlow'),
+    instituteName: asString(j['instituteName'], 'Asquare Campus'),
     address: asString(j['address']),
     theme: asString(j['theme'], 'light'),
     academicYear: asString(j['academicYear']),

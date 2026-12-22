@@ -37,7 +37,7 @@ const renderLayout = (title: string, bodyHtml: string): string => `
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
             <tr>
               <td style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:24px 32px;">
-                <span style="color:#ffffff;font-size:20px;font-weight:700;">EduFlow LMS</span>
+                <span style="color:#ffffff;font-size:20px;font-weight:700;">Asquare Campus</span>
               </td>
             </tr>
             <tr>
@@ -47,7 +47,7 @@ const renderLayout = (title: string, bodyHtml: string): string => `
             </tr>
             <tr>
               <td style="padding:20px 32px;background:#f8fafc;color:#64748b;font-size:12px;text-align:center;">
-                &copy; ${new Date().getFullYear()} EduFlow LMS &middot; This is an automated message, please do not reply.
+                &copy; ${new Date().getFullYear()} Asquare Campus &middot; This is an automated message, please do not reply.
               </td>
             </tr>
           </table>
@@ -82,7 +82,7 @@ export const sendEmail = async (options: SendMailOptions): Promise<boolean> => {
 
 export const emailTemplates = {
   welcome: (name: string, email: string, password: string, role: string): string => `
-    <h2 style="margin:0 0 16px;color:#0f172a;">Welcome to EduFlow!</h2>
+    <h2 style="margin:0 0 16px;color:#0f172a;">Welcome to Asquare Campus!</h2>
     <p>Hi ${name},</p>
     <p>Your ${role.toLowerCase()} account has been created successfully.</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0;background:#f1f5f9;border-radius:8px;padding:16px;width:100%;">

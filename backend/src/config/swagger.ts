@@ -13,11 +13,11 @@ const options: swaggerJsdoc.Options = {
   definition: {
     openapi: '3.0.3',
     info: {
-      title: 'EduFlow LMS API',
+      title: 'Asquare Campus API',
       version: '1.0.0',
       description:
-        'REST API for EduFlow LMS. Most endpoints require a Bearer JWT access token. Role-specific routes require ADMIN, MENTOR, or STUDENT roles.',
-      contact: { name: 'EduFlow LMS' },
+        'REST API for Asquare Campus. Most endpoints require a Bearer JWT access token. Role-specific routes require ADMIN, MENTOR, or STUDENT roles.',
+      contact: { name: 'Asquare Campus' },
     },
     servers: [
       { url: env.apiUrl, description: 'Configured API server' },
@@ -55,7 +55,7 @@ const options: swaggerJsdoc.Options = {
           type: 'object',
           required: ['identifier', 'password'],
           properties: {
-            identifier: { type: 'string', example: 'student.alice@eduflow.app' },
+            identifier: { type: 'string', example: 'student.alice@asquare-campus.app' },
             password: { type: 'string', format: 'password', example: 'Student@123' },
             rememberMe: { type: 'boolean', default: false },
           },

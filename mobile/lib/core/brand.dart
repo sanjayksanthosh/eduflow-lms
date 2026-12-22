@@ -21,9 +21,9 @@ class BrandMark extends StatelessWidget {
   }
 }
 
-/// App logo mark (replaces old EduFlow monogram).
-class EduFlowMark extends StatelessWidget {
-  const EduFlowMark({super.key, this.size = 38});
+/// App logo mark (replaces old Asquare Campus monogram).
+class Asquare CampusMark extends StatelessWidget {
+  const Asquare CampusMark({super.key, this.size = 38});
 
   final double size;
 
@@ -40,8 +40,8 @@ class EduFlowMark extends StatelessWidget {
 }
 
 /// Logo lockup (text removed; logo only).
-class EduFlowLockup extends StatelessWidget {
-  const EduFlowLockup({
+class Asquare CampusLockup extends StatelessWidget {
+  const Asquare CampusLockup({
     super.key,
     this.markSize = 38,
     this.subtitle,
@@ -57,6 +57,6 @@ class EduFlowLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!showMark) return const SizedBox.shrink();
-    return EduFlowMark(size: markSize);
+    return Asquare CampusMark(size: markSize);
   }
 }

@@ -20,7 +20,7 @@ jobs:
       CI: "true"
       NODE_ENV: test
       # Prisma only needs the variable to exist for generate/build in CI.
-      DATABASE_URL: mongodb://127.0.0.1:27017/eduflow?replicaSet=rs0&directConnection=true
+      DATABASE_URL: mongodb://127.0.0.1:27017/asquare-campus?replicaSet=rs0&directConnection=true
       JWT_ACCESS_SECRET: ci-access-secret-0123456789abcdef0123456789abcdef
       JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdef0123456789abcdef
       CORS_ORIGINS: http://localhost:5173

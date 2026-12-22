@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One-command bootstrap for a fresh EduFlow LMS machine.
+ * One-command bootstrap for a fresh Asquare Campus machine.
  *
  *   npm run setup       # install, configure, sync the database, seed demo data
  *   npm run setup:dev   # the same, then start backend + web frontend
@@ -149,7 +149,7 @@ function useDockerDatabase() {
   const updated = writeEnvValue(
     readEnv(),
     'DATABASE_URL',
-    'mongodb://127.0.0.1:27017/eduflow?replicaSet=rs0'
+    'mongodb://127.0.0.1:27017/asquare-campus?replicaSet=rs0'
   );
   writeFileSync(envFile, updated);
   console.log('   backend/.env now points at the local MongoDB replica set');
@@ -215,9 +215,9 @@ function main() {
   API docs     http://localhost:5000/api/docs
 
   Demo logins
-    Admin      admin@eduflow.app / Admin@123
-    Mentor     mentor.john@eduflow.app / Mentor@123
-    Student    student.alice@eduflow.app / Student@123
+    Admin      admin@asquare-campus.app / Admin@123
+    Mentor     mentor.john@asquare-campus.app / Mentor@123
+    Student    student.alice@asquare-campus.app / Student@123
 `);
 
   if (startDev) {

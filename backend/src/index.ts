@@ -6,7 +6,7 @@ import { logger } from './utils/logger';
 const app = createApp();
 
 const server = app.listen(env.port, () => {
-  logger.info(`EduFlow LMS API listening on http://localhost:${env.port}`);
+  logger.info(`Asquare Campus API listening on http://localhost:${env.port}`);
   logger.info(`Environment: ${env.nodeEnv}`);
   if (env.docsEnabled) {
     logger.info(`Swagger docs available at http://localhost:${env.port}/api/docs`);

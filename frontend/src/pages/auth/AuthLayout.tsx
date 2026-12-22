@@ -22,7 +22,7 @@ export function AuthLayout({ children, variant = "centered" }: AuthLayoutProps) 
                 </header>
                 {children}
                 <p className="auth-login-contact">
-                  New to EduFlow? <span>Contact your administrator.</span>
+                  New to Asquare Campus? <span>Contact your administrator.</span>
                 </p>
               </div>
             </main>
@@ -57,7 +57,7 @@ export function AuthLayout({ children, variant = "centered" }: AuthLayoutProps) 
         {children}
       </div>
       <p className="pb-safe text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} EduFlow LMS
+        &copy; {new Date().getFullYear()} Asquare Campus
       </p>
     </div>
   )

@@ -28,7 +28,7 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const EduFlowMark(size: 120),
+              const Asquare CampusMark(size: 120),
               const SizedBox(height: 32),
               SizedBox(
                 width: 150,
