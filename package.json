@@ -35,7 +35,7 @@
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.62.4"
+    "@rollup/rollup-linux-x64-gnu": "5.0.4"
   },
   "overrides": {
     "@types/express": "^4.17.21",
