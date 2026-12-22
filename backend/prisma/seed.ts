@@ -96,17 +96,25 @@ async function main() {
     where: { userId: studentUser.id },
   });
 
-  const course = await prisma.course.upsert({
-    where: { slug: 'asquare-campus-foundations' },
-    update: { title: 'Learning Foundations', color: '#2F5F9E' },
-    create: {
-      title: 'Learning Foundations',
-      slug: 'asquare-campus-foundations',
-      code: 'EDF-101',
-      description: 'The shared orientation course for the demo cohort.',
-      color: '#2F5F9E',
-    },
+  let course = await prisma.course.findFirst({
+    where: { OR: [{ slug: 'asquare-campus-foundations' }, { code: 'EDF-101' }] },
   });
+  if (course) {
+    course = await prisma.course.update({
+      where: { id: course.id },
+      data: { title: 'Learning Foundations', color: '#2F5F9E', slug: 'asquare-campus-foundations' },
+    });
+  } else {
+    course = await prisma.course.create({
+      data: {
+        title: 'Learning Foundations',
+        slug: 'asquare-campus-foundations',
+        code: 'EDF-101',
+        description: 'The shared orientation course for the demo cohort.',
+        color: '#2F5F9E',
+      },
+    });
+  }
 
   let courseModule = await prisma.module.findFirst({
     where: { courseId: course.id, title: 'Orientation' },
@@ -340,5 +348,6 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
 
 
