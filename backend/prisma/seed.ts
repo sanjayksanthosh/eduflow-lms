@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { CAREER_MILESTONES } from '../src/constants/enums';
@@ -67,11 +67,15 @@ async function main() {
         create: { userId: user.id, department: 'Computer Science' },
       });
     } else {
-      await prisma.student.upsert({
-        where: { userId: user.id },
-        update: {},
-        create: { userId: user.id, admissionNumber: 'EDF-DEMO-0001' },
-      });
+      const existingByUser = await prisma.student.findUnique({ where: { userId: user.id } });
+      if (!existingByUser) {
+        const taken = await prisma.student.findUnique({ where: { admissionNumber: 'EDF-DEMO-0001' } });
+        if (!taken) {
+          await prisma.student.create({ data: { userId: user.id, admissionNumber: 'EDF-DEMO-0001' } });
+        } else {
+          await prisma.student.create({ data: { userId: user.id, admissionNumber: 'ASC-DEMO-0001' } });
+        }
+      }
     }
     console.log('Demo user:', demo.email);
   }
@@ -336,3 +340,5 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+
