@@ -1,4 +1,4 @@
-﻿# Asquare Campus
+# Asquare Campus
 
 
 
@@ -73,7 +73,7 @@ npm run dev
 
 Open http://localhost:5173. The frontend reads `VITE_API_URL` from
 `frontend/.env` (defaults to
-`https://asquare-campus-v2-six.vercel.app/api`). To point at a local backend,
+`https://eduflow-v2-six.vercel.app/api`). To point at a local backend,
 change it to `http://localhost:5000/api` and restart Vite.
 
 ## Local development (full stack)
@@ -185,7 +185,7 @@ separate repo: `asquare-campus-mobile`.
 
 - Local backend API base: `http://localhost:5000/api` (default on web/desktop).
 - Android emulator uses `http://10.0.2.2:5000/api` automatically.
-- Override for a device/LAN build: `--dart-define=EDUFLOW_API_URL=http://YOUR_LAN_IP:5000/api`.
+- Override for a device/LAN build: `--dart-define=ASQUARE_CAMPUS_API_URL=http://YOUR_LAN_IP:5000/api`.
 
 ## Production deployment (Vercel + MongoDB Atlas)
 

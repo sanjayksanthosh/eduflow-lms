@@ -56,12 +56,12 @@ Or use VS Code **Tasks**: “Backend: dev (port 5001)”, “Frontend (React): d
 cd mobile
 flutter pub get
 # Web (talks to local API)
-flutter run -d chrome --web-port=8081 --dart-define=EDUFLOW_API_URL=http://localhost:5001/api
+flutter run -d chrome --web-port=8081 --dart-define=ASQUARE_CAMPUS_API_URL=http://localhost:5001/api
 # Android APK (talks to hosted API by default in release unless overridden)
 flutter build apk --release
 ```
 
-For release builds that should hit your **hosted** API, the default in `mobile/lib/core/api_client.dart` is production; override with `--dart-define=EDUFLOW_API_URL=...` when needed.
+For release builds that should hit your **hosted** API, the default in `mobile/lib/core/api_client.dart` is production; override with `--dart-define=ASQUARE_CAMPUS_API_URL=...` when needed.
 
 ## Vercel (deploy)
 
@@ -85,4 +85,4 @@ For release builds that should hit your **hosted** API, the default in `mobile/l
 ## Notes
 
 - Do **not** commit real secrets. Use `.env*` locally and Vercel env for production.
-- If ports differ, align backend `PORT` and `VITE_API_URL_PROXY_TARGET` / Flutter `EDUFLOW_API_URL`.
+- If ports differ, align backend `PORT` and `VITE_API_URL_PROXY_TARGET` / Flutter `ASQUARE_CAMPUS_API_URL`.

@@ -9,7 +9,7 @@ surfaces of Asquare Campus:
 | React web | `frontend/src/pages/admin/` | `http://localhost:5173/admin` |
 | Flutter web/app | `mobile/lib/screens/admin/` | `/mobile/` → *Overview* tab |
 
-Live deployment: `https://asquare-campus-v2-six.vercel.app` (React at `/`, Flutter at `/mobile/`).
+Live deployment: `https://eduflow-v2-six.vercel.app` (React at `/`, Flutter at `/mobile/`).
 Seeded admin account: `admin@asquare-campus.app` / `Admin@123`.
 
 ---
@@ -345,7 +345,7 @@ Shared UI primitives: `DataTable`, `Pagination`, `SearchInput`, `ConfirmDialog`,
   (`screens/shell.dart:96-166`). "Mentors" opens the batches screen on its mentor tab.
 - Server URL can be changed in Profile → Server URL; Flutter web defaults to
   `http://localhost:5000/api` on web / `10.0.2.2:5000` on Android emulator, or a
-  compile-time `--dart-define=EDUFLOW_API_URL=...` value.
+  compile-time `--dart-define=ASQUARE_CAMPUS_API_URL=...` value.
 
 Note: the Flutter admin does **not** expose reports/export, activity logs, settings,
 course/module authoring, announcements management or attendance marking — those are

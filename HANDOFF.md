@@ -19,7 +19,7 @@ API quirks, and the final validated state.
 | Branch | `main` |
 | Vercel project | `asquare-campus-v2` |
 | Vercel scope/team | `sanjayksanthoshs-projects` |
-| Production alias | `https://asquare-campus-v2-six.vercel.app` |
+| Production alias | `https://eduflow-v2-six.vercel.app` |
 | Last verified deployment | `https://asquare-campus-ppjcrowhz-sanjayksanthoshs-projects.vercel.app` |
 | Last verified deployment ID | `dpl_4YuyvbwAyKj71V796V3sQUZJa1Cj` |
 | Git integration on Vercel | **Not connected** — deploy from repo root with the Vercel CLI |
@@ -92,7 +92,7 @@ Open http://localhost:5173. The frontend is configured through
 `frontend/.env` with:
 
 ```env
-VITE_API_URL=https://asquare-campus-v2-six.vercel.app/api
+VITE_API_URL=https://eduflow-v2-six.vercel.app/api
 ```
 
 No local backend or MongoDB is needed for this mode. `VITE_API_URL` is a public
@@ -130,7 +130,7 @@ For local full-stack dev, set `frontend/.env` to
 `VITE_API_URL=http://localhost:5000/api` before starting Vite.
 
 Flutter mobile is separate: see `README.md` → "Flutter app" and pass the API URL
-with `--dart-define=EDUFLOW_API_URL=http://localhost:5000/api`.
+with `--dart-define=ASQUARE_CAMPUS_API_URL=http://localhost:5000/api`.
 
 ---
 
@@ -222,11 +222,11 @@ flutter pub get
 flutter analyze
 flutter test
 flutter run -d chrome --web-port=19010 \
-  --dart-define=EDUFLOW_API_URL=http://localhost:5000/api
+  --dart-define=ASQUARE_CAMPUS_API_URL=http://localhost:5000/api
 ```
 
 For Android emulator/iOS simulator, use
-`--dart-define=EDUFLOW_API_URL=http://10.0.2.2:5000/api`. For a physical device,
+`--dart-define=ASQUARE_CAMPUS_API_URL=http://10.0.2.2:5000/api`. For a physical device,
 use the LAN IP, e.g. `http://192.168.1.4:5000/api`.
 
 Release builds hide the dev-only demo account chips and server URL editor.
@@ -242,7 +242,7 @@ at `mobile/build/web-prod`, built with:
 cd mobile
 flutter build web --release --no-wasm-dry-run \
   --base-href=/mobile/ \
-  --dart-define=EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api \
+  --dart-define=ASQUARE_CAMPUS_API_URL=https://eduflow-v2-six.vercel.app/api \
   --output=build/web-prod
 cd ..
 ```
@@ -272,9 +272,9 @@ Important deployment detail:
 Verify after deploy:
 
 ```bash
-curl https://asquare-campus-v2-six.vercel.app/api/health
-curl -I https://asquare-campus-v2-six.vercel.app/
-curl -I https://asquare-campus-v2-six.vercel.app/mobile/
+curl https://eduflow-v2-six.vercel.app/api/health
+curl -I https://eduflow-v2-six.vercel.app/
+curl -I https://eduflow-v2-six.vercel.app/mobile/
 ```
 
 Expected: health `200` with `"database":"up"`, React `200 text/html`, Flutter
@@ -286,7 +286,7 @@ Expected: health `200` with `"database":"up"`, React `200 text/html`, Flutter
 
 - One Vercel project serves React, Flutter web, and Express on one origin.
 - Flutter web uses `<base href="/mobile/">`, so the API URL must be absolute:
-  `https://asquare-campus-v2-six.vercel.app/api`. A root-relative `/api` would
+  `https://eduflow-v2-six.vercel.app/api`. A root-relative `/api` would
   hit `/mobile/api`.
 - The shell uses role-based destinations from `GET /api/auth/me`.
 - Batch detail, admin batch detail, course detail, assignment detail, and
@@ -392,7 +392,7 @@ Key files:
 - `ios_distribution_private_key.pem` and `*.p8` are gitignored and must be
   provided securely on the build machine. Do not commit or share them.
 - `codemagic.yaml` builds with
-  `EDUFLOW_API_URL=https://asquare-campus-v2-six.vercel.app/api`.
+  `ASQUARE_CAMPUS_API_URL=https://eduflow-v2-six.vercel.app/api`.
 
 ---
 

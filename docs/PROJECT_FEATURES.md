@@ -28,7 +28,7 @@ three frontends:
 | Mentor | `mentor.john@asquare-campus.app` | `Mentor@123` |
 | Student | `student.alice@asquare-campus.app` | `Student@123` |
 
-Live deployment: `https://asquare-campus-v2-six.vercel.app`
+Live deployment: `https://eduflow-v2-six.vercel.app`
 
 ---
 
