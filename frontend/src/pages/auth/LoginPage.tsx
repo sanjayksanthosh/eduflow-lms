@@ -39,8 +39,7 @@ export function LoginPage() {
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
-    // Pre-filled for quick interview/demo testing. Clear these to test validation.
-    defaultValues: { identifier: "admin@asquare-campus.app", password: "Admin@123", rememberMe: false },
+    defaultValues: { identifier: "", password: "", rememberMe: false },
   })
 
   const rememberMe = watch("rememberMe")
@@ -72,7 +71,6 @@ export function LoginPage() {
                 autoComplete="username"
                 placeholder="you@example.com or phone number"
                 aria-invalid={Boolean(errors.identifier)}
-                onFocus={(event) => event.currentTarget.select()}
                 {...register("identifier")}
               />
               {errors.identifier ? (
@@ -95,7 +93,6 @@ export function LoginPage() {
                 autoComplete="current-password"
                 placeholder="••••••••"
                 aria-invalid={Boolean(errors.password)}
-                onFocus={(event) => event.currentTarget.select()}
                 {...register("password")}
               />
               {errors.password ? (
